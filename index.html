@@ -3,560 +3,829 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Track - Modern Expense & Ledger</title>
+  <title>Track - Modern Finance & Ledger</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="manifest" href="manifest.json">
   <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js');
-    });
-
-    // જ્યારે ગિટહબ પર નવો કોડ ડિટેક્ટ થાય ત્યારે જ ઓટો-રિલોડ થશે
-    navigator.serviceWorker.addEventListener('message', (event) => {
-      if (event.data && event.data.action === 'AUTO_UPDATE_RELOAD') {
-        window.location.reload();
-      }
-    });
-  }
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js');
+      });
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.action === 'AUTO_UPDATE_RELOAD') {
+          window.location.reload();
+        }
+      });
+    }
     window.addEventListener('contextmenu', (e) => e.preventDefault());
-    
-</script>
+  </script>
 
-
-  <!-- Modern Font: Plus Jakarta Sans -->
+  <!-- Plus Jakarta Sans Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
+
   <style>
     * {
       font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
-
-  img {
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-
+    input, textarea, select {
+      user-select: text;
+    }
     body {
-      background-color: #07090e;
-      color: #f1f5f9;
+      background-color: #E8ECF2;
+      color: #141824;
     }
     .custom-scroll::-webkit-scrollbar { display: none; }
     .custom-scroll { -ms-overflow-style: none; scrollbar-width: none; }
-    
-    .card-glass {
-      background: rgba(18, 22, 31, 0.7);
+
+    /* Light Neumorphic Surface & Shadows */
+    .app-canvas {
+      background-color: #F3F5F8;
+    }
+    .neu-card {
+      background: #F6F8FB;
+      border-radius: 24px;
+      box-shadow: 7px 7px 16px #DCE1E9, -7px -7px 16px #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+    .neu-card-sm {
+      background: #F6F8FB;
+      border-radius: 20px;
+      box-shadow: 5px 5px 12px #DCE1E9, -5px -5px 12px #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+    .neu-card-press:active {
+      transform: scale(0.985);
+      box-shadow: inset 3px 3px 8px #DCE1E9, inset -3px -3px 8px #FFFFFF;
+    }
+    .neu-inset {
+      background: #EDF1F6;
+      border-radius: 16px;
+      box-shadow: inset 3px 3px 7px #D8DEE8, inset -3px -3px 7px #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+    .neu-pill {
+      background: #F4F6FA;
+      border-radius: 9999px;
+      box-shadow: 4px 4px 10px #DCE1E9, -4px -4px 10px #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+    .neu-dock {
+      background: rgba(246, 248, 251, 0.96);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 32px;
+      box-shadow: 0 12px 30px rgba(20, 24, 36, 0.10), -4px -4px 12px #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.95);
     }
-    .card-glass-hover:active {
-      transform: scale(0.98);
-      background: rgba(26, 32, 44, 0.85);
+
+    /* Matte Black Hero Card */
+    .hero-matte {
+      background: linear-gradient(145deg, #1E2025 0%, #141518 65%, #0F1012 100%);
+      border-radius: 26px;
+      box-shadow: 0 18px 34px -10px rgba(20, 21, 24, 0.38);
+      position: relative;
+      overflow: hidden;
     }
-    .glow-orange {
-      box-shadow: 0 12px 32px -8px rgba(249, 115, 22, 0.35);
+    .hero-ribbon-gold {
+      position: absolute;
+      top: -28px;
+      right: 28px;
+      width: 22px;
+      height: 155px;
+      background: linear-gradient(180deg, rgba(234, 179, 8, 0.65), rgba(234, 179, 8, 0.05));
+      transform: rotate(38deg);
+      pointer-events: none;
     }
-    .glow-gold {
-      box-shadow: 0 12px 32px -8px rgba(234, 179, 8, 0.25);
+    .hero-ribbon-green {
+      position: absolute;
+      top: -20px;
+      right: -12px;
+      width: 46px;
+      height: 175px;
+      background: linear-gradient(180deg, rgba(5, 150, 105, 0.45), rgba(5, 150, 105, 0.04));
+      transform: rotate(38deg);
+      pointer-events: none;
+    }
+
+    /* Custom Checkbox */
+    .neu-check {
+      accent-color: #059669;
+      width: 17px;
+      height: 17px;
+      border-radius: 6px;
+      cursor: pointer;
     }
   </style>
 </head>
-<body class="flex justify-center min-h-screen bg-[#07090e]">
+<body class="flex justify-center min-h-screen">
 
-  <!-- Mobile App Wrapper -->
-  <div class="w-full max-w-md bg-[#0a0d14] flex flex-col min-h-screen relative shadow-2xl pb-24 overflow-x-hidden border-x border-white/[0.03]">
-    
-    <!-- TOP HEADER -->
-    <header class="p-4 flex items-center justify-between border-b border-white/[0.06] bg-[#0c1017]/80 sticky top-0 z-30 backdrop-blur-xl">
-      <div id="logoTitle" class="cursor-pointer active:scale-95 transition-transform flex items-center gap-3">
-        <div class="relative">
-          <img src="logo.png" onerror="this.style.display='none'; document.getElementById('fallbackIcon').classList.remove('hidden')" class="w-9 h-9 rounded-2xl object-cover ring-1 ring-orange-500/40 shadow-md shadow-orange-950/40" alt="Track Logo" />
-          <span id="fallbackIcon" class="hidden text-2xl">💰</span>
-        </div>
-        <div>
-          <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent leading-none">
-            Track
-          </h1>
-          <span class="text-[9px] text-gray-500 font-semibold tracking-wider uppercase">Finance Ledger</span>
-        </div>
-      </div>
+  <!-- MOBILE APP SHELL -->
+  <div class="w-full max-w-md app-canvas flex flex-col min-h-screen relative shadow-2xl pb-28 overflow-x-hidden">
 
-      <div class="flex items-center gap-2">
-        <span id="userBadge" class="bg-white/[0.05] text-orange-300 text-[11px] px-3 py-1 rounded-full font-semibold border border-white/[0.08] shadow-inner">User</span>
-      </div>
+    <!-- TOP PAGE HEADER -->
+    <header class="px-6 pt-6 pb-3 flex items-center justify-between sticky top-0 z-30 bg-[#F3F5F8]/90 backdrop-blur-md">
+      <h1 id="pageHeaderTitle" class="text-[30px] font-extrabold tracking-tight text-[#141824] leading-none">
+        Home
+      </h1>
+      <button onclick="openNotificationsInfo()" class="w-11 h-11 rounded-full neu-card flex items-center justify-center relative active:scale-95 transition-transform">
+        <svg class="w-5 h-5 text-[#141824]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+        </svg>
+        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 absolute top-2 right-2.5 ring-2 ring-[#F3F5F8]"></span>
+      </button>
     </header>
 
-    <!-- CONTENT CONTAINER -->
-    <main class="flex-1 p-4 overflow-y-auto custom-scroll">
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 px-5 pt-2 pb-6 overflow-y-auto custom-scroll">
 
-      <!-- ================= 1. DASHBOARD TAB ================= -->
-      <section id="tab-dashboard" class="space-y-5">
-        
-        <!-- LUXURY WALLET BALANCE CARD -->
-        <div class="bg-gradient-to-br from-[#f05a22] via-[#e4460d] to-[#992600] rounded-[28px] p-6 text-white relative overflow-hidden glow-orange border border-white/20">
-          
-          <!-- Subtle Card Graphic Elements -->
-          <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
-          <div class="absolute -left-10 -bottom-10 w-36 h-36 rounded-full bg-black/20 blur-xl pointer-events-none"></div>
+      <!-- ==================== TAB 1: HOME ==================== -->
+      <section id="tab-home" class="space-y-6">
 
+        <!-- MATTE BLACK NET WORTH CARD -->
+        <div class="hero-matte p-7 text-white">
+          <div class="hero-ribbon-gold"></div>
+          <div class="hero-ribbon-green"></div>
           <div class="relative z-10">
-            <div class="flex justify-between items-center mb-2">
-              <span class="text-[11px] font-bold tracking-widest text-orange-200/90 uppercase">Available Balance</span>
-              <button onclick="openBalanceModal()" class="bg-black/25 hover:bg-black/40 active:scale-95 text-white text-[11px] px-3 py-1 rounded-full font-bold border border-white/20 backdrop-blur-md transition-all flex items-center gap-1.5 shadow-sm">
-                <span>✏️</span> Adjust
-              </button>
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium text-gray-300 tracking-wide">Net Worth</span>
+              <span class="text-[11px] font-semibold text-emerald-400 bg-white/10 px-2.5 py-0.5 rounded-full">Live 🔒</span>
             </div>
-
-            <!-- BIG INTERACTIVE BALANCE DISPLAY -->
-            <div onclick="openPersonalHistoryModal()" class="my-4 cursor-pointer group active:scale-[0.99] transition-transform">
-              <div class="flex items-baseline gap-2">
-                <span class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white drop-shadow-sm" id="mainAvailableBal">₹0</span>
-              </div>
-              <p class="text-[11px] text-orange-200/80 font-medium mt-1 flex items-center gap-1">
-                <span>👆</span> Tap for Expense History
-              </p>
-            </div>
-
-            <!-- NET WITH FRIENDS STAT BAR -->
-            <div class="pt-3.5 border-t border-white/20 flex items-center justify-between text-xs font-medium">
-              <span class="text-orange-100">Net with Friends:</span>
-              <span id="netFriendsBadge" class="font-bold px-2.5 py-0.5 rounded-full text-xs bg-black/30 border border-white/15 text-white">
-                ₹0
-              </span>
+            <div id="homeNetWorthDisplay" class="text-[42px] font-extrabold tracking-tight text-white mt-2 leading-tight">
+              ₹0
             </div>
           </div>
         </div>
 
-        <!-- QUICK ACTION BAR -->
+        <!-- ACTIVE TASKS HEADER -->
         <div class="flex items-center justify-between pt-1">
-          <div>
-            <h2 class="text-sm font-bold text-slate-200 tracking-wide">Friends Ledger</h2>
-            <p class="text-[10px] text-slate-500 font-medium">Split accounts & balances</p>
-          </div>
-          <button onclick="openManualAddModal()" class="bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-md shadow-orange-950/50 transition-all">
-            <span>+</span> Add Expense
+          <h2 class="text-lg font-extrabold text-[#141824]">Active Tasks</h2>
+          <button onclick="switchTab('hub'); switchHubMode('manual'); switchManualSubTab('task');" class="text-xs font-bold text-slate-600 hover:text-[#059669] flex items-center gap-1">
+            <span>+ Add Task</span>
+            <span>›</span>
           </button>
         </div>
 
-        <!-- FRIENDS KHATA LIST -->
-        <div id="friendsListContainer" class="space-y-3"></div>
-
-        <!-- EMPTY STATE -->
-        <div id="emptyFriendsPlaceholder" class="text-center py-14 text-slate-500 text-xs hidden space-y-2.5">
-          <div class="w-14 h-14 mx-auto rounded-3xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center text-2xl shadow-inner">
-            🤝
-          </div>
-          <p class="font-bold text-slate-400 text-sm">No friend accounts yet</p>
-          <p class="text-[11px] text-slate-500 max-w-xs mx-auto">Tap '+ Add Expense' or use 'AI Chat' to record shared spends.</p>
-        </div>
+        <!-- ACTIVE TASKS LIST -->
+        <div id="homeTasksList" class="space-y-3.5"></div>
 
       </section>
 
-      <!-- ================= 2. AI CHAT TAB ================= -->
-      <section id="tab-ai" class="hidden space-y-4">
-        <div class="card-glass rounded-3xl p-5 border border-white/[0.08] shadow-xl">
-          <div class="flex items-center gap-2.5 mb-2">
-            <div class="w-8 h-8 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-400">
-              ✨
+      <!-- ==================== TAB 2: FINANCE ==================== -->
+      <section id="tab-finance" class="hidden space-y-5">
+
+        <!-- BANK/UPI & CASH SPLIT CARDS -->
+        <div class="grid grid-cols-2 gap-4">
+          <!-- Bank / UPI Card -->
+          <div onclick="openAdjustModeModal('BANK')" class="neu-card neu-card-press p-4.5 p-5 cursor-pointer transition-all">
+            <div class="w-11 h-11 rounded-2xl bg-[#DDF3EA] text-[#059669] flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11m16-11v11M8 14v3m4-3v3m4-3v3"/>
+              </svg>
             </div>
+            <p class="text-xs font-semibold text-slate-600">Bank / UPI</p>
+            <p id="financeBankBal" class="text-2xl font-extrabold text-[#141824] mt-1 tracking-tight">₹0</p>
+          </div>
+
+          <!-- Cash Card -->
+          <div onclick="openAdjustModeModal('CASH')" class="neu-card neu-card-press p-5 cursor-pointer transition-all">
+            <div class="w-11 h-11 rounded-2xl bg-[#DDF3EA] text-[#059669] flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+              </svg>
+            </div>
+            <p class="text-xs font-semibold text-slate-600">Cash</p>
+            <p id="financeCashBal" class="text-2xl font-extrabold text-[#141824] mt-1 tracking-tight">₹0</p>
+          </div>
+        </div>
+
+        <!-- MONTHLY BUDGET LIMIT CARD -->
+        <div onclick="openBudgetEditModal()" class="neu-card neu-card-press p-5 flex items-center gap-4 cursor-pointer transition-all">
+          <div class="w-12 h-12 rounded-full bg-[#DDF3EA] text-[#059669] flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-center">
+              <h3 class="text-sm font-bold text-[#141824]">Monthly Budget Limit</h3>
+            </div>
+            <div class="w-full h-2 bg-[#E2E8F0] rounded-full overflow-hidden my-2">
+              <div id="budgetProgressBar" class="h-full bg-[#059669] rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="budgetUsageText" class="text-xs font-bold text-[#141824]">
+              ₹0 <span class="font-medium text-slate-500">used of ₹5,000</span>
+            </p>
+          </div>
+          <span class="text-slate-400 text-lg font-bold">›</span>
+        </div>
+
+        <!-- TRANSACTIONS HEADER + [ EXPENSES | INCOME ] TOGGLE -->
+        <div class="flex items-center justify-between pt-1">
+          <h2 id="financeHistoryHeading" class="text-[17px] font-extrabold text-[#141824]">Personal Expenses</h2>
+          <div class="neu-pill p-1 flex items-center text-xs font-bold">
+            <button id="toggleFinExpenses" onclick="switchFinanceHistoryTab('expenses')" class="px-3.5 py-1.5 rounded-full bg-[#059669] text-white transition-all shadow-sm">
+              Expenses
+            </button>
+            <button id="toggleFinIncome" onclick="switchFinanceHistoryTab('income')" class="px-3.5 py-1.5 rounded-full text-slate-600 transition-all">
+              Income
+            </button>
+          </div>
+        </div>
+
+        <!-- TRANSACTIONS LIST -->
+        <div id="financeTransactionsList" class="space-y-3"></div>
+
+      </section>
+
+      <!-- ==================== TAB 3: KHATA ==================== -->
+      <section id="tab-khata" class="hidden space-y-3.5">
+        <div id="khataFriendsList" class="space-y-3.5"></div>
+      </section>
+
+      <!-- ==================== TAB 4: HUB (AI ASSISTANT + MANUAL ENTRY) ==================== -->
+      <section id="tab-hub" class="hidden space-y-4">
+
+        <!-- TOP SEGMENTED SWITCH: AI ASSISTANT | MANUAL ENTRY -->
+        <div class="neu-pill p-1.5 grid grid-cols-2 gap-1 text-xs font-bold">
+          <button id="btnHubAi" onclick="switchHubMode('ai')" class="py-2.5 rounded-full bg-[#059669] text-white flex items-center justify-center gap-1.5 shadow-sm transition-all">
+            <span>✨</span>
+            <span>AI Assistant</span>
+          </button>
+          <button id="btnHubManual" onclick="switchHubMode('manual')" class="py-2.5 rounded-full text-slate-600 flex items-center justify-center gap-1.5 transition-all">
+            <span>✏️</span>
+            <span>Manual Entry</span>
+          </button>
+        </div>
+
+        <!-- SUB-VIEW A: AI ASSISTANT -->
+        <div id="hub-ai-view" class="space-y-4">
+          <div id="aiChatFeed" class="space-y-3.5 min-h-[290px] max-h-[52vh] overflow-y-auto custom-scroll px-1 py-2">
+            <!-- Initial Welcome Bubble -->
+            <div class="flex items-start gap-2.5">
+              <div class="w-9 h-9 rounded-full bg-[#059669] text-white flex items-center justify-center shrink-0 shadow-md text-sm">
+                ✨
+              </div>
+              <div class="neu-card-sm p-4 text-xs text-[#141824] leading-relaxed max-w-[82%]">
+                <p class="font-bold text-[#059669] mb-1">Smart Finance AI</p>
+                <p>Type any expense, split with friends, income, or task naturally (e.g., <em>"Paid 120 for tea and snacks with Rahul and Amit"</em>).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4s Notice Warning Box -->
+          <div id="aiNoticeBox" class="hidden p-3 bg-amber-50 border border-amber-300 rounded-2xl text-amber-800 text-xs flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span>⚠️</span>
+              <span id="aiNoticeText">Please set your Gemini API Key in Profile.</span>
+            </div>
+            <button type="button" onclick="hideNotice()" class="font-bold ml-2">✕</button>
+          </div>
+
+          <!-- AI Parsed Preview Confirmation Card -->
+          <div id="aiResultCard" class="hidden neu-card p-4 border-2 border-[#059669]/30 space-y-3">
+            <div id="aiResultContent" class="text-xs text-[#141824] space-y-1.5"></div>
+            <div class="flex gap-2">
+              <button onclick="cancelAiEntry()" class="w-1/3 py-2.5 rounded-xl neu-inset text-xs font-bold text-slate-600">Cancel</button>
+              <button onclick="confirmAiEntry()" class="w-2/3 py-2.5 rounded-xl bg-[#059669] text-white text-xs font-bold shadow">✓ Confirm & Save</button>
+            </div>
+          </div>
+
+          <!-- Bottom Chat Input Pill -->
+          <div class="neu-pill p-1.5 pl-4 flex items-center gap-2">
+            <input type="text" id="aiInputText" onkeypress="if(event.key==='Enter') processAiEntry()" placeholder="Ask AI to add task, expense, or income..." class="flex-1 bg-transparent text-xs text-[#141824] placeholder-slate-400 focus:outline-none" />
+            <button id="btnAiProcess" onclick="processAiEntry()" class="w-10 h-10 rounded-full bg-[#059669] hover:bg-[#047857] text-white flex items-center justify-center shrink-0 shadow-md active:scale-95 transition-transform">
+              <svg class="w-4 h-4 rotate-45 -ml-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW B: MANUAL ENTRY -->
+        <div id="hub-manual-view" class="hidden space-y-4">
+
+          <!-- 3 SUB-TABS: EXPENSE | INCOME | TASK -->
+          <div class="grid grid-cols-3 gap-2.5 text-xs font-bold">
+            <button id="subTabExpense" onclick="switchManualSubTab('expense')" class="py-2.5 rounded-full neu-pill border-2 border-[#059669] text-[#059669] flex items-center justify-center gap-1.5">
+              <span>🧾</span> Expense
+            </button>
+            <button id="subTabIncome" onclick="switchManualSubTab('income')" class="py-2.5 rounded-full neu-pill text-slate-600 flex items-center justify-center gap-1.5">
+              <span>⬆️</span> Income
+            </button>
+            <button id="subTabTask" onclick="switchManualSubTab('task')" class="py-2.5 rounded-full neu-pill text-slate-600 flex items-center justify-center gap-1.5">
+              <span>✓</span> Task
+            </button>
+          </div>
+
+          <!-- FORM 1: MANUAL EXPENSE (WITH EXACT MULTI-FRIEND SPLIT LOGIC) -->
+          <div id="manualFormExpense" class="neu-card p-5 space-y-4 text-xs">
             <div>
-              <h2 class="text-sm font-extrabold text-white">AI Smart Ledger</h2>
+              <label class="block text-sm font-bold text-[#141824] mb-1.5">Description</label>
+              <input type="text" id="manualDesc" placeholder="e.g., Tea & Snacks" class="w-full neu-inset px-4 py-3 text-sm text-[#141824] placeholder-slate-400 focus:outline-none" />
             </div>
+
+            <div>
+              <label class="block text-sm font-bold text-[#141824] mb-1.5">Total Amount</label>
+              <div class="relative flex items-center neu-inset px-4 py-3">
+                <span class="text-base font-extrabold text-[#141824] mr-1">₹</span>
+                <input type="number" id="manualAmount" placeholder="0" class="w-full bg-transparent text-lg font-extrabold text-[#141824] placeholder-slate-400 focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-[#141824] mb-1.5">Payment Mode</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="expModeBank" onclick="selectExpensePaymentMode('BANK')" class="py-2.5 rounded-full bg-[#059669] text-white font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all">
+                  <span>💳</span> Bank / UPI
+                </button>
+                <button type="button" id="expModeCash" onclick="selectExpensePaymentMode('CASH')" class="py-2.5 rounded-full neu-pill text-[#141824] font-bold flex items-center justify-center gap-1.5 transition-all">
+                  <span>💵</span> Cash
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-[#141824] mb-1.5">Category</label>
+              <select id="manualType" onchange="toggleManualFriendInput()" class="w-full neu-inset px-4 py-3 text-xs font-bold text-[#141824] focus:outline-none">
+                <option value="PERSONAL">Personal (Only Mine)</option>
+                <option value="FRIEND_LEVAN">Paid for Friend (To Receive)</option>
+                <option value="FRIEND_APVAN">Friend Paid for Me (To Pay)</option>
+              </select>
+            </div>
+
+            <!-- MULTI-FRIEND GROUP SPLIT CONTAINER (EXACT OLD LOGIC) -->
+            <div id="multiFriendSection" style="display: none;" class="neu-inset p-3.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="flex items-center gap-2 text-xs font-bold text-[#141824] cursor-pointer">
+                  <input type="checkbox" id="splitEquallyCheck" checked onchange="toggleSplitMode()" class="neu-check">
+                  <span>Equal Split</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs font-bold text-[#141824] cursor-pointer">
+                  <input type="checkbox" id="splitIncludeMeCheck" checked onchange="recalcSplit()" class="neu-check">
+                  <span>Include My Share</span>
+                </label>
+              </div>
+
+              <div id="friendsInputsList" class="space-y-2"></div>
+
+              <button type="button" onclick="addSplitFriendRow()" class="w-full py-2.5 rounded-full bg-white border border-[#059669] text-[#059669] font-extrabold text-xs shadow-sm active:scale-95 transition-transform">
+                + Add Friend
+              </button>
+
+              <!-- Live Split Calculation Summary -->
+              <div class="pt-2 border-t border-slate-300/60 flex items-center justify-between text-xs font-bold">
+                <div>To Receive: <span id="calcFriendsTotal" class="text-[#059669] font-extrabold">₹0</span></div>
+                <div class="h-3.5 w-[1px] bg-slate-300"></div>
+                <div>My Expense: <span id="calcMyShare" class="text-[#141824] font-extrabold">₹0</span></div>
+              </div>
+              <div id="splitErrorText" class="text-rose-600 font-bold text-[11px] hidden"></div>
+            </div>
+
+            <!-- SINGLE FRIEND BOX (FRIEND PAID FOR ME) -->
+            <div id="manualFriendBox" class="hidden">
+              <label class="block text-sm font-bold text-[#141824] mb-1.5">Friend's Name</label>
+              <input type="text" id="manualFriendName" placeholder="e.g., Rahul Sharma" class="w-full neu-inset px-4 py-3 text-xs font-semibold text-[#141824] focus:outline-none" />
+            </div>
+
+            <button type="button" onclick="submitManualExpense()" class="w-full py-3.5 rounded-full bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-sm shadow-lg shadow-emerald-900/15 active:scale-95 transition-all">
+              Save Expense
+            </button>
           </div>
-          
-          <textarea id="aiInputText" rows="3" class="w-full bg-[#080b10] border border-white/10 rounded-2xl p-3.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-orange-500 transition-all custom-scroll" placeholder="Type your expense here..."></textarea>
 
-          <button id="btnAiProcess" onclick="processAiEntry()" class="w-full mt-3 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 text-white font-bold py-3 rounded-2xl text-xs flex items-center justify-center gap-2 active:scale-95 transition-all shadow-lg shadow-orange-950/40">
-            <span>🚀 Analyze & Record Expense</span>
-          </button>
-                  <!-- 4s Notice Warning Box -->
-        <div id="aiNoticeBox" class="hidden mt-3 p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-400 text-xs flex items-center justify-between transition-all duration-300">
-          <div class="flex items-center gap-2">
-            <span>⚠️</span>
-            <span id="aiNoticeText">Please set your Gemini API Key in Settings to use AI Chat.</span>
+          <!-- FORM 2: MANUAL INCOME -->
+          <div id="manualFormIncome" class="hidden neu-card p-5 space-y-4 text-xs">
+            <div>
+              <label class="block text-sm font-bold text-[#141824] mb-1.5">Amount</label>
+              <div class="relative flex items-center neu-inset px-4 py-3">
+                <span class="text-lg font-extrabold text-[#141824] mr-1">₹</span>
+                <input type="number" id="incomeAmount" placeholder="0" class="w-full bg-transparent text-xl font-extrabold text-[#141824] placeholder-slate-400 focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-[#141824] mb-1.5">Received In</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="incModeBank" onclick="selectIncomeMode('BANK')" class="py-2.5 rounded-full bg-[#059669] text-white font-bold flex items-center justify-center gap-1.5 shadow-sm">
+                  <span>💳</span> Bank / UPI
+                </button>
+                <button type="button" id="incModeCash" onclick="selectIncomeMode('CASH')" class="py-2.5 rounded-full neu-pill text-[#141824] font-bold flex items-center justify-center gap-1.5">
+                  <span>💵</span> Cash
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-[#141824] mb-2">Income Source</label>
+              <div class="grid grid-cols-2 gap-2.5" id="incomeSourceGrid">
+                <button type="button" onclick="selectIncomeSource('Pocket Money', this)" class="inc-src-btn py-2.5 px-3 rounded-full bg-[#DDF3EA] border border-[#059669] text-[#059669] font-bold flex items-center gap-2 text-left">
+                  <span class="w-5 h-5 rounded-full bg-[#059669] text-white flex items-center justify-center text-[10px]">✓</span>
+                  <span>Pocket Money</span>
+                </button>
+                <button type="button" onclick="selectIncomeSource('Salary / Job', this)" class="inc-src-btn py-2.5 px-3 rounded-full neu-pill text-[#141824] font-semibold flex items-center gap-2 text-left">
+                  <span>💼</span>
+                  <span>Salary / Job</span>
+                </button>
+                <button type="button" onclick="selectIncomeSource('Business', this)" class="inc-src-btn py-2.5 px-3 rounded-full neu-pill text-[#141824] font-semibold flex items-center gap-2 text-left">
+                  <span>🏪</span>
+                  <span>Business</span>
+                </button>
+                <button type="button" onclick="selectIncomeSource('Freelance', this)" class="inc-src-btn py-2.5 px-3 rounded-full neu-pill text-[#141824] font-semibold flex items-center gap-2 text-left">
+                  <span>💻</span>
+                  <span>Freelance</span>
+                </button>
+                <button type="button" onclick="selectIncomeSource('Gift / Reward', this)" class="inc-src-btn py-2.5 px-3 rounded-full neu-pill text-[#141824] font-semibold flex items-center gap-2 text-left">
+                  <span>🎁</span>
+                  <span>Gift / Reward</span>
+                </button>
+                <button type="button" onclick="selectIncomeSource('Other', this)" class="inc-src-btn py-2.5 px-3 rounded-full neu-pill text-[#141824] font-semibold flex items-center gap-2 text-left">
+                  <span>+</span>
+                  <span>Other</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-[#141824] mb-1.5">Note (Optional)</label>
+              <input type="text" id="incomeNote" placeholder="e.g., Monthly allowance from home" class="w-full neu-inset px-4 py-3 text-xs text-[#141824] placeholder-slate-400 focus:outline-none" />
+            </div>
+
+            <button type="button" onclick="submitManualIncome()" class="w-full py-3.5 rounded-full bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-sm shadow-lg shadow-emerald-900/15 active:scale-95 transition-all">
+              Save Income
+            </button>
           </div>
-          <button type="button" onclick="hideNotice()" class="text-amber-400 hover:text-white font-bold ml-2 text-sm">✖</button>
-        </div>
 
-        </div>
+          <!-- FORM 3: MANUAL TASK -->
+          <div id="manualFormTask" class="hidden neu-card p-5 space-y-4 text-xs">
+            <div>
+              <label class="block text-sm font-bold text-[#141824] mb-1.5">Task Name</label>
+              <input type="text" id="taskNameInput" placeholder="e.g., Complete B.Com Assignment" class="w-full neu-inset px-4 py-3 text-xs text-[#141824] placeholder-slate-400 focus:outline-none" />
+            </div>
 
-        <div id="aiResultCard" class="hidden card-glass rounded-3xl p-5 border border-orange-500/30 space-y-3">
-          <h3 class="text-xs font-extrabold text-orange-400 uppercase tracking-wider">AI Analysis Breakdown:</h3>
-          <div id="aiResultContent" class="text-xs space-y-2 text-slate-300"></div>
-          <button onclick="confirmAiEntry()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-2xl text-xs font-bold active:scale-95 transition-all shadow">
-            ✓ Confirm & Save to Ledger
-          </button>
+            <div>
+              <label class="block text-sm font-bold text-[#141824] mb-1.5">Target / Daily Goal</label>
+              <input type="text" id="taskGoalInput" placeholder="e.g., 2 Hours or 30 Pages" class="w-full neu-inset px-4 py-3 text-xs text-[#141824] placeholder-slate-400 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-[#141824] mb-1.5">Reminder Time</label>
+              <div class="flex items-center justify-between gap-3">
+                <input type="time" id="taskReminderTime" value="18:30" class="neu-inset px-4 py-2.5 text-sm font-bold text-[#141824] focus:outline-none" />
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="taskReminderToggle" checked class="neu-check">
+                  <span class="font-bold text-[#141824]">Reminder ON</span>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-[#141824] mb-1.5">Repeat</label>
+              <div class="grid grid-cols-3 gap-2.5">
+                <button type="button" onclick="selectTaskRepeat('Daily', this)" class="task-rep-btn py-2.5 rounded-full bg-[#DDF3EA] border border-[#059669] text-[#059669] font-bold">Daily</button>
+                <button type="button" onclick="selectTaskRepeat('Once', this)" class="task-rep-btn py-2.5 rounded-full neu-pill text-[#141824] font-semibold">Once</button>
+                <button type="button" onclick="selectTaskRepeat('Custom', this)" class="task-rep-btn py-2.5 rounded-full neu-pill text-[#141824] font-semibold">Custom</button>
+              </div>
+            </div>
+
+            <button type="button" onclick="submitManualTask()" class="w-full py-3.5 rounded-full bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-sm shadow-lg shadow-emerald-900/15 active:scale-95 transition-all">
+              Add Task
+            </button>
+          </div>
+
         </div>
       </section>
 
-      <!-- ================= 3. SETTINGS TAB ================= -->
-      <section id="tab-profile" class="hidden space-y-4 text-xs">
-        <div class="card-glass rounded-3xl p-5 border border-white/[0.08] space-y-4">
-          <h2 class="text-sm font-bold text-white tracking-wide">Profile & Preferences</h2>
-          
-          <div>
-            <label class="block text-slate-400 mb-1.5 font-medium">Your Display Name:</label>
-            <input type="text" id="settingUserName" placeholder="Name" class="w-full bg-[#080b10] border border-white/10 rounded-2xl p-3 text-white focus:outline-none focus:border-orange-500" />
-          </div>
+      <!-- ==================== TAB 5: PROFILE ==================== -->
+      <section id="tab-profile" class="hidden space-y-4">
 
-          <div>
-            <label class="block text-slate-400 mb-1.5 font-medium">Google Gemini API Key (Optional):</label>
-            <input type="password" id="settingApiKey" placeholder="Paste API Key from Google AI Studio" class="w-full bg-[#080b10] border border-white/10 rounded-2xl p-3 text-white focus:outline-none focus:border-orange-500" />
+        <!-- PROFILE IDENTITY CARD -->
+        <div class="neu-card p-5 flex items-center gap-4">
+          <div id="profileAvatarLetter" class="w-16 h-16 rounded-full bg-[#DDF3EA] text-[#059669] flex items-center justify-center text-2xl font-extrabold shrink-0">
+            U
           </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 id="profileDisplayName" class="text-xl font-extrabold text-[#141824] truncate">User</h2>
+              <button onclick="openEditNameModal()" class="text-slate-500 hover:text-[#059669] p-1">✏️</button>
+            </div>
+            <span id="profileGuestId" class="inline-block mt-1 text-[11px] font-bold text-slate-600 bg-[#E6EBF2] px-3 py-0.5 rounded-full">
+              Guest ID: #TRK104
+            </span>
+          </div>
+        </div>
 
-          <button onclick="saveProfileSettings()" class="w-full bg-orange-500 hover:bg-orange-600 py-3 rounded-2xl font-bold text-white active:scale-95 transition-all shadow-md shadow-orange-950/50">
-            Save Settings
+        <!-- AI API KEY (BYOK) CARD -->
+        <div class="neu-card p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-[#141824]">AI API Key (BYOK)</h3>
+          <div class="flex items-center gap-2.5">
+            <div id="maskedApiKeyDisplay" class="flex-1 neu-inset px-4 py-3 text-xs font-bold text-[#141824] tracking-wider truncate">
+              Not Set
+            </div>
+            <button onclick="openApiKeyModal()" class="px-4 py-3 rounded-full border-2 border-[#059669] text-[#059669] text-xs font-extrabold whitespace-nowrap active:scale-95 transition-transform">
+              Update Key
+            </button>
+          </div>
+        </div>
+
+        <!-- SETTINGS MENU LIST CARD -->
+        <div class="neu-card divide-y divide-slate-200/70 overflow-hidden">
+          <button onclick="openBudgetEditModal()" class="w-full p-4.5 p-5 flex items-center justify-between text-left hover:bg-white/40 transition-colors">
+            <div class="flex items-center gap-3.5">
+              <span class="text-xl text-[#141824]">💳</span>
+              <div>
+                <p class="text-sm font-bold text-[#141824]">Monthly Budget Limit</p>
+                <p id="profileBudgetSubtext" class="text-xs font-semibold text-slate-500">₹5,000</p>
+              </div>
+            </div>
+            <span class="text-slate-400 font-bold text-lg">›</span>
+          </button>
+
+          <button onclick="openBackupModal()" class="w-full p-5 flex items-center justify-between text-left hover:bg-white/40 transition-colors">
+            <div class="flex items-center gap-3.5">
+              <span class="text-xl text-[#141824]">☁️</span>
+              <div>
+                <p class="text-sm font-bold text-[#141824]">Backup & Restore Data</p>
+                <p class="text-xs font-semibold text-slate-500">(JSON)</p>
+              </div>
+            </div>
+            <span class="text-slate-400 font-bold text-lg">›</span>
+          </button>
+
+          <button onclick="openSecurityRulesModal()" class="w-full p-5 flex items-center justify-between text-left hover:bg-white/40 transition-colors">
+            <div class="flex items-center gap-3.5">
+              <span class="text-xl text-[#141824]">⚙️</span>
+              <div>
+                <p class="text-sm font-bold text-[#141824]">App & Ledger Rules</p>
+                <p class="text-xs font-semibold text-slate-500">5-min lock & offline info</p>
+              </div>
+            </div>
+            <span class="text-slate-400 font-bold text-lg">›</span>
           </button>
         </div>
 
-        <div class="card-glass rounded-3xl p-5 border border-white/[0.05] space-y-2 text-slate-400">
-          <h3 class="font-bold text-slate-200 text-xs">App Security & Rules:</h3>
-          <p>• <strong>10-Minute Grace Period:</strong> You can edit or delete an entry within 10 minutes of creation.</p>
-          <p>• <strong>30-Day Hard Lock:</strong> After 10 minutes, transactions are locked for 30 days to protect your ledger.</p>
-          <p>• <strong>Offline Privacy:</strong> All your financial calculations are saved safely in your own browser.</p>
-        </div>
-
-        <button onclick="resetAllAppData()" class="w-full text-rose-400 bg-rose-950/20 border border-rose-900/30 hover:bg-rose-900/30 py-3 rounded-2xl font-bold transition-all active:scale-95">
-          ⚠️ Reset All Data (Clear Everything)
+        <!-- DELETE PROFILE BUTTON -->
+        <button onclick="resetAllAppData()" class="w-full py-4 rounded-full bg-[#FADBD8] hover:bg-[#F5B7B1] text-rose-600 font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-95 transition-all">
+          <span>🗑️</span>
+          <span>Delete Profile</span>
         </button>
+
       </section>
 
     </main>
 
-    <!-- ================= FLOATING GLASS DOCK (BOTTOM NAV) ================= -->
+    <!-- ==================== FLOATING 5-TAB BOTTOM DOCK ==================== -->
     <div class="fixed bottom-3 w-full max-w-md px-4 z-40 pointer-events-none">
-      <nav class="pointer-events-auto bg-[#0d121c]/90 backdrop-blur-2xl border border-white/[0.1] rounded-3xl p-2 flex justify-around items-center shadow-2xl shadow-black/80">
+      <nav class="pointer-events-auto neu-dock py-2.5 px-2 grid grid-cols-5 items-center text-[11px]">
         
-        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center py-1 px-4 rounded-2xl text-orange-400 transition-all font-bold text-[10px]">
-          <span class="text-xl mb-0.5">📊</span>
-          <span>Dashboard</span>
+        <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center gap-1 text-[#141824] font-extrabold relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+          <span>Home</span>
+          <span id="ind-home" class="w-8 h-1 rounded-full bg-[#059669] mt-0.5"></span>
         </button>
 
-        <button onclick="switchTab('ai')" id="nav-ai" class="flex flex-col items-center py-1 px-4 rounded-2xl text-slate-400 hover:text-slate-200 transition-all font-semibold text-[10px]">
-          <span class="text-xl mb-0.5">✨</span>
-          <span>AI Chat</span>
+        <button onclick="switchTab('finance')" id="nav-finance" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold border-l border-slate-200/80 relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          <span>Finance</span>
+          <span id="ind-finance" class="hidden w-8 h-1 rounded-full bg-[#059669] mt-0.5"></span>
         </button>
 
-        <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center py-1 px-4 rounded-2xl text-slate-400 hover:text-slate-200 transition-all font-semibold text-[10px]">
-          <span class="text-xl mb-0.5">⚙️</span>
-          <span>Settings</span>
+        <button onclick="switchTab('khata')" id="nav-khata" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold border-l border-slate-200/80 relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+          </svg>
+          <span>Khata</span>
+          <span id="ind-khata" class="hidden w-8 h-1 rounded-full bg-[#059669] mt-0.5"></span>
+        </button>
+
+        <button onclick="switchTab('hub')" id="nav-hub" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold border-l border-slate-200/80 relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+          </svg>
+          <span>Hub</span>
+          <span id="ind-hub" class="hidden w-8 h-1 rounded-full bg-[#059669] mt-0.5"></span>
+        </button>
+
+        <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold border-l border-slate-200/80 relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+          <span>Profile</span>
+          <span id="ind-profile" class="hidden w-8 h-1 rounded-full bg-[#059669] mt-0.5"></span>
         </button>
 
       </nav>
     </div>
 
-    <!-- ================= MODALS & DRAWERS ================= -->
+    <!-- ==================== MODALS ==================== -->
 
-    <!-- ONBOARDING MODAL -->
-    <div id="modalWelcome" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-      <div class="card-glass border border-orange-500/30 w-full max-w-xs rounded-[32px] p-6 space-y-4 text-center shadow-2xl">
-        <div class="w-14 h-14 mx-auto rounded-3xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-3xl">
+    <!-- ONBOARDING / GENESIS SETUP MODAL -->
+    <div id="modalWelcome" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+      <div class="neu-card w-full max-w-xs p-6 space-y-4 text-center">
+        <div class="w-14 h-14 mx-auto rounded-full bg-[#DDF3EA] text-[#059669] flex items-center justify-center text-2xl font-extrabold">
           👋
         </div>
-        <h2 class="text-lg font-black text-white">Welcome to Track</h2>
-        <p class="text-xs text-slate-400 leading-relaxed">Initialize your personal expense ledger:</p>
+        <h2 class="text-lg font-extrabold text-[#141824]">Welcome to Track</h2>
+        <p class="text-xs text-slate-500">Set up your initial balances to calculate your live Net Worth:</p>
         
-        <div class="text-left space-y-3 pt-1 text-xs">
+        <div class="text-left space-y-3 text-xs">
           <div>
-            <label class="block text-slate-400 mb-1 font-medium">Your Name</label>
-            <input type="text" id="initUserName" placeholder="Name" class="w-full bg-[#080b10] border border-white/10 rounded-2xl p-3 text-white focus:outline-none focus:border-orange-500" />
+            <label class="block font-bold text-[#141824] mb-1">Your Name</label>
+            <input type="text" id="initUserName" placeholder="e.g., Prince" class="w-full neu-inset px-3.5 py-2.5 text-[#141824] font-semibold focus:outline-none" />
           </div>
           <div>
-            <label class="block text-slate-400 mb-1 font-medium">Starting Balance (₹)</label>
-            <input type="number" id="initBalance" placeholder="0" class="w-full bg-[#080b10] border border-white/10 rounded-2xl p-3 text-white font-bold focus:outline-none focus:border-orange-500" />
+            <label class="block font-bold text-[#141824] mb-1">Bank / UPI Balance (₹)</label>
+            <input type="number" id="initBankBal" placeholder="0" class="w-full neu-inset px-3.5 py-2.5 text-[#141824] font-extrabold focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#141824] mb-1">Cash in Hand (₹)</label>
+            <input type="number" id="initCashBal" placeholder="0" class="w-full neu-inset px-3.5 py-2.5 text-[#141824] font-extrabold focus:outline-none" />
           </div>
         </div>
 
-        <button onclick="completeOnboarding()" class="w-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold py-3 rounded-2xl text-xs active:scale-95 shadow-lg shadow-orange-950/40">
-          Get Started
+        <button onclick="completeOnboarding()" class="w-full py-3 rounded-full bg-[#059669] text-white font-extrabold text-xs shadow-md active:scale-95">
+          Lock & Start Tracking
         </button>
       </div>
     </div>
 
-    <!-- ADJUST AVAILABLE BALANCE MODAL -->
-    <div id="modalBalance" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-      <div class="card-glass border border-white/10 w-full max-w-xs rounded-[32px] p-6 space-y-4">
-        <h3 class="text-sm font-bold text-white">Update Available Balance</h3>
-        <p class="text-xs text-slate-400">Enter your current cash or bank amount:</p>
-        <input type="number" id="inputNewBalance" class="w-full bg-[#080b10] border border-white/10 rounded-2xl p-3.5 text-xl font-black text-white text-center focus:outline-none focus:border-orange-500" placeholder="0" />
+    <!-- ADJUST BANK OR CASH BALANCE MODAL -->
+    <div id="modalAdjustBalance" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+      <div class="neu-card w-full max-w-xs p-6 space-y-4">
+        <h3 id="adjustModalTitle" class="text-base font-extrabold text-[#141824]">Update Balance</h3>
+        <input type="number" id="inputAdjustAmount" class="w-full neu-inset p-3.5 text-2xl font-extrabold text-center text-[#141824] focus:outline-none" placeholder="0" />
         <div class="flex gap-2.5">
-          <button onclick="closeModal('modalBalance')" class="w-1/2 py-2.5 rounded-2xl border border-white/10 text-xs text-slate-300 font-semibold active:scale-95">Cancel</button>
-          <button onclick="saveAvailableBalance()" class="w-1/2 py-2.5 rounded-2xl bg-orange-500 font-bold text-xs text-white active:scale-95 shadow">Save</button>
+          <button onclick="closeModal('modalAdjustBalance')" class="w-1/2 py-2.5 rounded-full neu-pill text-xs font-bold text-slate-600">Cancel</button>
+          <button onclick="saveAdjustedBalance()" class="w-1/2 py-2.5 rounded-full bg-[#059669] text-white text-xs font-extrabold shadow">Save</button>
         </div>
       </div>
     </div>
 
-    <!-- PERSONAL HISTORY MODAL (DRAWER STYLE) -->
-    <div id="modalPersonalHistory" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex flex-col justify-end p-0">
-      <div class="card-glass border-t border-white/10 w-full max-w-md mx-auto rounded-t-[36px] max-h-[85vh] flex flex-col p-6 space-y-4 shadow-2xl">
-        <!-- Drawer handle -->
-        <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-1"></div>
-
-        <div class="flex justify-between items-center pb-2 border-b border-white/[0.06]">
-          <div>
-            <h3 class="text-base font-extrabold text-white">Personal Expense History</h3>
-            <p class="text-[11px] text-slate-400">Individual Spends & Outflows</p>
-          </div>
-          <button onclick="closeModal('modalPersonalHistory')" class="text-slate-400 hover:text-white text-xl p-1">✕</button>
-        </div>
-
-        <div id="personalExpenseList" class="flex-1 overflow-y-auto space-y-2.5 custom-scroll text-xs"></div>
-
-        <button onclick="closeModal('modalPersonalHistory'); openManualAddModal(true)" class="w-full bg-orange-500 hover:bg-orange-600 py-3 rounded-2xl text-xs font-bold text-white active:scale-95 shadow">
-          + Add Personal Expense
-        </button>
-      </div>
-    </div>
-
-    <!-- FRIEND DETAIL MODAL (DRAWER STYLE) -->
-    <div id="modalFriendDetail" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex flex-col justify-end p-0">
-      <div class="card-glass border-t border-white/10 w-full max-w-md mx-auto rounded-t-[36px] max-h-[90vh] flex flex-col p-6 space-y-4 shadow-2xl">
-        <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-1"></div>
+    <!-- FRIEND DETAIL & SETTLE UP DRAWER -->
+    <div id="modalFriendDetail" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex flex-col justify-end">
+      <div class="app-canvas rounded-t-[32px] w-full max-w-md mx-auto max-h-[88vh] flex flex-col p-6 space-y-4 shadow-2xl border-t border-white">
+        <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto -mt-1"></div>
 
         <div class="flex justify-between items-start">
           <div>
-            <h3 id="friendDetailName" class="text-lg font-black text-white">Friend Name</h3>
+            <h3 id="friendDetailName" class="text-xl font-extrabold text-[#141824]">Friend Name</h3>
             <div id="friendDetailNetBadge" class="text-xs font-bold mt-1">Net Balance: ₹0</div>
           </div>
-          <button onclick="closeModal('modalFriendDetail')" class="text-slate-400 hover:text-white text-xl p-1">✕</button>
+          <button onclick="closeModal('modalFriendDetail')" class="w-8 h-8 rounded-full neu-pill text-slate-600 font-bold">✕</button>
         </div>
 
-        <!-- Settlement Box -->
-        <div class="bg-black/40 p-3.5 rounded-2xl border border-white/[0.06] space-y-2.5">
-          <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Settlement & Dues:</span>
+        <!-- Settle Up Box with Bank/UPI vs Cash -->
+        <div class="neu-card-sm p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-[#141824]">Settle Dues Via:</span>
+            <div class="flex gap-1.5 text-[11px] font-bold">
+              <button type="button" id="settleModeBank" onclick="selectSettleMode('BANK')" class="px-3 py-1 rounded-full bg-[#059669] text-white">Bank/UPI</button>
+              <button type="button" id="settleModeCash" onclick="selectSettleMode('CASH')" class="px-3 py-1 rounded-full neu-pill text-slate-600">Cash</button>
+            </div>
+          </div>
+
           <div class="flex gap-2">
-            <input type="number" id="inputPartialSettle" placeholder="Amount received" class="w-2/3 bg-[#080b10] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
-            <button onclick="submitPartialSettle()" class="w-1/3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold active:scale-95 shadow">
-              Collect
+            <input type="number" id="inputPartialSettle" placeholder="Amount settled (₹)" class="w-2/3 neu-inset px-3.5 py-2 text-xs font-bold text-[#141824] focus:outline-none" />
+            <button onclick="submitPartialSettle()" class="w-1/3 bg-[#059669] text-white rounded-full text-xs font-extrabold shadow active:scale-95">
+              Settle
             </button>
           </div>
-          <button onclick="submitFullSettle()" class="w-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-orange-300 py-2 rounded-xl text-xs font-bold active:scale-95">
+          <button onclick="submitFullSettle()" class="w-full py-2.5 rounded-full bg-[#DDF3EA] text-[#059669] text-xs font-extrabold active:scale-95">
             ✓ Full Settle (Clear to ₹0)
           </button>
         </div>
 
-        <!-- Tabs -->
-        <div class="flex border-b border-white/[0.08] text-xs">
-          <button id="btnTabLevana" onclick="switchFriendSubTab('levana')" class="w-1/2 py-2.5 border-b-2 border-emerald-500 font-extrabold text-emerald-400">
+        <!-- Sub-tabs: To Receive | To Pay -->
+        <div class="neu-pill p-1 grid grid-cols-2 text-xs font-bold">
+          <button id="btnTabLevana" onclick="switchFriendSubTab('levana')" class="py-2 rounded-full bg-[#059669] text-white">
             To Receive
           </button>
-          <button id="btnTabAapvana" onclick="switchFriendSubTab('aapvana')" class="w-1/2 py-2.5 border-b-2 border-transparent font-medium text-slate-400">
+          <button id="btnTabAapvana" onclick="switchFriendSubTab('aapvana')" class="py-2 rounded-full text-slate-600">
             To Pay
           </button>
         </div>
 
-        <!-- Transactions list -->
         <div id="friendTransactionsList" class="flex-1 overflow-y-auto space-y-2.5 custom-scroll text-xs"></div>
       </div>
     </div>
 
-    <!-- MANUAL EXPENSE MODAL -->
-    <div id="modalManualAdd" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-      <div class="card-glass border border-white/10 w-full max-w-xs rounded-[32px] p-6 space-y-3.5 text-xs shadow-2xl">
-        <h3 class="text-sm font-extrabold text-white">Add New Expense</h3>
-        
-        <div>
-          <label class="block text-slate-400 mb-1 font-medium">Expense Description:</label>
-          <input type="text" id="manualDesc" placeholder="e.g. Snacks, Travel" class="w-full bg-[#080b10] border border-white/10 rounded-2xl p-2.5 text-white focus:outline-none focus:border-orange-500" />
-        </div>
-
-        <div>
-          <label class="block text-slate-400 mb-1 font-medium">Total Amount (₹):</label>
-          <input type="number" id="manualAmount" placeholder="0" class="w-full bg-[#080b10] border border-white/10 rounded-2xl p-2.5 text-white font-black text-base focus:outline-none focus:border-orange-500" />
-        </div>
-
-        <div>
-          <label class="block text-slate-400 mb-1 font-medium">Category:</label>
-          <select id="manualType" onchange="toggleManualFriendInput()" class="w-full bg-[#080b10] border border-white/10 rounded-2xl p-2.5 text-white focus:outline-none">
-            <option value="PERSONAL">Personal (Only Mine)</option>
-            <option value="FRIEND_LEVAN">Paid for Friend (To Receive)</option>
-            <option value="FRIEND_APVAN">Friend Paid for Me (To Pay)</option>
-          </select>
-        </div>
-        <!-- MULTI FRIEND SPLIT CONTAINER -->
-<div id="multiFriendSection" style="display: none; margin-top: 12px; background: rgba(255,255,255,0.03); padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
-  
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-    <!-- સરખા ભાગે ટીક બટન -->
-    <label style="color: #ff7a00; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer;">
-      <input type="checkbox" id="splitEquallyCheck" checked onchange="toggleSplitMode()"> સરખા ભાગે (Equal)
-    </label>
-    <!-- પોતાનો ભાગ સામેલ -->
-    <label style="color: #94a3b8; font-size: 12px; display: flex; align-items: center; gap: 5px; cursor: pointer;">
-      <input type="checkbox" id="splitIncludeMeCheck" checked onchange="recalcSplit()"> મારો ભાગ સામેલ
-    </label>
-  </div>
-
-  <!-- મિત્રોના નામ અને રૂપિયાનું લિસ્ટ -->
-  <div id="friendsInputsList" style="display: flex; flex-direction: column; gap: 8px;"></div>
-
-  <!-- Add Friend બટન -->
-  <button type="button" onclick="addSplitFriendRow()" style="margin-top: 10px; width: 100%; padding: 8px; background: rgba(255,122,0,0.1); color: #ff7a00; border: 1px dashed rgba(255,122,0,0.4); border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;">
-    + Add Friend
-  </button>
-
-  <!-- લાઇવ ગણતરી હિસાબ -->
-  <div style="margin-top: 10px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 8px; font-size: 12px; color: #cbd5e1; line-height: 1.6;">
-    <div style="display: flex; justify-content: space-between;">
-      <span>મિત્રો પાસેથી લેવાના:</span>
-      <b id="calcFriendsTotal" style="color: #4ade80;">₹0</b>
-    </div>
-    <div style="display: flex; justify-content: space-between;">
-      <span>મારો સાચો ખર્ચ:</span>
-      <b id="calcMyShare" style="color: #ff7a00;">₹0</b>
-    </div>
-    <div id="splitErrorText" style="color: #f87171; font-weight: bold; display: none; margin-top: 4px;"></div>
-  </div>
-</div>
-
-
-        <div id="manualFriendBox" class="hidden">
-          <label class="block text-slate-400 mb-1 font-medium">Friend's Name:</label>
-          <input type="text" id="manualFriendName" placeholder="Friend Name" class="w-full bg-[#080b10] border border-white/10 rounded-2xl p-2.5 text-white focus:outline-none focus:border-orange-500" />
-        </div>
-
-        <div class="flex gap-2.5 pt-2">
-          <button onclick="closeModal('modalManualAdd')" class="w-1/2 py-2.5 rounded-2xl border border-white/10 text-slate-300 font-semibold active:scale-95">Cancel</button>
-          <button onclick="submitManualExpense()" class="w-1/2 py-2.5 rounded-2xl bg-orange-500 font-bold text-white active:scale-95 shadow">Save</button>
+    <!-- EDIT NAME MODAL -->
+    <div id="modalEditName" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+      <div class="neu-card w-full max-w-xs p-6 space-y-4">
+        <h3 class="text-base font-extrabold text-[#141824]">Edit Display Name</h3>
+        <input type="text" id="inputEditName" class="w-full neu-inset px-4 py-3 text-sm font-bold text-[#141824] focus:outline-none" />
+        <div class="flex gap-2.5">
+          <button onclick="closeModal('modalEditName')" class="w-1/2 py-2.5 rounded-full neu-pill text-xs font-bold text-slate-600">Cancel</button>
+          <button onclick="saveEditedName()" class="w-1/2 py-2.5 rounded-full bg-[#059669] text-white text-xs font-extrabold">Save</button>
         </div>
       </div>
     </div>
 
-    <!-- ================= FULL-SCREEN SECRET VAULT PAGE ================= -->
-    <div id="modalSecretVault" class="fixed inset-0 bg-[#05070a] z-50 hidden flex flex-col w-full h-full max-w-md mx-auto">
-      
-      <!-- PIN Verification Screen -->
-      <div id="vaultPinSection" class="flex-1 flex flex-col justify-center items-center p-6 text-center">
-        <div class="w-20 h-20 rounded-[28px] bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-4xl mb-4 glow-gold">
-          🤫
-        </div>
-        <h2 class="text-2xl font-black text-amber-400 tracking-tight">Secret Vault</h2>
-        <p class="text-xs text-slate-400 mt-1 mb-8">Enter your 4-digit PIN to access private savings</p>
-        
-        <input type="password" maxlength="4" id="vaultPinInput" class="w-40 text-center tracking-[0.5em] text-3xl font-black bg-black/60 border border-amber-500/30 rounded-3xl p-3 text-amber-300 focus:outline-none focus:border-amber-400 mb-8 shadow-inner" placeholder="••••" />
-        
-        <div class="flex gap-3 w-full max-w-xs">
-          <button onclick="closeSecretVault()" class="w-1/2 py-3 rounded-2xl border border-white/10 text-xs font-bold text-slate-400 active:scale-95">Cancel</button>
-          <button onclick="verifyVaultPin()" class="w-1/2 py-3 rounded-2xl bg-amber-600 hover:bg-amber-500 font-bold text-xs text-white active:scale-95 shadow-lg shadow-amber-950/40">Unlock</button>
+    <!-- API KEY MODAL -->
+    <div id="modalApiKey" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+      <div class="neu-card w-full max-w-xs p-6 space-y-4">
+        <h3 class="text-base font-extrabold text-[#141824]">Google Gemini API Key</h3>
+        <p class="text-xs text-slate-500">Stored safely on your device for AI Assistant.</p>
+        <input type="password" id="inputNewApiKey" placeholder="AIzaSy..." class="w-full neu-inset px-4 py-3 text-xs font-bold text-[#141824] focus:outline-none" />
+        <div class="flex gap-2.5">
+          <button onclick="closeModal('modalApiKey')" class="w-1/2 py-2.5 rounded-full neu-pill text-xs font-bold text-slate-600">Cancel</button>
+          <button onclick="saveNewApiKey()" class="w-1/2 py-2.5 rounded-full bg-[#059669] text-white text-xs font-extrabold">Save Key</button>
         </div>
       </div>
+    </div>
 
-      <!-- Main Vault Dashboard -->
-      <div id="vaultMainSection" class="hidden flex-1 flex flex-col h-full overflow-hidden">
-        
-        <!-- Header -->
-        <div class="p-4 border-b border-white/[0.08] flex justify-between items-center bg-[#090d14]/90 backdrop-blur-xl">
-          <div class="flex items-center gap-2">
-            <span class="text-xl">🤫</span>
-            <span class="font-black text-amber-400 text-sm">Secret Savings Vault</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="openChangePinModal()" class="text-[11px] text-amber-300/80 bg-white/[0.04] px-3 py-1 rounded-xl border border-amber-500/20 active:scale-95 font-medium">
-              🔑 Change PIN
-            </button>
-            <button onclick="closeSecretVault()" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
-          </div>
-        </div>
-
-        <!-- Vault Content -->
-        <div class="flex-1 p-5 overflow-y-auto custom-scroll space-y-5">
-          
-          <!-- Balance Card -->
-          <div class="bg-gradient-to-br from-[#854d0e] via-[#713f12] to-[#422006] rounded-[28px] p-6 text-center border border-amber-500/30 glow-gold relative overflow-hidden">
-            <span class="text-[10px] uppercase tracking-widest text-amber-200/80 font-bold">TOTAL HIDDEN BALANCE</span>
-            <div id="vaultBalanceDisplay" class="text-4xl sm:text-5xl font-black text-amber-300 my-2 drop-shadow">₹0</div>
-            <p class="text-[10px] text-amber-200/60 font-medium">This amount will never appear on the main dashboard.</p>
-          </div>
-
-          <!-- Deposit & Withdraw Form -->
-          <div class="card-glass p-4 rounded-3xl border border-white/[0.08] space-y-3">
-            <label class="block text-xs font-bold text-slate-300">Deposit or Withdraw Cash:</label>
-            <input type="number" id="vaultAmountInput" placeholder="0" class="w-full bg-[#080b10] border border-white/10 rounded-2xl p-3 text-sm text-white font-black text-center focus:outline-none focus:border-amber-500" />
-            <div class="flex gap-2.5">
-              <button onclick="vaultDeposit()" class="w-1/2 bg-amber-600 hover:bg-amber-500 py-3 rounded-2xl text-white font-bold text-xs active:scale-95 shadow">
-                ↓ Deposit
-              </button>
-              <button onclick="vaultWithdraw()" class="w-1/2 bg-emerald-600 hover:bg-emerald-500 py-3 rounded-2xl text-white font-bold text-xs active:scale-95 shadow">
-                ↑ Withdraw
-              </button>
-            </div>
-          </div>
-
-          <!-- History -->
-          <div class="space-y-2.5 pt-1">
-            <div class="flex justify-between items-center">
-              <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">VAULT HISTORY</h4>
-              <span class="text-[10px] text-slate-500" id="vaultHistoryCount">0 transactions</span>
-            </div>
-            
-            <div id="vaultHistoryList" class="space-y-2.5"></div>
-          </div>
-
-        </div>
-
-        <div class="p-4 border-t border-white/[0.08] bg-[#090d14]">
-          <button onclick="closeSecretVault()" class="w-full bg-white/[0.05] hover:bg-white/[0.08] text-slate-300 font-bold py-3 rounded-2xl text-xs active:scale-95 transition-all">
-            🔒 Lock Vault & Exit
-          </button>
-        </div>
-
-      </div>
-
-      <!-- Change PIN Modal -->
-      <div id="modalChangePin" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-60 hidden flex items-center justify-center p-4">
-        <div class="card-glass border border-white/10 w-full max-w-xs rounded-[32px] p-6 space-y-3.5 text-xs">
-          <h3 class="text-sm font-bold text-white">Change Secret PIN</h3>
-          <div>
-            <label class="block text-slate-400 mb-1">Old PIN:</label>
-            <input type="password" maxlength="4" id="inputOldPin" placeholder="••••" class="w-full bg-[#080b10] border border-white/10 rounded-2xl p-2.5 text-white text-center font-black tracking-widest" />
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">New 4-digit PIN:</label>
-            <input type="password" maxlength="4" id="inputNewPin" placeholder="••••" class="w-full bg-[#080b10] border border-white/10 rounded-2xl p-2.5 text-white text-center font-black tracking-widest" />
-          </div>
-          <div class="flex gap-2 pt-2">
-            <button onclick="closeChangePinModal()" class="w-1/2 py-2.5 rounded-2xl border border-white/10 text-slate-300 font-semibold active:scale-95">Cancel</button>
-            <button onclick="saveNewPin()" class="w-1/2 py-2.5 rounded-2xl bg-amber-600 font-bold text-white active:scale-95 shadow">Update PIN</button>
-          </div>
+    <!-- BUDGET LIMIT MODAL -->
+    <div id="modalBudgetEdit" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+      <div class="neu-card w-full max-w-xs p-6 space-y-4">
+        <h3 class="text-base font-extrabold text-[#141824]">Monthly Budget Limit</h3>
+        <input type="number" id="inputBudgetLimit" class="w-full neu-inset p-3.5 text-xl font-extrabold text-center text-[#141824] focus:outline-none" />
+        <div class="flex gap-2.5">
+          <button onclick="closeModal('modalBudgetEdit')" class="w-1/2 py-2.5 rounded-full neu-pill text-xs font-bold text-slate-600">Cancel</button>
+          <button onclick="saveBudgetLimit()" class="w-1/2 py-2.5 rounded-full bg-[#059669] text-white text-xs font-extrabold">Update</button>
         </div>
       </div>
+    </div>
 
+    <!-- JSON BACKUP & RESTORE MODAL -->
+    <div id="modalBackup" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+      <div class="neu-card w-full max-w-xs p-6 space-y-4 text-xs">
+        <h3 class="text-base font-extrabold text-[#141824]">Backup & Restore (JSON)</h3>
+        <button onclick="exportJsonBackup()" class="w-full py-3 rounded-full bg-[#059669] text-white font-extrabold shadow">
+          ⬇️ Download JSON Backup
+        </button>
+        <div class="pt-2 border-t border-slate-200">
+          <label class="block font-bold text-[#141824] mb-1.5">Restore from JSON File:</label>
+          <input type="file" id="importJsonFile" accept=".json" onchange="importJsonBackup(event)" class="w-full text-xs text-slate-600" />
+        </div>
+        <button onclick="closeModal('modalBackup')" class="w-full py-2.5 rounded-full neu-pill font-bold text-slate-600">Close</button>
+      </div>
     </div>
 
   </div>
 
-  <!-- JAVASCRIPT LOGIC -->
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
     const STORAGE_KEY = 'track_hisab_app_clean_v5';
 
     let appData = {
       userName: '',
-      pin: '1234',
+      guestId: '#TRK104',
       apiKey: '',
-      availableBalance: 0,
-      secretBalance: 0,
-      vaultHistory: [],
+      bankBalance: 0,
+      cashBalance: 0,
+      monthlyBudget: 5000,
       personalExpenses: [],
-      friendsKhata: {}
+      incomeList: [],
+      friendsKhata: {},
+      tasks: []
     };
 
+    let selectedExpenseMode = 'BANK';
+    let selectedIncomeMode = 'BANK';
+    let selectedIncomeSource = 'Pocket Money';
+    let selectedTaskRepeat = 'Daily';
+    let currentFinanceSubTab = 'expenses';
+    let adjustingTargetMode = 'BANK';
+    let currentSettleMode = 'BANK';
+
+    // 1. LOAD & MIGRATE OLD DATA SAFELY
     function loadData() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        try { 
-          appData = JSON.parse(saved); 
-          if (!appData.vaultHistory) appData.vaultHistory = [];
-        } catch(e) {}
+        try {
+          const parsed = JSON.parse(saved);
+          // Migrate old single availableBalance if present
+          if (typeof parsed.availableBalance === 'number' && parsed.bankBalance === undefined && parsed.cashBalance === undefined) {
+            parsed.cashBalance = parsed.availableBalance;
+            parsed.bankBalance = 0;
+            delete parsed.availableBalance;
+          }
+          appData = {
+            userName: parsed.userName || 'User',
+            guestId: parsed.guestId || '#TRK104',
+            apiKey: parsed.apiKey || '',
+            bankBalance: Number(parsed.bankBalance) || 0,
+            cashBalance: Number(parsed.cashBalance) || 0,
+            monthlyBudget: Number(parsed.monthlyBudget) || 5000,
+            personalExpenses: Array.isArray(parsed.personalExpenses) ? parsed.personalExpenses : [],
+            incomeList: Array.isArray(parsed.incomeList) ? parsed.incomeList : [],
+            friendsKhata: parsed.friendsKhata || {},
+            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : []
+          };
+        } catch (e) {
+          console.error(e);
+        }
       } else {
         openModal('modalWelcome');
       }
@@ -564,167 +833,330 @@
 
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      renderDashboard();
+      renderAllViews();
     }
 
     function completeOnboarding() {
       const name = document.getElementById('initUserName').value.trim();
-      const bal = parseFloat(document.getElementById('initBalance').value);
+      const bank = parseFloat(document.getElementById('initBankBal').value) || 0;
+      const cash = parseFloat(document.getElementById('initCashBal').value) || 0;
       if (!name) { alert('Please enter your name'); return; }
-      
+
       appData.userName = name;
-      appData.availableBalance = isNaN(bal) ? 0 : bal;
+      appData.bankBalance = bank;
+      appData.cashBalance = cash;
       saveData();
       closeModal('modalWelcome');
     }
 
+    // 2. NAVIGATION (5-TAB DOCK)
     function switchTab(tab) {
-      ['dashboard', 'ai', 'profile'].forEach(t => {
+      const tabs = ['home', 'finance', 'khata', 'hub', 'profile'];
+      const titles = {
+        home: 'Home',
+        finance: 'Finance',
+        khata: 'Khata',
+        hub: 'Hub',
+        profile: 'Profile'
+      };
+
+      tabs.forEach(t => {
         document.getElementById(`tab-${t}`).classList.add('hidden');
-        const navEl = document.getElementById(`nav-${t}`);
-        navEl.classList.remove('text-orange-400');
-        navEl.classList.add('text-slate-400');
+        const navBtn = document.getElementById(`nav-${t}`);
+        const ind = document.getElementById(`ind-${t}`);
+        navBtn.classList.remove('text-[#141824]', 'font-extrabold');
+        navBtn.classList.add('text-slate-500', 'font-semibold');
+        if (ind) ind.classList.add('hidden');
       });
+
       document.getElementById(`tab-${tab}`).classList.remove('hidden');
       const activeNav = document.getElementById(`nav-${tab}`);
-      activeNav.classList.add('text-orange-400');
-      activeNav.classList.remove('text-slate-400');
+      activeNav.classList.add('text-[#141824]', 'font-extrabold');
+      activeNav.classList.remove('text-slate-500', 'font-semibold');
+      const activeInd = document.getElementById(`ind-${tab}`);
+      if (activeInd) activeInd.classList.remove('hidden');
+
+      document.getElementById('pageHeaderTitle').innerText = titles[tab];
+      renderAllViews();
     }
 
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    function renderDashboard() {
-      document.getElementById('userBadge').innerText = appData.userName || 'User';
-      document.getElementById('mainAvailableBal').innerText = `₹${appData.availableBalance}`;
+    // 3. MASTER RENDERER
+    function renderAllViews() {
+      renderHomeView();
+      renderFinanceView();
+      renderKhataView();
+      renderProfileView();
+    }
 
+    function formatINR(num) {
+      return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    // --- TAB 1: HOME RENDER ---
+    function renderHomeView() {
       let totalToReceive = 0;
       let totalToPay = 0;
 
-      const friendsContainer = document.getElementById('friendsListContainer');
-      friendsContainer.innerHTML = '';
-      const friendNames = Object.keys(appData.friendsKhata || {});
-
-      if (friendNames.length === 0) {
-        document.getElementById('emptyFriendsPlaceholder').classList.remove('hidden');
-      } else {
-        document.getElementById('emptyFriendsPlaceholder').classList.add('hidden');
-      }
-
-      friendNames.forEach(name => {
-        const txs = appData.friendsKhata[name] || [];
-        let net = 0;
-        txs.forEach(t => {
-          if (t.type === 'TO_RECEIVE') { net += t.amount; totalToReceive += t.amount; }
-          else { net -= t.amount; totalToPay += t.amount; }
+      Object.keys(appData.friendsKhata || {}).forEach(name => {
+        (appData.friendsKhata[name] || []).forEach(tx => {
+          if (tx.type === 'TO_RECEIVE') totalToReceive += tx.amount;
+          else totalToPay += tx.amount;
         });
-
-        const isPositive = net >= 0;
-        const colorClass = isPositive ? 'text-emerald-400' : 'text-rose-400';
-        const sign = isPositive ? '+' : '-';
-        const label = isPositive ? 'To Receive' : 'To Pay';
-        const badgeBg = isPositive ? 'bg-emerald-950/60 border-emerald-800/60 text-emerald-300' : 'bg-rose-950/60 border-rose-800/60 text-rose-300';
-
-        const card = document.createElement('div');
-        card.className = "card-glass card-glass-hover rounded-2xl p-4 flex items-center justify-between cursor-pointer transition-all shadow-sm";
-        card.onclick = () => openFriendDetail(name);
-        card.innerHTML = `
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-sm font-black text-orange-300 shadow-inner">
-              ${name.charAt(0).toUpperCase()}
-            </div>
-            <div>
-              <h4 class="font-extrabold text-sm text-white">${name}</h4>
-              <p class="text-[11px] text-slate-400 font-medium">${txs.length} transactions</p>
-            </div>
-          </div>
-          <div class="text-right">
-            <div class="text-base font-black ${colorClass}">${sign} ₹${Math.abs(net)}</div>
-            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full border ${badgeBg}">${label}</span>
-          </div>
-        `;
-        friendsContainer.appendChild(card);
       });
 
-      const overallNet = totalToReceive - totalToPay;
-      const netBadge = document.getElementById('netFriendsBadge');
-      if (overallNet >= 0) {
-        netBadge.className = "font-extrabold px-2.5 py-0.5 rounded-full text-xs bg-emerald-950/80 text-emerald-300 border border-emerald-800/80";
-        netBadge.innerText = `+ ₹${overallNet} (To Receive)`;
-      } else {
-        netBadge.className = "font-extrabold px-2.5 py-0.5 rounded-full text-xs bg-rose-950/80 text-rose-300 border border-rose-800/80";
-        netBadge.innerText = `- ₹${Math.abs(overallNet)} (To Pay)`;
-      }
-    }
+      const netWorth = (appData.bankBalance + appData.cashBalance + totalToReceive) - totalToPay;
+      document.getElementById('homeNetWorthDisplay').innerText = formatINR(netWorth);
 
-    function openBalanceModal() {
-      document.getElementById('inputNewBalance').value = appData.availableBalance;
-      openModal('modalBalance');
-    }
-    function saveAvailableBalance() {
-      const val = parseFloat(document.getElementById('inputNewBalance').value);
-      if (!isNaN(val)) {
-        appData.availableBalance = val;
-        saveData();
-        closeModal('modalBalance');
-      }
-    }
+      // Render Active Tasks
+      const taskContainer = document.getElementById('homeTasksList');
+      taskContainer.innerHTML = '';
 
-    function openPersonalHistoryModal() {
-      const list = document.getElementById('personalExpenseList');
-      list.innerHTML = '';
-      if (!appData.personalExpenses || appData.personalExpenses.length === 0) {
-        list.innerHTML = `<div class="text-center text-slate-500 py-8">No personal expenses logged yet.</div>`;
-      } else {
-        appData.personalExpenses.forEach((exp) => {
-          const lockStatus = getLockStatus(exp.timestamp);
-          const item = document.createElement('div');
-          item.className = "card-glass p-3.5 rounded-2xl flex justify-between items-center";
-          item.innerHTML = `
-            <div>
-              <p class="font-bold text-white text-xs">${exp.desc}</p>
-              <p class="text-[10px] text-slate-400 mt-0.5">${exp.date || 'Today'} • ${lockStatus.label}</p>
+      if (!appData.tasks || appData.tasks.length === 0) {
+        taskContainer.innerHTML = `
+          <div class="neu-card p-6 text-center space-y-2">
+            <p class="text-sm font-bold text-[#141824]">No active tasks yet</p>
+            <p class="text-xs text-slate-500">Add daily goals from Hub → Manual Entry → Task</p>
+          </div>
+        `;
+        return;
+      }
+
+      appData.tasks.forEach(task => {
+        const pct = Math.min(100, Math.max(0, task.progress || 0));
+        const card = document.createElement('div');
+        card.className = 'neu-card neu-card-press p-4.5 p-4 flex items-center gap-4 cursor-pointer transition-all';
+        card.onclick = () => incrementTaskProgress(task.id);
+        card.innerHTML = `
+          <div class="w-12 h-12 rounded-2xl bg-[#DDF3EA] text-[#059669] flex items-center justify-center shrink-0 text-xl font-bold">
+            ${pct >= 100 ? '✅' : '📘'}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-extrabold text-[#141824] truncate">${task.name}</h4>
+              <span class="text-[10px] font-bold text-slate-500 ml-2">${task.targetGoal || task.repeat}</span>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="font-black text-orange-400 text-sm">₹${exp.amount}</span>
-              ${lockStatus.canDelete ? `
-                <button onclick="deletePersonalExpense(${exp.id})" class="text-rose-400 hover:text-rose-300 text-xs p-1">🗑️</button>
-              ` : `
-                <span class="text-slate-500 text-xs" title="Locked">🔒</span>
-              `}
+            <div class="flex items-center gap-3 mt-2">
+              <div class="flex-1 h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
+                <div class="h-full bg-[#059669] rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+              <span class="text-xs font-extrabold text-[#141824] w-9 text-right">${pct}%</span>
+            </div>
+          </div>
+          <span class="text-slate-400 font-bold text-lg">›</span>
+        `;
+        taskContainer.appendChild(card);
+      });
+    }
+
+    function incrementTaskProgress(taskId) {
+      const task = appData.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.progress = (task.progress || 0) >= 100 ? 0 : Math.min(100, (task.progress || 0) + 25);
+      saveData();
+    }
+
+    // --- TAB 2: FINANCE RENDER ---
+    function renderFinanceView() {
+      document.getElementById('financeBankBal').innerText = formatINR(appData.bankBalance);
+      document.getElementById('financeCashBal').innerText = formatINR(appData.cashBalance);
+
+      // Total Personal Spent
+      const totalSpent = (appData.personalExpenses || []).reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const budget = appData.monthlyBudget || 5000;
+      const pct = Math.min(100, Math.round((totalSpent / budget) * 100));
+
+      document.getElementById('budgetProgressBar').style.width = `${pct}%`;
+      document.getElementById('budgetProgressBar').className = `h-full rounded-full transition-all duration-300 ${totalSpent > budget ? 'bg-rose-500' : 'bg-[#059669]'}`;
+      document.getElementById('budgetUsageText').innerHTML = `${formatINR(totalSpent)} <span class="font-medium text-slate-500">used of ${formatINR(budget)}</span>`;
+
+      // History List
+      const list = document.getElementById('financeTransactionsList');
+      list.innerHTML = '';
+
+      if (currentFinanceSubTab === 'expenses') {
+        document.getElementById('financeHistoryHeading').innerText = 'Personal Expenses';
+        if (appData.personalExpenses.length === 0) {
+          list.innerHTML = `<div class="neu-card p-6 text-center text-xs text-slate-500">No personal expenses recorded yet.</div>`;
+          return;
+        }
+        appData.personalExpenses.forEach(exp => {
+          const lock = getLockStatus(exp.timestamp);
+          const modeTag = exp.mode === 'CASH' ? 'Cash' : 'Bank/UPI';
+          const row = document.createElement('div');
+          row.className = 'neu-card-sm p-4 flex items-center justify-between';
+          row.innerHTML = `
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-[#DDF3EA] text-[#059669] flex items-center justify-center shrink-0 text-lg">
+                🧾
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-extrabold text-[#141824] truncate">${exp.desc}</p>
+                <p class="text-[11px] font-medium text-slate-500 mt-0.5">${exp.date || 'Today'} • ${modeTag}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 ml-2">
+              <span class="text-sm font-extrabold text-rose-500">-${formatINR(exp.amount)}</span>
+              ${lock.canDelete ? `<button onclick="deletePersonalExpense(${exp.id})" class="text-slate-400 hover:text-rose-500 text-xs p-1">🗑️</button>` : `<span class="text-[11px] text-slate-400">🔒</span>`}
             </div>
           `;
-          list.appendChild(item);
+          list.appendChild(row);
+        });
+      } else {
+        document.getElementById('financeHistoryHeading').innerText = 'Income History';
+        if (appData.incomeList.length === 0) {
+          list.innerHTML = `<div class="neu-card p-6 text-center text-xs text-slate-500">No income entries recorded yet.</div>`;
+          return;
+        }
+        appData.incomeList.forEach(inc => {
+          const lock = getLockStatus(inc.timestamp);
+          const modeTag = inc.mode === 'CASH' ? 'Cash' : 'Bank/UPI';
+          const row = document.createElement('div');
+          row.className = 'neu-card-sm p-4 flex items-center justify-between';
+          row.innerHTML = `
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-[#DDF3EA] text-[#059669] flex items-center justify-center shrink-0 text-lg">
+                💰
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-extrabold text-[#141824] truncate">${inc.source}${inc.note ? ' - ' + inc.note : ''}</p>
+                <p class="text-[11px] font-medium text-slate-500 mt-0.5">${inc.date || 'Today'} • ${modeTag}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 ml-2">
+              <span class="text-sm font-extrabold text-[#059669]">+${formatINR(inc.amount)}</span>
+              ${lock.canDelete ? `<button onclick="deleteIncomeEntry(${inc.id})" class="text-slate-400 hover:text-rose-500 text-xs p-1">🗑️</button>` : `<span class="text-[11px] text-slate-400">🔒</span>`}
+            </div>
+          `;
+          list.appendChild(row);
         });
       }
-      openModal('modalPersonalHistory');
+    }
+
+    function switchFinanceHistoryTab(sub) {
+      currentFinanceSubTab = sub;
+      const btnExp = document.getElementById('toggleFinExpenses');
+      const btnInc = document.getElementById('toggleFinIncome');
+      if (sub === 'expenses') {
+        btnExp.className = 'px-3.5 py-1.5 rounded-full bg-[#059669] text-white transition-all shadow-sm';
+        btnInc.className = 'px-3.5 py-1.5 rounded-full text-slate-600 transition-all';
+      } else {
+        btnInc.className = 'px-3.5 py-1.5 rounded-full bg-[#059669] text-white transition-all shadow-sm';
+        btnExp.className = 'px-3.5 py-1.5 rounded-full text-slate-600 transition-all';
+      }
+      renderFinanceView();
+    }
+
+    function openAdjustModeModal(mode) {
+      adjustingTargetMode = mode;
+      document.getElementById('adjustModalTitle').innerText = mode === 'BANK' ? 'Update Bank / UPI Balance' : 'Update Cash Balance';
+      document.getElementById('inputAdjustAmount').value = mode === 'BANK' ? appData.bankBalance : appData.cashBalance;
+      openModal('modalAdjustBalance');
+    }
+
+    function saveAdjustedBalance() {
+      const val = parseFloat(document.getElementById('inputAdjustAmount').value);
+      if (isNaN(val)) return;
+      if (adjustingTargetMode === 'BANK') appData.bankBalance = val;
+      else appData.cashBalance = val;
+      saveData();
+      closeModal('modalAdjustBalance');
     }
 
     function deletePersonalExpense(id) {
-      if (confirm('Delete this expense?')) {
-        const item = appData.personalExpenses.find(e => e.id === id);
-        if (item) {
-          appData.availableBalance += item.amount;
-          appData.personalExpenses = appData.personalExpenses.filter(e => e.id !== id);
-          saveData();
-          openPersonalHistoryModal();
-        }
+      if (!confirm('Delete this expense?')) return;
+      const item = appData.personalExpenses.find(e => e.id === id);
+      if (item) {
+        if (item.mode === 'CASH') appData.cashBalance += item.amount;
+        else appData.bankBalance += item.amount;
+        appData.personalExpenses = appData.personalExpenses.filter(e => e.id !== id);
+        saveData();
       }
     }
 
+    function deleteIncomeEntry(id) {
+      if (!confirm('Delete this income entry?')) return;
+      const item = appData.incomeList.find(i => i.id === id);
+      if (item) {
+        if (item.mode === 'CASH') appData.cashBalance -= item.amount;
+        else appData.bankBalance -= item.amount;
+        appData.incomeList = appData.incomeList.filter(i => i.id !== id);
+        saveData();
+      }
+    }
+
+    // 5-Minute Edit/Delete Window
     function getLockStatus(timestamp) {
       const diffMs = Date.now() - (timestamp || 0);
-      const tenMinutesMs = 10 * 60 * 1000;
-      const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
-
-      if (diffMs <= tenMinutesMs) {
-        const remainingMin = Math.ceil((tenMinutesMs - diffMs) / 60000);
-        return { canDelete: true, label: `⏱ Locks in ${remainingMin}m` };
-      } else if (diffMs < thirtyDaysMs) {
-        return { canDelete: false, label: '🔒 Locked (30d)' };
-      } else {
-        return { canDelete: true, label: '🔓 Unlocked' };
+      const fiveMinutesMs = 5 * 60 * 1000;
+      if (diffMs <= fiveMinutesMs) {
+        const rem = Math.ceil((fiveMinutesMs - diffMs) / 60000);
+        return { canDelete: true, label: `Locks in ${rem}m` };
       }
+      return { canDelete: false, label: 'Locked' };
+    }
+
+    // --- TAB 3: KHATA RENDER ---
+    function renderKhataView() {
+      const container = document.getElementById('khataFriendsList');
+      container.innerHTML = '';
+      const names = Object.keys(appData.friendsKhata || {});
+
+      if (names.length === 0) {
+        container.innerHTML = `
+          <div class="neu-card p-8 text-center space-y-2 mt-4">
+            <div class="text-3xl">🤝</div>
+            <p class="text-sm font-extrabold text-[#141824]">No friend accounts yet</p>
+            <p class="text-xs text-slate-500">Use Hub (AI or Manual) to split expenses with friends.</p>
+          </div>
+        `;
+        return;
+      }
+
+      names.forEach(name => {
+        const txs = appData.friendsKhata[name] || [];
+        let net = 0;
+        txs.forEach(t => {
+          if (t.type === 'TO_RECEIVE') net += t.amount;
+          else net -= t.amount;
+        });
+
+        let amtText = '₹0';
+        let amtColor = 'text-[#141824]';
+        let subLabel = 'Settled';
+
+        if (net > 0) {
+          amtText = `+${formatINR(net)}`;
+          amtColor = 'text-[#059669]';
+          subLabel = 'To Receive';
+        } else if (net < 0) {
+          amtText = `-${formatINR(Math.abs(net))}`;
+          amtColor = 'text-rose-500';
+          subLabel = 'To Pay';
+        }
+
+        const card = document.createElement('div');
+        card.className = 'neu-card neu-card-press p-4.5 p-4 flex items-center justify-between cursor-pointer transition-all';
+        card.onclick = () => openFriendDetail(name);
+        card.innerHTML = `
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-[#DDF3EA] text-[#059669] flex items-center justify-center text-lg font-extrabold">
+              ${name.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <h4 class="text-base font-extrabold text-[#141824]">${name}</h4>
+              <p class="text-[11px] font-medium text-slate-400">${txs.length} entries</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-lg font-extrabold ${amtColor}">${amtText}</div>
+            <div class="text-xs font-semibold text-slate-500">${subLabel}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
     }
 
     let currentFriendName = null;
@@ -734,21 +1166,32 @@
       currentFriendName = friendName;
       document.getElementById('friendDetailName').innerText = friendName;
       switchFriendSubTab('levana');
-      renderFriendModalContent();
       openModal('modalFriendDetail');
     }
 
-    function switchFriendSubTab(subTab) {
-      currentFriendSubTab = subTab;
+    function selectSettleMode(mode) {
+      currentSettleMode = mode;
+      const bBank = document.getElementById('settleModeBank');
+      const bCash = document.getElementById('settleModeCash');
+      if (mode === 'BANK') {
+        bBank.className = 'px-3 py-1 rounded-full bg-[#059669] text-white';
+        bCash.className = 'px-3 py-1 rounded-full neu-pill text-slate-600';
+      } else {
+        bCash.className = 'px-3 py-1 rounded-full bg-[#059669] text-white';
+        bBank.className = 'px-3 py-1 rounded-full neu-pill text-slate-600';
+      }
+    }
+
+    function switchFriendSubTab(sub) {
+      currentFriendSubTab = sub;
       const btnL = document.getElementById('btnTabLevana');
       const btnA = document.getElementById('btnTabAapvana');
-
-      if (subTab === 'levana') {
-        btnL.className = "w-1/2 py-2.5 border-b-2 border-emerald-500 font-extrabold text-emerald-400";
-        btnA.className = "w-1/2 py-2.5 border-b-2 border-transparent font-medium text-slate-400";
+      if (sub === 'levana') {
+        btnL.className = 'py-2 rounded-full bg-[#059669] text-white';
+        btnA.className = 'py-2 rounded-full text-slate-600';
       } else {
-        btnA.className = "w-1/2 py-2.5 border-b-2 border-rose-500 font-extrabold text-rose-400";
-        btnL.className = "w-1/2 py-2.5 border-b-2 border-transparent font-medium text-slate-400";
+        btnA.className = 'py-2 rounded-full bg-rose-500 text-white';
+        btnL.className = 'py-2 rounded-full text-slate-600';
       }
       renderFriendModalContent();
     }
@@ -756,692 +1199,566 @@
     function renderFriendModalContent() {
       if (!currentFriendName) return;
       const txs = appData.friendsKhata[currentFriendName] || [];
-      
       let net = 0;
-      txs.forEach(t => {
-        if (t.type === 'TO_RECEIVE') net += t.amount;
-        else net -= t.amount;
-      });
+      txs.forEach(t => { if (t.type === 'TO_RECEIVE') net += t.amount; else net -= t.amount; });
 
-      const netBadge = document.getElementById('friendDetailNetBadge');
-      if (net >= 0) {
-        netBadge.className = "text-xs font-bold text-emerald-400";
-        netBadge.innerText = `Net To Receive: ₹${net}`;
+      const badge = document.getElementById('friendDetailNetBadge');
+      if (net > 0) {
+        badge.className = 'text-xs font-extrabold text-[#059669]';
+        badge.innerText = `Net To Receive: ${formatINR(net)}`;
+      } else if (net < 0) {
+        badge.className = 'text-xs font-extrabold text-rose-500';
+        badge.innerText = `Net To Pay: ${formatINR(Math.abs(net))}`;
       } else {
-        netBadge.className = "text-xs font-bold text-rose-400";
-        netBadge.innerText = `Net To Pay: ₹${Math.abs(net)}`;
+        badge.className = 'text-xs font-bold text-slate-500';
+        badge.innerText = 'Settled (₹0)';
       }
 
       const list = document.getElementById('friendTransactionsList');
       list.innerHTML = '';
-
       const targetType = currentFriendSubTab === 'levana' ? 'TO_RECEIVE' : 'TO_PAY';
       const filtered = txs.filter(t => t.type === targetType);
 
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="text-center text-slate-500 py-8">No records in this tab.</div>`;
-      } else {
-        filtered.forEach(tx => {
-          const lock = getLockStatus(tx.timestamp);
-          const item = document.createElement('div');
-          item.className = "card-glass p-3.5 rounded-2xl flex justify-between items-center";
-          item.innerHTML = `
-            <div>
-              <p class="font-bold text-white text-xs">${tx.desc}</p>
-              <p class="text-[10px] text-slate-400 mt-0.5">${tx.date || 'Today'} • ${lock.label}</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="font-black ${tx.type === 'TO_RECEIVE' ? 'text-emerald-400' : 'text-rose-400'} text-sm">₹${tx.amount}</span>
-              ${lock.canDelete ? `
-                <button onclick="deleteFriendTx(${tx.id})" class="text-rose-400 text-xs p-1">🗑️</button>
-              ` : `
-                <span class="text-slate-500 text-xs">🔒</span>
-              `}
-            </div>
-          `;
-          list.appendChild(item);
-        });
+        list.innerHTML = `<div class="text-center text-slate-400 py-6">No transactions in this tab.</div>`;
+        return;
       }
+
+      filtered.forEach(tx => {
+        const lock = getLockStatus(tx.timestamp);
+        const item = document.createElement('div');
+        item.className = 'neu-card-sm p-3.5 flex justify-between items-center';
+        item.innerHTML = `
+          <div>
+            <p class="font-bold text-[#141824] text-xs">${tx.desc}</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">${tx.date || 'Today'} • ${lock.label}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold ${tx.type === 'TO_RECEIVE' ? 'text-[#059669]' : 'text-rose-500'} text-sm">${formatINR(tx.amount)}</span>
+            ${lock.canDelete ? `<button onclick="deleteFriendTx(${tx.id})" class="text-rose-500 text-xs p-1">🗑️</button>` : `<span class="text-slate-400 text-xs">🔒</span>`}
+          </div>
+        `;
+        list.appendChild(item);
+      });
     }
 
     function deleteFriendTx(txId) {
-      if (confirm('Delete this transaction?')) {
-        appData.friendsKhata[currentFriendName] = appData.friendsKhata[currentFriendName].filter(t => t.id !== txId);
-        saveData();
-        renderFriendModalContent();
-      }
+      if (!confirm('Delete this entry?')) return;
+      appData.friendsKhata[currentFriendName] = appData.friendsKhata[currentFriendName].filter(t => t.id !== txId);
+      saveData();
+      renderFriendModalContent();
     }
 
     function submitPartialSettle() {
       const val = parseFloat(document.getElementById('inputPartialSettle').value);
       if (!val || val <= 0) { alert('Enter valid amount'); return; }
 
-      appData.availableBalance += val;
-      appData.friendsKhata[currentFriendName].push({
+      if (currentSettleMode === 'BANK') appData.bankBalance += val;
+      else appData.cashBalance += val;
+
+      appData.friendsKhata[currentFriendName].unshift({
         id: Date.now(),
         type: 'TO_PAY',
-        desc: 'Partial Payment Settled',
+        desc: `Settled via ${currentSettleMode === 'BANK' ? 'Bank/UPI' : 'Cash'}`,
         amount: val,
-        date: new Date().toLocaleDateString('en-GB'),
+        date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
         timestamp: Date.now()
       });
 
       document.getElementById('inputPartialSettle').value = '';
       saveData();
       renderFriendModalContent();
-      alert(`₹${val} received and credited to your Available Balance!`);
     }
 
     function submitFullSettle() {
       const txs = appData.friendsKhata[currentFriendName] || [];
       let net = 0;
-      txs.forEach(t => {
-        if (t.type === 'TO_RECEIVE') net += t.amount;
-        else net -= t.amount;
-      });
+      txs.forEach(t => { if (t.type === 'TO_RECEIVE') net += t.amount; else net -= t.amount; });
+      if (net === 0) { alert('Already settled to ₹0!'); return; }
 
-      if (net === 0) { alert('Account is already settled to ₹0!'); return; }
+      if (!confirm(`Settle full balance with ${currentFriendName} via ${currentSettleMode === 'BANK' ? 'Bank/UPI' : 'Cash'}?`)) return;
 
-      if (confirm(`Fully settle all dues with ${currentFriendName}?`)) {
-        if (net > 0) {
-          appData.availableBalance += net;
-          appData.friendsKhata[currentFriendName].push({
-            id: Date.now(),
-            type: 'TO_PAY',
-            desc: 'Full Settlement (Dues Cleared)',
-            amount: net,
-            date: new Date().toLocaleDateString('en-GB'),
-            timestamp: Date.now()
-          });
-        } else {
-          appData.availableBalance -= Math.abs(net);
-          appData.friendsKhata[currentFriendName].push({
-            id: Date.now(),
-            type: 'TO_RECEIVE',
-            desc: 'Full Settlement (Paid Off)',
-            amount: Math.abs(net),
-            date: new Date().toLocaleDateString('en-GB'),
-            timestamp: Date.now()
-          });
-        }
-        saveData();
-        renderFriendModalContent();
-        alert('Account fully settled to ₹0!');
+      const dateStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      if (net > 0) {
+        if (currentSettleMode === 'BANK') appData.bankBalance += net;
+        else appData.cashBalance += net;
+        appData.friendsKhata[currentFriendName].unshift({
+          id: Date.now(),
+          type: 'TO_PAY',
+          desc: `Full Settlement (${currentSettleMode === 'BANK' ? 'Bank/UPI' : 'Cash'})`,
+          amount: net,
+          date: dateStr,
+          timestamp: Date.now()
+        });
+      } else {
+        const payAmt = Math.abs(net);
+        if (currentSettleMode === 'BANK') appData.bankBalance -= payAmt;
+        else appData.cashBalance -= payAmt;
+        appData.friendsKhata[currentFriendName].unshift({
+          id: Date.now(),
+          type: 'TO_RECEIVE',
+          desc: `Full Paid (${currentSettleMode === 'BANK' ? 'Bank/UPI' : 'Cash'})`,
+          amount: payAmt,
+          date: dateStr,
+          timestamp: Date.now()
+        });
+      }
+      saveData();
+      renderFriendModalContent();
+    }
+
+    // --- TAB 4: HUB NAVIGATION & MANUAL ENTRY LOGIC ---
+    function switchHubMode(mode) {
+      const btnAi = document.getElementById('btnHubAi');
+      const btnMan = document.getElementById('btnHubManual');
+      const viewAi = document.getElementById('hub-ai-view');
+      const viewMan = document.getElementById('hub-manual-view');
+
+      if (mode === 'ai') {
+        btnAi.className = 'py-2.5 rounded-full bg-[#059669] text-white flex items-center justify-center gap-1.5 shadow-sm transition-all';
+        btnMan.className = 'py-2.5 rounded-full text-slate-600 flex items-center justify-center gap-1.5 transition-all';
+        viewAi.classList.remove('hidden');
+        viewMan.classList.add('hidden');
+      } else {
+        btnMan.className = 'py-2.5 rounded-full bg-[#059669] text-white flex items-center justify-center gap-1.5 shadow-sm transition-all';
+        btnAi.className = 'py-2.5 rounded-full text-slate-600 flex items-center justify-center gap-1.5 transition-all';
+        viewMan.classList.remove('hidden');
+        viewAi.classList.add('hidden');
+        toggleManualFriendInput();
       }
     }
 
-    function openManualAddModal(isPersonalOnly = false) {
+    function switchManualSubTab(sub) {
+      ['expense', 'income', 'task'].forEach(s => {
+        const btn = document.getElementById(`subTab${s.charAt(0).toUpperCase() + s.slice(1)}`);
+        const form = document.getElementById(`manualForm${s.charAt(0).toUpperCase() + s.slice(1)}`);
+        btn.className = 'py-2.5 rounded-full neu-pill text-slate-600 flex items-center justify-center gap-1.5';
+        form.classList.add('hidden');
+      });
+
+      const activeBtn = document.getElementById(`subTab${sub.charAt(0).toUpperCase() + sub.slice(1)}`);
+      const activeForm = document.getElementById(`manualForm${sub.charAt(0).toUpperCase() + sub.slice(1)}`);
+      activeBtn.className = 'py-2.5 rounded-full neu-pill border-2 border-[#059669] text-[#059669] flex items-center justify-center gap-1.5';
+      activeForm.classList.remove('hidden');
+    }
+
+    function selectExpensePaymentMode(mode) {
+      selectedExpenseMode = mode;
+      const bBank = document.getElementById('expModeBank');
+      const bCash = document.getElementById('expModeCash');
+      if (mode === 'BANK') {
+        bBank.className = 'py-2.5 rounded-full bg-[#059669] text-white font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all';
+        bCash.className = 'py-2.5 rounded-full neu-pill text-[#141824] font-bold flex items-center justify-center gap-1.5 transition-all';
+      } else {
+        bCash.className = 'py-2.5 rounded-full bg-[#059669] text-white font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all';
+        bBank.className = 'py-2.5 rounded-full neu-pill text-[#141824] font-bold flex items-center justify-center gap-1.5 transition-all';
+      }
+    }
+
+    // EXACT MULTI-FRIEND SPLIT LOGIC (UNCHANGED CORE)
+    function toggleManualFriendInput() {
+      const type = document.getElementById('manualType').value;
+      const friendBox = document.getElementById('manualFriendBox');
+      const multiBox = document.getElementById('multiFriendSection');
+
+      const amtInput = document.getElementById('manualAmount');
+      if (amtInput && !amtInput.dataset.listenerAttached) {
+        amtInput.addEventListener('input', recalcSplit);
+        amtInput.dataset.listenerAttached = 'true';
+      }
+
+      if (type === 'PERSONAL') {
+        if (friendBox) friendBox.classList.add('hidden');
+        if (multiBox) multiBox.style.display = 'none';
+      } else if (type === 'FRIEND_APVAN') {
+        if (friendBox) friendBox.classList.remove('hidden');
+        if (multiBox) multiBox.style.display = 'none';
+      } else if (type === 'FRIEND_LEVAN') {
+        if (friendBox) friendBox.classList.add('hidden');
+        if (multiBox) {
+          multiBox.style.display = 'block';
+          const container = document.getElementById('friendsInputsList');
+          if (container && container.children.length === 0) {
+            addSplitFriendRow();
+          }
+          recalcSplit();
+        }
+      }
+    }
+
+    function addSplitFriendRow(name = '', amount = '') {
+      const container = document.getElementById('friendsInputsList');
+      if (!container) return;
+      const isEqually = document.getElementById('splitEquallyCheck')?.checked ?? true;
+      const row = document.createElement('div');
+      row.className = 'split-friend-row flex items-center gap-2';
+
+      row.innerHTML = `
+        <input type="text" class="split-name flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-[#141824] placeholder-slate-400 focus:outline-none focus:border-[#059669]" placeholder="Friend Name" value="${name}" oninput="recalcSplit()">
+        <input type="number" class="split-amount w-24 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-[#141824] placeholder-slate-400 focus:outline-none focus:border-[#059669]" placeholder="₹ Amount" value="${amount}" oninput="recalcSplit()" style="display: ${isEqually ? 'none' : 'block'};">
+        <button type="button" onclick="this.parentElement.remove(); recalcSplit();" class="w-8 h-8 rounded-full bg-slate-200/80 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold flex items-center justify-center shrink-0">✕</button>
+      `;
+      container.appendChild(row);
+      recalcSplit();
+    }
+
+    function toggleSplitMode() {
+      const isEqually = document.getElementById('splitEquallyCheck')?.checked ?? true;
+      document.querySelectorAll('.split-amount').forEach(el => {
+        el.style.display = isEqually ? 'none' : 'block';
+      });
+      recalcSplit();
+    }
+
+    function recalcSplit() {
+      const totalAmount = parseFloat(document.getElementById('manualAmount')?.value) || 0;
+      const isEqually = document.getElementById('splitEquallyCheck')?.checked ?? true;
+      const includeMe = document.getElementById('splitIncludeMeCheck')?.checked ?? true;
+      const rows = document.querySelectorAll('.split-friend-row');
+
+      let validNames = [];
+      rows.forEach(r => {
+        const val = r.querySelector('.split-name')?.value.trim();
+        if (val) validNames.push(val);
+      });
+
+      let friendsTotal = 0;
+      let errorMsg = '';
+
+      if (isEqually) {
+        const totalHeads = validNames.length + (includeMe ? 1 : 0);
+        if (totalHeads > 0 && validNames.length > 0) {
+          const perHead = Math.round((totalAmount / totalHeads) * 100) / 100;
+          friendsTotal = perHead * validNames.length;
+        }
+      } else {
+        rows.forEach(r => {
+          const amtVal = parseFloat(r.querySelector('.split-amount')?.value) || 0;
+          friendsTotal += amtVal;
+        });
+        if (friendsTotal > totalAmount) {
+          errorMsg = '⚠️ Friends total exceeds total bill amount!';
+        }
+      }
+
+      const myShare = Math.max(0, totalAmount - friendsTotal);
+
+      const friendsEl = document.getElementById('calcFriendsTotal');
+      const myEl = document.getElementById('calcMyShare');
+      const errEl = document.getElementById('splitErrorText');
+
+      if (friendsEl) friendsEl.innerText = '₹' + Math.round(friendsTotal);
+      if (myEl) myEl.innerText = '₹' + Math.round(myShare);
+
+      if (errEl) {
+        if (errorMsg) {
+          errEl.innerText = errorMsg;
+          errEl.classList.remove('hidden');
+        } else {
+          errEl.classList.add('hidden');
+        }
+      }
+    }
+
+    function deductFromSelectedMode(amt) {
+      if (selectedExpenseMode === 'CASH') appData.cashBalance -= amt;
+      else appData.bankBalance -= amt;
+    }
+
+    function submitManualExpense() {
+      const desc = document.getElementById('manualDesc').value.trim();
+      const amount = parseFloat(document.getElementById('manualAmount').value);
+      const type = document.getElementById('manualType').value;
+      const friendName = document.getElementById('manualFriendName')?.value.trim() || '';
+
+      if (!amount || amount <= 0) {
+        alert('કૃપા કરીને સાચી રકમ લખો!');
+        return;
+      }
+
+      const dateStr = new Date().toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      // 1. PERSONAL
+      if (type === 'PERSONAL') {
+        deductFromSelectedMode(amount);
+        appData.personalExpenses.unshift({
+          id: Date.now(),
+          desc: desc || 'Personal Expense',
+          amount: amount,
+          mode: selectedExpenseMode,
+          date: dateStr,
+          timestamp: Date.now()
+        });
+      }
+      // 2. FRIEND PAID FOR ME (TO PAY)
+      else if (type === 'FRIEND_APVAN') {
+        if (!friendName) {
+          alert('કૃપા કરીને મિત્રનું નામ લખો!');
+          return;
+        }
+        if (!appData.friendsKhata[friendName]) appData.friendsKhata[friendName] = [];
+        appData.friendsKhata[friendName].unshift({
+          id: Date.now(),
+          type: 'TO_PAY',
+          desc: desc || 'Expense',
+          amount: amount,
+          date: dateStr,
+          timestamp: Date.now()
+        });
+      }
+      // 3. PAID FOR FRIEND (MULTI-FRIEND GROUP SPLIT)
+      else if (type === 'FRIEND_LEVAN') {
+        const isEqually = document.getElementById('splitEquallyCheck')?.checked ?? true;
+        const includeMe = document.getElementById('splitIncludeMeCheck')?.checked ?? true;
+        const rows = document.querySelectorAll('.split-friend-row');
+
+        let friendsList = [];
+        rows.forEach(r => {
+          const fName = r.querySelector('.split-name')?.value.trim();
+          const fAmt = parseFloat(r.querySelector('.split-amount')?.value) || 0;
+          if (fName) friendsList.push({ name: fName, amount: fAmt });
+        });
+
+        if (friendsList.length === 0) {
+          alert('કૃપા કરીને ઓછામાં ઓછા ૧ મિત્રનું નામ લખો!');
+          return;
+        }
+
+        if (isEqually) {
+          const totalHeads = friendsList.length + (includeMe ? 1 : 0);
+          const splitPerHead = Math.round((amount / totalHeads) * 100) / 100;
+          friendsList.forEach(f => f.amount = splitPerHead);
+        } else {
+          const totalGiven = friendsList.reduce((sum, f) => sum + f.amount, 0);
+          if (totalGiven > amount) {
+            alert('ભૂલ: મિત્રોની કુલ રકમ ₹' + totalGiven + ' એ કુલ ચૂકવેલ ₹' + amount + ' કરતાં વધારે છે!');
+            return;
+          }
+        }
+
+        deductFromSelectedMode(amount);
+
+        friendsList.forEach((f, idx) => {
+          if (!appData.friendsKhata[f.name]) appData.friendsKhata[f.name] = [];
+          appData.friendsKhata[f.name].unshift({
+            id: Date.now() + idx,
+            type: 'TO_RECEIVE',
+            desc: desc || 'Group Spend',
+            amount: f.amount,
+            date: dateStr,
+            timestamp: Date.now() + idx
+          });
+        });
+
+        const totalFriendsAmt = friendsList.reduce((sum, f) => sum + f.amount, 0);
+        const myRealShare = Math.max(0, amount - totalFriendsAmt);
+        if (myRealShare > 0) {
+          appData.personalExpenses.unshift({
+            id: Date.now() + 999,
+            desc: (desc || 'Group Spend') + ' (My Share)',
+            amount: myRealShare,
+            mode: selectedExpenseMode,
+            date: dateStr,
+            timestamp: Date.now() + 999
+          });
+        }
+
+        const container = document.getElementById('friendsInputsList');
+        if (container) container.innerHTML = '';
+      }
+
       document.getElementById('manualDesc').value = '';
       document.getElementById('manualAmount').value = '';
       document.getElementById('manualFriendName').value = '';
-      if (isPersonalOnly) {
-        document.getElementById('manualType').value = 'PERSONAL';
-      }
-      toggleManualFriendInput();
-      openModal('modalManualAdd');
-    }
-
-    function toggleManualFriendInput() {
-  const type = document.getElementById('manualType').value;
-  const friendBox = document.getElementById('manualFriendBox');
-  const multiBox = document.getElementById('multiFriendSection');
-
-  // Amount બોક્સમાં ટાઈપ કરતાં જ લાઇવ ગણતરી અપડેટ થાય તે માટે
-  const amtInput = document.getElementById('manualAmount');
-  if (amtInput && !amtInput.dataset.listenerAttached) {
-    amtInput.addEventListener('input', recalcSplit);
-    amtInput.dataset.listenerAttached = 'true';
-  }
-
-  if (type === 'PERSONAL') {
-    if (friendBox) friendBox.classList.add('hidden');
-    if (multiBox) multiBox.style.display = 'none';
-  } else if (type === 'FRIEND_APVAN') {
-    // મિત્રે મારા માટે ચૂકવ્યા (ફક્ત ૧ મિત્રનું નામ)
-    if (friendBox) friendBox.classList.remove('hidden');
-    if (multiBox) multiBox.style.display = 'none';
-  } else if (type === 'FRIEND_LEVAN') {
-    // મિત્રો માટે ચૂકવ્યા (મલ્ટિપલ ગ્રૂપ સ્પ્લિટ)
-    if (friendBox) friendBox.classList.add('hidden');
-    if (multiBox) {
-      multiBox.style.display = 'block';
-      const container = document.getElementById('friendsInputsList');
-      if (container && container.children.length === 0) {
-        addSplitFriendRow();
-      }
-      recalcSplit();
-    }
-  }
-}
-
-// મિત્રનું નામ + રકમ ઉમેરવાનું ફંક્શન
-function addSplitFriendRow(name = '', amount = '') {
-  const container = document.getElementById('friendsInputsList');
-  if (!container) return;
-  const isEqually = document.getElementById('splitEquallyCheck')?.checked ?? true;
-  const row = document.createElement('div');
-  row.className = 'split-friend-row';
-  row.style.cssText = 'display: flex; gap: 6px; align-items: center;';
-
-  row.innerHTML = `
-    <input type="text" class="split-name" placeholder="મિત્રનું નામ" value="${name}" oninput="recalcSplit()" 
-      style="flex: 1; padding: 8px 10px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; color: #fff; font-size: 13px;">
-    <input type="number" class="split-amount" placeholder="₹ રકમ" value="${amount}" oninput="recalcSplit()" 
-      style="width: 85px; padding: 8px 10px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; color: #fff; font-size: 13px; display: ${isEqually ? 'none' : 'block'};">
-    <button type="button" onclick="this.parentElement.remove(); recalcSplit();" 
-      style="padding: 7px 11px; background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); border-radius: 8px; cursor: pointer; font-weight: bold;">✕</button>
-  `;
-  container.appendChild(row);
-  recalcSplit();
-}
-
-// સરખા ભાગે ચેકબોક્સ ટોગલ
-function toggleSplitMode() {
-  const isEqually = document.getElementById('splitEquallyCheck')?.checked ?? true;
-  document.querySelectorAll('.split-amount').forEach(el => {
-    el.style.display = isEqually ? 'none' : 'block';
-  });
-  recalcSplit();
-}
-
-// લાઇવ ગણતરી (Live Calculation - Zero Math Error)
-function recalcSplit() {
-  const totalAmount = parseFloat(document.getElementById('manualAmount')?.value) || 0;
-  const isEqually = document.getElementById('splitEquallyCheck')?.checked ?? true;
-  const includeMe = document.getElementById('splitIncludeMeCheck')?.checked ?? true;
-  const rows = document.querySelectorAll('.split-friend-row');
-
-  let validNames = [];
-  rows.forEach(r => {
-    const val = r.querySelector('.split-name')?.value.trim();
-    if (val) validNames.push(val);
-  });
-
-  let friendsTotal = 0;
-  let errorMsg = '';
-
-  if (isEqually) {
-    const totalHeads = validNames.length + (includeMe ? 1 : 0);
-    if (totalHeads > 0 && validNames.length > 0) {
-      const perHead = Math.round((totalAmount / totalHeads) * 100) / 100;
-      friendsTotal = perHead * validNames.length;
-    }
-  } else {
-    rows.forEach(r => {
-      const amtVal = parseFloat(r.querySelector('.split-amount')?.value) || 0;
-      friendsTotal += amtVal;
-    });
-    if (friendsTotal > totalAmount) {
-      errorMsg = '⚠️ મિત્રોની રકમ કુલ રકમ કરતાં વધી ગઈ છે!';
-    }
-  }
-
-  const myShare = Math.max(0, totalAmount - friendsTotal);
-
-  const friendsEl = document.getElementById('calcFriendsTotal');
-  const myEl = document.getElementById('calcMyShare');
-  const errEl = document.getElementById('splitErrorText');
-
-  if (friendsEl) friendsEl.innerText = '₹' + Math.round(friendsTotal);
-  if (myEl) myEl.innerText = '₹' + Math.round(myShare);
-
-  if (errEl) {
-    if (errorMsg) {
-      errEl.innerText = errorMsg;
-      errEl.style.display = 'block';
-    } else {
-      errEl.style.display = 'none';
-    }
-  }
-}
-
-// સેવ કરવાનું મુખ્ય ફંક્શન
-function submitManualExpense() {
-  const desc = document.getElementById('manualDesc').value.trim();
-  const amount = parseFloat(document.getElementById('manualAmount').value);
-  const type = document.getElementById('manualType').value;
-  const friendName = document.getElementById('manualFriendName')?.value.trim() || '';
-
-  if (!amount || amount <= 0) {
-    alert('કૃપા કરીને સાચી રકમ લખો!');
-    return;
-  }
-
-  const dateStr = new Date().toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-
-  // ૧. પોતાનો પર્સનલ ખર્ચ
-  if (type === 'PERSONAL') {
-    appData.availableBalance -= amount;
-    appData.personalExpenses.unshift({
-      id: Date.now(),
-      desc: desc || 'Personal Expense',
-      amount: amount,
-      date: dateStr,
-      timestamp: Date.now()
-    });
-  } 
-  // ૨. મિત્રે મારા વતી ચૂકવ્યા (Friend Paid for Me)
-  else if (type === 'FRIEND_APVAN') {
-    if (!friendName) {
-      alert('કૃપા કરીને મિત્રનું નામ લખો!');
-      return;
-    }
-    if (!appData.friendsKhata[friendName]) appData.friendsKhata[friendName] = [];
-    appData.friendsKhata[friendName].unshift({
-      id: Date.now(),
-      type: 'TO_PAY',
-      desc: desc || 'Expense',
-      amount: amount,
-      date: dateStr,
-      timestamp: Date.now()
-    });
-  } 
-  // ૩. મિત્રો માટે ચૂકવ્યા (ગ્રૂપ સ્પ્લિટ - Equal અથવા Custom)
-  else if (type === 'FRIEND_LEVAN') {
-    const isEqually = document.getElementById('splitEquallyCheck')?.checked ?? true;
-    const includeMe = document.getElementById('splitIncludeMeCheck')?.checked ?? true;
-    const rows = document.querySelectorAll('.split-friend-row');
-
-    let friendsList = [];
-    rows.forEach(r => {
-      const fName = r.querySelector('.split-name')?.value.trim();
-      const fAmt = parseFloat(r.querySelector('.split-amount')?.value) || 0;
-      if (fName) friendsList.push({ name: fName, amount: fAmt });
-    });
-
-    if (friendsList.length === 0) {
-      alert('કૃપા કરીને ઓછામાં ઓછા ૧ મિત્રનું નામ લખો!');
-      return;
-    }
-
-    if (isEqually) {
-      const totalHeads = friendsList.length + (includeMe ? 1 : 0);
-      const splitPerHead = Math.round((amount / totalHeads) * 100) / 100;
-      friendsList.forEach(f => f.amount = splitPerHead);
-    } else {
-      const totalGiven = friendsList.reduce((sum, f) => sum + f.amount, 0);
-      if (totalGiven > amount) {
-        alert('ભૂલ: મિત્રોની કુલ રકમ ₹' + totalGiven + ' એ કુલ ચૂકવેલ ₹' + amount + ' કરતાં વધારે છે!');
-        return;
-      }
-    }
-
-    // Available Balance માંથી પૂરા રૂપિયા કપાશે
-    appData.availableBalance -= amount;
-
-    // દરેક મિત્રના ખાતાવહીમાં રકમ જમા
-    friendsList.forEach((f, idx) => {
-      if (!appData.friendsKhata[f.name]) appData.friendsKhata[f.name] = [];
-      appData.friendsKhata[f.name].unshift({
-        id: Date.now() + idx,
-        type: 'TO_RECEIVE',
-        desc: desc || 'Group Spend',
-        amount: f.amount,
-        date: dateStr,
-        timestamp: Date.now() + idx
-      });
-    });
-
-    // સાચો પર્સનલ ખર્ચ (જો તમારો ભાગ હોય તો)
-    const totalFriendsAmt = friendsList.reduce((sum, f) => sum + f.amount, 0);
-    const myRealShare = Math.max(0, amount - totalFriendsAmt);
-    if (myRealShare > 0) {
-      appData.personalExpenses.unshift({
-        id: Date.now() + 999,
-        desc: (desc || 'Group Spend') + ' (મારો ભાગ)',
-        amount: myRealShare,
-        date: dateStr,
-        timestamp: Date.now() + 999
-      });
-    }
-
-    // આગળ માટે રો સાફ કરવી
-    const container = document.getElementById('friendsInputsList');
-    if (container) container.innerHTML = '';
-  }
-
-  saveData();
-  closeModal('modalManualAdd');
-}
-
-
-    // ================= SECRET VAULT LOGIC =================
-    let tapCount = 0;
-let tapTimer = null;
-const vaultEl = document.getElementById('userBadge');
-
-if (vaultEl) {
-  vaultEl.addEventListener('click', (e) => {
-    e.preventDefault();
-    tapCount++;
-    clearTimeout(tapTimer);
-
-    if (tapCount === 3) {
-      tapCount = 0;
-      openSecretVaultPage();
-    } else {
-      tapTimer = setTimeout(() => {
-        tapCount = 0;
-      }, 1000);
-    }
-  });
-}
-
-
-    function openSecretVaultPage() {
-      document.getElementById('vaultPinInput').value = '';
-      document.getElementById('vaultPinSection').classList.remove('hidden');
-      document.getElementById('vaultMainSection').classList.add('hidden');
-      document.getElementById('modalSecretVault').classList.remove('hidden');
-    }
-
-    function closeSecretVault() {
-      document.getElementById('modalSecretVault').classList.add('hidden');
-    }
-
-    function verifyVaultPin() {
-      const pin = document.getElementById('vaultPinInput').value;
-      if (pin === (appData.pin || '1234')) {
-        document.getElementById('vaultPinSection').classList.add('hidden');
-        document.getElementById('vaultMainSection').classList.remove('hidden');
-        renderVaultDashboard();
-      } else {
-        alert('Invalid PIN! Access Denied.');
-      }
-    }
-
-    function renderVaultDashboard() {
-      document.getElementById('vaultBalanceDisplay').innerText = `₹${appData.secretBalance || 0}`;
-      const histList = document.getElementById('vaultHistoryList');
-      histList.innerHTML = '';
-
-      const hist = appData.vaultHistory || [];
-      document.getElementById('vaultHistoryCount').innerText = `${hist.length} transactions`;
-
-      if (hist.length === 0) {
-        histList.innerHTML = `<div class="text-center text-slate-500 py-8 text-xs">No transactions in vault yet.</div>`;
-      } else {
-        hist.forEach(h => {
-          const isDep = h.type === 'DEPOSIT';
-          const item = document.createElement('div');
-          item.className = "card-glass p-3.5 rounded-2xl flex justify-between items-center text-xs";
-          item.innerHTML = `
-            <div>
-              <p class="font-bold text-white">${isDep ? '↓ Deposited to Vault' : '↑ Withdrawn to Balance'}</p>
-              <p class="text-[10px] text-slate-400 mt-0.5">${h.date}</p>
-            </div>
-            <span class="font-black ${isDep ? 'text-amber-400' : 'text-emerald-400'} text-sm">
-              ${isDep ? '+' : '-'} ₹${h.amount}
-            </span>
-          `;
-          histList.appendChild(item);
-        });
-      }
-    }
-
-    function vaultDeposit() {
-      const amt = parseFloat(document.getElementById('vaultAmountInput').value);
-      if (!amt || amt <= 0) return;
-      if (amt > appData.availableBalance) {
-        alert('Cannot deposit more than your current Available Balance!');
-        return;
-      }
-      appData.availableBalance -= amt;
-      appData.secretBalance = (appData.secretBalance || 0) + amt;
-
-      const dateStr = new Date().toLocaleDateString('en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' });
-      appData.vaultHistory.unshift({
-        id: Date.now(),
-        type: 'DEPOSIT',
-        amount: amt,
-        date: dateStr
-      });
-
-      document.getElementById('vaultAmountInput').value = '';
       saveData();
-      renderVaultDashboard();
-      alert(`₹${amt} stored in Secret Vault!`);
+      switchTab('finance');
     }
 
-    function vaultWithdraw() {
-      const amt = parseFloat(document.getElementById('vaultAmountInput').value);
-      if (!amt || amt <= 0) return;
-      if (amt > (appData.secretBalance || 0)) {
-        alert('Insufficient balance in Secret Vault!');
-        return;
-      }
-      appData.secretBalance -= amt;
-      appData.availableBalance += amt;
-
-      const dateStr = new Date().toLocaleDateString('en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' });
-      appData.vaultHistory.unshift({
-        id: Date.now(),
-        type: 'WITHDRAW',
-        amount: amt,
-        date: dateStr
-      });
-
-      document.getElementById('vaultAmountInput').value = '';
-      saveData();
-      renderVaultDashboard();
-      alert(`₹${amt} withdrawn to Available Balance!`);
-    }
-
-    function openChangePinModal() {
-      document.getElementById('inputOldPin').value = '';
-      document.getElementById('inputNewPin').value = '';
-      openModal('modalChangePin');
-    }
-    function closeChangePinModal() {
-      closeModal('modalChangePin');
-    }
-    function saveNewPin() {
-      const oldP = document.getElementById('inputOldPin').value;
-      const newP = document.getElementById('inputNewPin').value;
-
-      if (oldP !== (appData.pin || '1234')) {
-        alert('Current PIN is incorrect!');
-        return;
-      }
-      if (!newP || newP.length !== 4) {
-        alert('New PIN must be exactly 4 digits!');
-        return;
-      }
-      appData.pin = newP;
-      saveData();
-      closeChangePinModal();
-      alert('Secret Vault PIN updated successfully!');
-    }
-
-    // ================= AI PARSER =================
-    let pendingAiParsedData = null;
-let noticeTimer = null;
-
-// 4 Seconds Auto-Hide Notice
-function showAiNotice(message) {
-  const box = document.getElementById('aiNoticeBox');
-  const txt = document.getElementById('aiNoticeText');
-  if (!box || !txt) return;
-
-  txt.innerText = message || "Please set your Gemini API Key in Settings to use AI Chat.";
-  box.classList.remove('hidden');
-
-  if (noticeTimer) clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(() => {
-    hideNotice();
-  }, 4000);
-}
-
-function hideNotice() {
-  const box = document.getElementById('aiNoticeBox');
-  if (box) box.classList.add('hidden');
-}
-
-// Strict AI Entry: Only Real Gemini API & Online
-async function processAiEntry() {
-  hideNotice();
-
-  const textInput = document.getElementById('aiInputText');
-  const text = textInput ? textInput.value.trim() : '';
-
-  // 1. Check Input
-  if (!text) {
-    showAiNotice("Please enter transaction details first.");
-    return;
-  }
-
-  // 2. Check Internet
-  if (!navigator.onLine) {
-    showAiNotice("No internet connection! Please go online to use AI Chat.");
-    return;
-  }
-
-  // 3. Check Gemini API Key
-  const apiKey = (typeof appData !== 'undefined' && appData.apiKey) ? appData.apiKey : (localStorage.getItem('gemini_api_key') || localStorage.getItem('apiKey'));
-  if (!apiKey) {
-    showAiNotice("Gemini API Key missing! Please add your key in Settings.");
-    return;
-  }
-
-  const btn = document.getElementById('btnAiProcess');
-  if (btn) {
-    btn.innerText = 'Analyzing... ⏳';
-    btn.disabled = true;
-  }
-
-  try {
-    let result = null;
-    if (typeof callGeminiApi === 'function') {
-      result = await callGeminiApi(text, apiKey);
-    }
-
-    if (result) {
-      pendingAiParsedData = result;
-      if (typeof renderAiResultCard === 'function') {
-        renderAiResultCard(result);
-      }
-    } else {
-      showAiNotice("Could not understand transaction. Please try again.");
-    }
-  } catch (err) {
-    console.error("AI Error:", err);
-    showAiNotice("AI processing failed. Check your API key or network.");
-  } finally {
-    if (btn) {
-      btn.innerHTML = '<span>🚀 Analyze & Record Expense</span>';
-      btn.disabled = false;
-    }
-  }
-}
-
-
-    function offlineGujaratiParser(text) {
-      const numbers = text.match(/\d+/g);
-      const totalAmount = numbers ? parseInt(numbers[0]) : 0;
-      
-      const words = text.split(/[\s,]+/);
-      let foundFriends = [];
-      const stopWords = ['હું', 'મેં', 'અમે', 'અને', 'તે', 'ના', 'ની', 'નું', 'ખાવા', 'ગયા', 'પીધી', 'રૂપિયા', 'થયા', 'ચૂકવ્યા', 'hu', 'me', 'ame', 'ane', 'na', 'ni', 'nu', 'khava', 'gaya', 'pidhi', 'rs', 'thaya'];
-
-      words.forEach(w => {
-        const clean = w.toLowerCase().replace(/[^a-zA-Z\u0A80-\u0AFF]/g, '');
-        if (clean.length > 2 && !stopWords.includes(clean) && isNaN(clean)) {
-          if (!foundFriends.includes(clean) && !['ખાવસા', 'નાસ્તો', 'ચા', 'રિક્ષા', 'ઝેરોક્ષ'].includes(clean)) {
-            foundFriends.push(clean.charAt(0).toUpperCase() + clean.slice(1));
-          }
-        }
-      });
-
-      let desc = 'Expense';
-      ['ખાવસા', 'ચા', 'નાસ્તો', 'રિક્ષા', 'ઝેરોક્ષ', 'દૂધ', 'પાર્ટી'].forEach(item => {
-        if (text.includes(item)) desc = item;
-      });
-
-      if (foundFriends.length === 0) {
-        return {
-          desc: desc,
-          totalAmount: totalAmount,
-          myShare: totalAmount,
-          splits: []
-        };
-      }
-
-      const totalPeople = foundFriends.length + 1;
-      const perHead = Math.round(totalAmount / totalPeople);
-
-      return {
-        desc: desc,
-        totalAmount: totalAmount,
-        myShare: perHead,
-        splits: foundFriends.map(fn => ({ friendName: fn, amount: perHead, type: 'TO_RECEIVE' }))
-      };
-    }
-
-    function renderAiResultCard(data) {
-      const card = document.getElementById('aiResultCard');
-      const box = document.getElementById('aiResultContent');
-      card.classList.remove('hidden');
-
-      let splitsHtml = '';
-      if (data.splits && data.splits.length > 0) {
-        splitsHtml = data.splits.map(s => `<div>• Receive from <strong>${s.friendName}</strong>: <span class="text-emerald-400 font-bold">₹${s.amount}</span></div>`).join('');
+    // --- MANUAL INCOME ---
+    function selectIncomeMode(mode) {
+      selectedIncomeMode = mode;
+      const bBank = document.getElementById('incModeBank');
+      const bCash = document.getElementById('incModeCash');
+      if (mode === 'BANK') {
+        bBank.className = 'py-2.5 rounded-full bg-[#059669] text-white font-bold flex items-center justify-center gap-1.5 shadow-sm';
+        bCash.className = 'py-2.5 rounded-full neu-pill text-[#141824] font-bold flex items-center justify-center gap-1.5';
       } else {
-        splitsHtml = `<div>• Personal expense only</div>`;
+        bCash.className = 'py-2.5 rounded-full bg-[#059669] text-white font-bold flex items-center justify-center gap-1.5 shadow-sm';
+        bBank.className = 'py-2.5 rounded-full neu-pill text-[#141824] font-bold flex items-center justify-center gap-1.5';
       }
-
-      box.innerHTML = `
-        <div>📌 Description: <strong>${data.desc}</strong> (Total: ₹${data.totalAmount})</div>
-        <div>🙋 Your Share: <strong class="text-orange-400">₹${data.myShare}</strong></div>
-        <div class="pt-2 border-t border-white/[0.08] text-[11px]">${splitsHtml}</div>
-      `;
     }
 
-    function confirmAiEntry() {
-      if (!pendingAiParsedData) return;
-      const d = pendingAiParsedData;
-      const dateStr = new Date().toLocaleDateString('en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' });
+    function selectIncomeSource(src, btnEl) {
+      selectedIncomeSource = src;
+      document.querySelectorAll('.inc-src-btn').forEach(b => {
+        b.className = 'inc-src-btn py-2.5 px-3 rounded-full neu-pill text-[#141824] font-semibold flex items-center gap-2 text-left';
+      });
+      btnEl.className = 'inc-src-btn py-2.5 px-3 rounded-full bg-[#DDF3EA] border border-[#059669] text-[#059669] font-bold flex items-center gap-2 text-left';
+    }
 
-      appData.availableBalance -= d.totalAmount;
+    function submitManualIncome() {
+      const amount = parseFloat(document.getElementById('incomeAmount').value);
+      const note = document.getElementById('incomeNote').value.trim();
+      if (!amount || amount <= 0) { alert('Please enter valid income amount'); return; }
 
-      appData.personalExpenses.unshift({
+      if (selectedIncomeMode === 'CASH') appData.cashBalance += amount;
+      else appData.bankBalance += amount;
+
+      const dateStr = new Date().toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      appData.incomeList.unshift({
         id: Date.now(),
-        desc: d.desc,
-        amount: d.myShare,
+        amount: amount,
+        mode: selectedIncomeMode,
+        source: selectedIncomeSource,
+        note: note,
         date: dateStr,
         timestamp: Date.now()
       });
 
-      if (d.splits && d.splits.length > 0) {
-        d.splits.forEach((sp, i) => {
-          if (!appData.friendsKhata[sp.friendName]) appData.friendsKhata[sp.friendName] = [];
-          appData.friendsKhata[sp.friendName].push({
-            id: Date.now() + i + 1,
-            type: sp.type,
-            desc: d.desc,
-            amount: sp.amount,
-            date: dateStr,
-            timestamp: Date.now()
-          });
-        });
+      document.getElementById('incomeAmount').value = '';
+      document.getElementById('incomeNote').value = '';
+      saveData();
+      switchFinanceHistoryTab('income');
+      switchTab('finance');
+    }
+
+    // --- MANUAL TASK ---
+    function selectTaskRepeat(rep, btnEl) {
+      selectedTaskRepeat = rep;
+      document.querySelectorAll('.task-rep-btn').forEach(b => {
+        b.className = 'task-rep-btn py-2.5 rounded-full neu-pill text-[#141824] font-semibold';
+      });
+      btnEl.className = 'task-rep-btn py-2.5 rounded-full bg-[#DDF3EA] border border-[#059669] text-[#059669] font-bold';
+    }
+
+    function submitManualTask() {
+      const name = document.getElementById('taskNameInput').value.trim();
+      const goal = document.getElementById('taskGoalInput').value.trim();
+      const time = document.getElementById('taskReminderTime').value;
+      const reminderOn = document.getElementById('taskReminderToggle').checked;
+
+      if (!name) { alert('Please enter Task Name'); return; }
+
+      appData.tasks.unshift({
+        id: Date.now(),
+        name: name,
+        targetGoal: goal,
+        reminderTime: time,
+        reminderOn: reminderOn,
+        repeat: selectedTaskRepeat,
+        progress: 0
+      });
+
+      document.getElementById('taskNameInput').value = '';
+      document.getElementById('taskGoalInput').value = '';
+      saveData();
+      switchTab('home');
+    }
+
+    // --- AI ASSISTANT (EXACT GEMINI API LOGIC + MULTI-SPLIT SUPPORT) ---
+    let pendingAiParsedData = null;
+    let noticeTimer = null;
+
+    function showAiNotice(message) {
+      const box = document.getElementById('aiNoticeBox');
+      const txt = document.getElementById('aiNoticeText');
+      if (!box || !txt) return;
+      txt.innerText = message || 'Please set your Gemini API Key in Profile.';
+      box.classList.remove('hidden');
+      if (noticeTimer) clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => hideNotice(), 4000);
+    }
+
+    function hideNotice() {
+      const box = document.getElementById('aiNoticeBox');
+      if (box) box.classList.add('hidden');
+    }
+
+    function appendUserChatBubble(text) {
+      const feed = document.getElementById('aiChatFeed');
+      const row = document.createElement('div');
+      row.className = 'flex items-end justify-end gap-2';
+      row.innerHTML = `
+        <div class="bg-[#DDF3EA] text-[#141824] px-4 py-3 rounded-2xl rounded-br-sm text-xs font-semibold max-w-[80%] shadow-sm">
+          ${text}
+        </div>
+        <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0">
+          👤
+        </div>
+      `;
+      feed.appendChild(row);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function processAiEntry() {
+      hideNotice();
+      const inputEl = document.getElementById('aiInputText');
+      const text = inputEl ? inputEl.value.trim() : '';
+
+      if (!text) {
+        showAiNotice('Please enter transaction details first.');
+        return;
+      }
+      if (!navigator.onLine) {
+        showAiNotice('No internet connection! Please go online to use AI Assistant.');
+        return;
+      }
+      if (!appData.apiKey) {
+        showAiNotice('Gemini API Key missing! Add your key in Profile tab.');
+        return;
       }
 
-      saveData();
-      pendingAiParsedData = null;
-      document.getElementById('aiInputText').value = '';
-      document.getElementById('aiResultCard').classList.add('hidden');
-      switchTab('dashboard');
-      alert('✓ Expense recorded to ledger successfully!');
+      appendUserChatBubble(text);
+      inputEl.value = '';
+
+      const btn = document.getElementById('btnAiProcess');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="text-xs">⏳</span>';
+
+      try {
+        const result = await callGeminiApi(text, appData.apiKey);
+        if (result) {
+          pendingAiParsedData = result;
+          renderAiResultCard(result);
+        } else {
+          showAiNotice('Could not understand entry. Please try again.');
+        }
+      } catch (err) {
+        console.error(err);
+        showAiNotice('AI processing failed. Verify your API key or network.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<svg class="w-4 h-4 rotate-45 -ml-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>`;
+      }
     }
 
     async function callGeminiApi(promptText, apiKey) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
-      const systemInstruction = `Extract expense JSON: { "desc": string, "totalAmount": number, "myShare": number, "splits": [ { "friendName": string, "amount": number, "type": "TO_RECEIVE" } ] }`;
-      
+      const systemInstruction = `You are a smart financial ledger parser. Extract JSON strictly in this schema:
+{
+  "desc": string,
+  "totalAmount": number,
+  "paymentMode": "BANK" | "CASH",
+  "myShare": number,
+  "splits": [ { "friendName": string, "amount": number, "type": "TO_RECEIVE" } ]
+}
+Rules:
+- Default paymentMode to "BANK" unless cash is mentioned.
+- If user paid for friends (e.g., "Paid 500, 150 Krish, 100 Raj"), put each friend in splits with type "TO_RECEIVE", and myShare = totalAmount - sum(splits).
+- If user paid equally with friends (e.g., "Paid 120 with Rahul and Amit"), divide equally among user + friends.
+- Return ONLY raw valid JSON without markdown fences.`;
+
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1455,15 +1772,193 @@ async function processAiEntry() {
       return JSON.parse(cleanJson);
     }
 
-    function saveProfileSettings() {
-      appData.userName = document.getElementById('settingUserName').value.trim() || 'User';
-      appData.apiKey = document.getElementById('settingApiKey').value.trim();
+    function renderAiResultCard(data) {
+      const card = document.getElementById('aiResultCard');
+      const box = document.getElementById('aiResultContent');
+      card.classList.remove('hidden');
+
+      let splitsHtml = '';
+      if (data.splits && data.splits.length > 0) {
+        splitsHtml = data.splits.map(s => `
+          <div class="flex justify-between text-xs">
+            <span>• Receive from <strong>${s.friendName}</strong></span>
+            <span class="text-[#059669] font-extrabold">₹${s.amount}</span>
+          </div>
+        `).join('');
+      } else {
+        splitsHtml = `<div class="text-slate-500">• Personal expense only</div>`;
+      }
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between font-extrabold text-sm text-[#141824]">
+          <span>${data.desc} (${data.paymentMode || 'BANK'})</span>
+          <span>₹${data.totalAmount}</span>
+        </div>
+        <div class="text-xs font-bold text-slate-600">My Share: <span class="text-[#141824]">₹${data.myShare}</span></div>
+        <div class="pt-2 border-t border-slate-200 space-y-1">${splitsHtml}</div>
+      `;
+    }
+
+    function cancelAiEntry() {
+      pendingAiParsedData = null;
+      document.getElementById('aiResultCard').classList.add('hidden');
+    }
+
+    function confirmAiEntry() {
+      if (!pendingAiParsedData) return;
+      const d = pendingAiParsedData;
+      const mode = d.paymentMode === 'CASH' ? 'CASH' : 'BANK';
+      const dateStr = new Date().toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      if (mode === 'CASH') appData.cashBalance -= d.totalAmount;
+      else appData.bankBalance -= d.totalAmount;
+
+      if (d.myShare > 0) {
+        appData.personalExpenses.unshift({
+          id: Date.now(),
+          desc: d.desc,
+          amount: d.myShare,
+          mode: mode,
+          date: dateStr,
+          timestamp: Date.now()
+        });
+      }
+
+      if (d.splits && d.splits.length > 0) {
+        d.splits.forEach((sp, i) => {
+          if (!appData.friendsKhata[sp.friendName]) appData.friendsKhata[sp.friendName] = [];
+          appData.friendsKhata[sp.friendName].unshift({
+            id: Date.now() + i + 1,
+            type: sp.type || 'TO_RECEIVE',
+            desc: d.desc,
+            amount: sp.amount,
+            date: dateStr,
+            timestamp: Date.now() + i + 1
+          });
+        });
+      }
+
+      // Add confirmation card in chat feed
+      const feed = document.getElementById('aiChatFeed');
+      const confirmBubble = document.createElement('div');
+      confirmBubble.className = 'flex items-start gap-2.5';
+      confirmBubble.innerHTML = `
+        <div class="w-9 h-9 rounded-full bg-[#059669] text-white flex items-center justify-center shrink-0 text-sm">✓</div>
+        <div class="neu-card-sm p-4 space-y-2 max-w-[82%]">
+          <p class="text-sm font-extrabold text-[#141824]">Added ₹${d.totalAmount} Expense</p>
+          <p class="text-xs text-slate-600">${d.desc} • My Share: ₹${d.myShare}</p>
+        </div>
+      `;
+      feed.appendChild(confirmBubble);
+      feed.scrollTop = feed.scrollHeight;
+
+      pendingAiParsedData = null;
+      document.getElementById('aiResultCard').classList.add('hidden');
       saveData();
-      alert('Profile Settings Saved!');
+    }
+
+    // --- TAB 5: PROFILE RENDER & ACTIONS ---
+    function renderProfileView() {
+      const name = appData.userName || 'User';
+      document.getElementById('profileDisplayName').innerText = name;
+      document.getElementById('profileAvatarLetter').innerText = name.charAt(0).toUpperCase();
+      document.getElementById('profileGuestId').innerText = `Guest ID: ${appData.guestId || '#TRK104'}`;
+      document.getElementById('profileBudgetSubtext').innerText = formatINR(appData.monthlyBudget || 5000);
+
+      const key = appData.apiKey || '';
+      const maskedEl = document.getElementById('maskedApiKeyDisplay');
+      if (key.length > 8) {
+        maskedEl.innerText = key.slice(0, 6) + '••••••••••' + key.slice(-3);
+      } else if (key.length > 0) {
+        maskedEl.innerText = '••••••••••••';
+      } else {
+        maskedEl.innerText = 'Not Set';
+      }
+    }
+
+    function openEditNameModal() {
+      document.getElementById('inputEditName').value = appData.userName || '';
+      openModal('modalEditName');
+    }
+    function saveEditedName() {
+      const val = document.getElementById('inputEditName').value.trim();
+      if (val) {
+        appData.userName = val;
+        saveData();
+        closeModal('modalEditName');
+      }
+    }
+
+    function openApiKeyModal() {
+      document.getElementById('inputNewApiKey').value = appData.apiKey || '';
+      openModal('modalApiKey');
+    }
+    function saveNewApiKey() {
+      appData.apiKey = document.getElementById('inputNewApiKey').value.trim();
+      saveData();
+      closeModal('modalApiKey');
+    }
+
+    function openBudgetEditModal() {
+      document.getElementById('inputBudgetLimit').value = appData.monthlyBudget || 5000;
+      openModal('modalBudgetEdit');
+    }
+    function saveBudgetLimit() {
+      const val = parseFloat(document.getElementById('inputBudgetLimit').value);
+      if (val && val > 0) {
+        appData.monthlyBudget = val;
+        saveData();
+        closeModal('modalBudgetEdit');
+      }
+    }
+
+    function openBackupModal() { openModal('modalBackup'); }
+
+    function exportJsonBackup() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(appData, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute('href', dataStr);
+      a.setAttribute('download', `track_backup_${new Date().toISOString().slice(0, 10)}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && typeof imported === 'object') {
+            appData = { ...appData, ...imported };
+            saveData();
+            closeModal('modalBackup');
+            alert('Backup restored successfully!');
+          }
+        } catch (err) {
+          alert('Invalid JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openSecurityRulesModal() {
+      alert('Ledger Security Rules:\n• 5-Minute Edit/Delete Window on all new transactions.\n• Automatic locking after 5 minutes to protect financial records.\n• 100% Offline-First storage on your device.');
+    }
+
+    function openNotificationsInfo() {
+      alert('All balances & tasks are up to date!');
     }
 
     function resetAllAppData() {
-      if (confirm('Are you sure you want to reset everything? This will wipe all local data.')) {
+      if (confirm('Are you sure you want to delete your profile and wipe all local data?')) {
         localStorage.removeItem(STORAGE_KEY);
         location.reload();
       }
@@ -1471,9 +1966,7 @@ async function processAiEntry() {
 
     window.onload = () => {
       loadData();
-      document.getElementById('settingUserName').value = appData.userName || '';
-      document.getElementById('settingApiKey').value = appData.apiKey || '';
-      renderDashboard();
+      renderAllViews();
     };
   </script>
 </body>
