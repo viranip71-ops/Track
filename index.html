@@ -86,13 +86,14 @@
       border: 1px solid rgba(255, 255, 255, 0.95);
     }
 
-    /* Matte Black Hero Card */
+    /* Matte Black Hero Card (Strictly Non-Clickable Display) */
     .hero-matte {
       background: linear-gradient(145deg, #1E2025 0%, #141518 65%, #0F1012 100%);
       border-radius: 26px;
       box-shadow: 0 18px 34px -10px rgba(20, 21, 24, 0.38);
       position: relative;
       overflow: hidden;
+      pointer-events: none;
     }
     .hero-ribbon-gold {
       position: absolute;
@@ -149,14 +150,14 @@
       <!-- ==================== TAB 1: HOME ==================== -->
       <section id="tab-home" class="space-y-6">
 
-        <!-- MATTE BLACK NET WORTH CARD -->
-        <div class="hero-matte p-7 text-white">
+        <!-- MATTE BLACK NET WORTH CARD (STRICTLY NON-CLICKABLE DISPLAY) -->
+        <div class="hero-matte p-7 text-white select-none">
           <div class="hero-ribbon-gold"></div>
           <div class="hero-ribbon-green"></div>
           <div class="relative z-10">
             <div class="flex items-center justify-between">
               <span class="text-sm font-medium text-gray-300 tracking-wide">Net Worth</span>
-              <span class="text-[11px] font-semibold text-emerald-400 bg-white/10 px-2.5 py-0.5 rounded-full">Live 🔒</span>
+              <span id="homeGenesisBadge" class="text-[11px] font-semibold text-emerald-400 bg-white/10 px-2.5 py-0.5 rounded-full">Live 🔒</span>
             </div>
             <div id="homeNetWorthDisplay" class="text-[42px] font-extrabold tracking-tight text-white mt-2 leading-tight">
               ₹0
@@ -179,12 +180,12 @@
       </section>
 
       <!-- ==================== TAB 2: FINANCE ==================== -->
-      <section id="tab-finance" class="hidden space-y-5">
+      <section id="tab-finance" class="hidden space-y-4">
 
         <!-- BANK/UPI & CASH SPLIT CARDS -->
         <div class="grid grid-cols-2 gap-4">
           <!-- Bank / UPI Card -->
-          <div onclick="openAdjustModeModal('BANK')" class="neu-card neu-card-press p-4.5 p-5 cursor-pointer transition-all">
+          <div onclick="openAdjustModeModal('BANK')" class="neu-card neu-card-press p-5 cursor-pointer transition-all">
             <div class="w-11 h-11 rounded-2xl bg-[#DDF3EA] text-[#059669] flex items-center justify-center mb-3">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11m16-11v11M8 14v3m4-3v3m4-3v3"/>
@@ -203,6 +204,25 @@
             </div>
             <p class="text-xs font-semibold text-slate-600">Cash</p>
             <p id="financeCashBal" class="text-2xl font-extrabold text-[#141824] mt-1 tracking-tight">₹0</p>
+          </div>
+        </div>
+
+        <!-- MY ASSETS & LOANS SINGLE-ROW NEUMORPHIC CARD (ONLY IN FINANCE TAB) -->
+        <div onclick="openAssetsLoansModal()" class="neu-card neu-card-press px-5 py-4 flex items-center justify-between cursor-pointer transition-all">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-11 h-11 rounded-2xl bg-[#DDF3EA] text-[#059669] flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold text-[#141824]">My Assets & Loans</h3>
+              <p id="financeAssetsSummarySub" class="text-[11px] font-semibold text-slate-500 truncate">Stocks, Crypto, Gold, FD & Loans</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 ml-2">
+            <span id="financeTotalAssetsVal" class="text-base font-extrabold text-[#059669]">₹0</span>
+            <span class="text-slate-400 text-lg font-bold">›</span>
           </div>
         </div>
 
@@ -537,7 +557,7 @@
 
         <!-- SETTINGS MENU LIST CARD -->
         <div class="neu-card divide-y divide-slate-200/70 overflow-hidden">
-          <button onclick="openBudgetEditModal()" class="w-full p-4.5 p-5 flex items-center justify-between text-left hover:bg-white/40 transition-colors">
+          <button onclick="openBudgetEditModal()" class="w-full p-5 flex items-center justify-between text-left hover:bg-white/40 transition-colors">
             <div class="flex items-center gap-3.5">
               <span class="text-xl text-[#141824]">💳</span>
               <div>
@@ -564,7 +584,7 @@
               <span class="text-xl text-[#141824]">⚙️</span>
               <div>
                 <p class="text-sm font-bold text-[#141824]">App & Ledger Rules</p>
-                <p class="text-xs font-semibold text-slate-500">5-min lock & offline info</p>
+                <p class="text-xs font-semibold text-slate-500">Genesis lock & 5-min edit window</p>
               </div>
             </div>
             <span class="text-slate-400 font-bold text-lg">›</span>
@@ -630,33 +650,212 @@
 
     <!-- ==================== MODALS ==================== -->
 
-    <!-- ONBOARDING / GENESIS SETUP MODAL -->
-    <div id="modalWelcome" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-      <div class="neu-card w-full max-w-xs p-6 space-y-4 text-center">
-        <div class="w-14 h-14 mx-auto rounded-full bg-[#DDF3EA] text-[#059669] flex items-center justify-center text-2xl font-extrabold">
-          👋
+    <!-- 1. FIRST-TIME 6-FIELD 'GENESIS LOCK' ONBOARDING MODAL -->
+    <div id="modalGenesis" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+      <div class="neu-card w-full max-w-sm p-6 space-y-4 my-auto">
+        <div class="text-center space-y-1">
+          <div class="w-12 h-12 mx-auto rounded-full bg-[#DDF3EA] text-[#059669] flex items-center justify-center text-xl font-extrabold">
+            🔒
+          </div>
+          <h2 class="text-lg font-extrabold text-[#141824]">Genesis Net Worth Lock</h2>
+          <p class="text-[11px] text-slate-500">Set up your initial snapshot once to lock your starting Net Worth.</p>
         </div>
-        <h2 class="text-lg font-extrabold text-[#141824]">Welcome to Track</h2>
-        <p class="text-xs text-slate-500">Set up your initial balances to calculate your live Net Worth:</p>
-        
-        <div class="text-left space-y-3 text-xs">
+
+        <div class="space-y-2.5 text-xs">
           <div>
-            <label class="block font-bold text-[#141824] mb-1">Your Name</label>
-            <input type="text" id="initUserName" placeholder="e.g., Prince" class="w-full neu-inset px-3.5 py-2.5 text-[#141824] font-semibold focus:outline-none" />
+            <label class="block font-bold text-[#141824] mb-1">Your Display Name</label>
+            <input type="text" id="genUserName" placeholder="e.g., Prince" class="w-full neu-inset px-3.5 py-2.5 text-[#141824] font-bold focus:outline-none" />
           </div>
-          <div>
-            <label class="block font-bold text-[#141824] mb-1">Bank / UPI Balance (₹)</label>
-            <input type="number" id="initBankBal" placeholder="0" class="w-full neu-inset px-3.5 py-2.5 text-[#141824] font-extrabold focus:outline-none" />
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-[#059669] mb-1">(1) Bank / UPI (+)</label>
+              <input type="number" id="genBank" oninput="recalcGenesisPreview()" placeholder="0" class="w-full neu-inset px-3 py-2 text-[#141824] font-extrabold focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-[#059669] mb-1">(2) Cash (+)</label>
+              <input type="number" id="genCash" oninput="recalcGenesisPreview()" placeholder="0" class="w-full neu-inset px-3 py-2 text-[#141824] font-extrabold focus:outline-none" />
+            </div>
           </div>
+
+          <!-- (3) Stocks / Crypto Optional Starting Holding -->
+          <div class="neu-inset p-3 space-y-2">
+            <label class="block font-bold text-[#059669]">(3) Stocks / Crypto Holding (+)</label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <select id="genMarketType" class="bg-white rounded-xl px-2 py-2 text-[11px] font-bold text-[#141824] border border-slate-200 focus:outline-none">
+                <option value="STOCK">Stock</option>
+                <option value="CRYPTO">Crypto</option>
+              </select>
+              <input type="text" id="genTicker" placeholder="RELIANCE / BTC" class="bg-white rounded-xl px-2.5 py-2 text-[11px] font-bold text-[#141824] border border-slate-200 uppercase focus:outline-none" />
+              <input type="number" id="genQty" oninput="recalcGenesisPreview()" placeholder="Qty" class="bg-white rounded-xl px-2.5 py-2 text-[11px] font-bold text-[#141824] border border-slate-200 focus:outline-none" />
+            </div>
+            <input type="number" id="genMarketVal" oninput="recalcGenesisPreview()" placeholder="Current Total Value in ₹ (Optional)" class="w-full bg-white rounded-xl px-3 py-2 text-xs font-extrabold text-[#141824] border border-slate-200 focus:outline-none" />
+          </div>
+
           <div>
-            <label class="block font-bold text-[#141824] mb-1">Cash in Hand (₹)</label>
-            <input type="number" id="initCashBal" placeholder="0" class="w-full neu-inset px-3.5 py-2.5 text-[#141824] font-extrabold focus:outline-none" />
+            <label class="block font-bold text-[#059669] mb-1">(4) Gold / FD / Property Value (+)</label>
+            <input type="number" id="genFixedAssets" oninput="recalcGenesisPreview()" placeholder="0" class="w-full neu-inset px-3.5 py-2 text-[#141824] font-extrabold focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-[#059669] mb-1">(5) To Receive (+)</label>
+              <input type="number" id="genToReceive" oninput="recalcGenesisPreview()" placeholder="0" class="w-full neu-inset px-3 py-2 text-[#141824] font-extrabold focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-rose-500 mb-1">(6) Loans / Payables (-)</label>
+              <input type="number" id="genLoans" oninput="recalcGenesisPreview()" placeholder="0" class="w-full neu-inset px-3 py-2 text-[#141824] font-extrabold focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Live Genesis Net Worth Calculation Bar -->
+          <div class="bg-[#141518] text-white rounded-2xl p-3.5 flex items-center justify-between">
+            <span class="text-xs font-semibold text-gray-300">Starting Net Worth</span>
+            <span id="genLiveNetWorth" class="text-lg font-extrabold text-emerald-400">₹0</span>
           </div>
         </div>
 
-        <button onclick="completeOnboarding()" class="w-full py-3 rounded-full bg-[#059669] text-white font-extrabold text-xs shadow-md active:scale-95">
-          Lock & Start Tracking
+        <button onclick="confirmGenesisLock()" class="w-full py-3.5 rounded-full bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-xs shadow-lg active:scale-95 transition-all">
+          🔒 Confirm & Permanently Lock
         </button>
+      </div>
+    </div>
+
+    <!-- 2. MY ASSETS & LOANS FULL MODAL (OPENED FROM FINANCE TAB) -->
+    <div id="modalAssetsLoans" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex flex-col justify-end">
+      <div class="app-canvas rounded-t-[32px] w-full max-w-md mx-auto max-h-[92vh] flex flex-col p-6 space-y-4 shadow-2xl border-t border-white overflow-hidden">
+        <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto -mt-1 shrink-0"></div>
+
+        <!-- Header -->
+        <div class="flex items-center justify-between shrink-0">
+          <div>
+            <h3 class="text-xl font-extrabold text-[#141824]">My Assets & Loans</h3>
+            <p class="text-[11px] font-semibold text-slate-500">Live valuation updates every 30 mins</p>
+          </div>
+          <button onclick="closeModal('modalAssetsLoans')" class="w-9 h-9 rounded-full neu-pill text-slate-600 font-bold">✕</button>
+        </div>
+
+        <!-- Summary Strip -->
+        <div class="grid grid-cols-2 gap-3 shrink-0">
+          <div class="neu-card-sm p-3.5">
+            <p class="text-[11px] font-bold text-slate-500">Total Assets (+)</p>
+            <p id="modalTotalAssetsVal" class="text-lg font-extrabold text-[#059669] mt-0.5">₹0</p>
+          </div>
+          <div class="neu-card-sm p-3.5">
+            <p class="text-[11px] font-bold text-slate-500">Active Loans (-)</p>
+            <p id="modalTotalLoansVal" class="text-lg font-extrabold text-rose-500 mt-0.5">₹0</p>
+          </div>
+        </div>
+
+        <!-- Action Toggle Buttons: + Add Asset | + Add Loan -->
+        <div class="grid grid-cols-2 gap-2.5 text-xs font-extrabold shrink-0">
+          <button onclick="toggleAssetLoanForm('asset')" class="py-2.5 rounded-full bg-[#059669] text-white shadow-sm active:scale-95">
+            + Add / Buy Asset
+          </button>
+          <button onclick="toggleAssetLoanForm('loan')" class="py-2.5 rounded-full neu-pill text-rose-600 active:scale-95">
+            + Add Loan
+          </button>
+        </div>
+
+        <!-- ADD / BUY ASSET COLLAPSIBLE FORM -->
+        <div id="addAssetFormBox" class="hidden neu-card-sm p-4 space-y-3 text-xs shrink-0">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-[#141824]">New Asset Entry</span>
+            <button onclick="document.getElementById('addAssetFormBox').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Asset Type</label>
+              <select id="assetTypeSelect" onchange="toggleAssetMarketInputs()" class="w-full neu-inset px-3 py-2 font-bold text-[#141824] focus:outline-none">
+                <option value="STOCK">Stock (.NS)</option>
+                <option value="CRYPTO">Crypto</option>
+                <option value="GOLD">Gold</option>
+                <option value="FD">Fixed Deposit (FD)</option>
+                <option value="PROPERTY">Property</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Name / Ticker</label>
+              <input type="text" id="assetNameInput" placeholder="e.g., TCS or BTC" class="w-full neu-inset px-3 py-2 font-bold text-[#141824] focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Stock / Crypto Quantity + Unit Price -->
+          <div id="assetMarketFields" class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Quantity</label>
+              <input type="number" id="assetQtyInput" oninput="autoCalcAssetTotal()" placeholder="e.g., 5" class="w-full neu-inset px-3 py-2 font-extrabold text-[#141824] focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Price per Unit (₹)</label>
+              <input type="number" id="assetUnitPriceInput" oninput="autoCalcAssetTotal()" placeholder="e.g., 3500" class="w-full neu-inset px-3 py-2 font-extrabold text-[#141824] focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Total Value / Purchase Amount (₹)</label>
+            <input type="number" id="assetTotalAmountInput" placeholder="0" class="w-full neu-inset px-3.5 py-2.5 text-sm font-extrabold text-[#141824] focus:outline-none" />
+          </div>
+
+          <!-- Paid from current balance checkbox -->
+          <div class="neu-inset p-3 space-y-2">
+            <label class="flex items-center gap-2 font-bold text-[#141824] cursor-pointer">
+              <input type="checkbox" id="assetPaidFromBalCheck" checked onchange="toggleAssetPayModeRow()" class="neu-check" />
+              <span>Paid from current balance (New Purchase)</span>
+            </label>
+            <div id="assetPayModeRow" class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" id="assetBuyBankBtn" onclick="selectAssetBuyMode('BANK')" class="py-1.5 rounded-full bg-[#059669] text-white font-bold">Bank / UPI</button>
+              <button type="button" id="assetBuyCashBtn" onclick="selectAssetBuyMode('CASH')" class="py-1.5 rounded-full bg-white text-[#141824] font-bold">Cash</button>
+            </div>
+          </div>
+
+          <button onclick="submitNewAsset()" class="w-full py-3 rounded-full bg-[#059669] text-white font-extrabold shadow">
+            Save Asset
+          </button>
+        </div>
+
+        <!-- ADD LOAN COLLAPSIBLE FORM -->
+        <div id="addLoanFormBox" class="hidden neu-card-sm p-4 space-y-3 text-xs shrink-0">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-rose-600">Add Loan / Liability</span>
+            <button onclick="document.getElementById('addLoanFormBox').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+          </div>
+          <input type="text" id="loanNameInput" placeholder="Loan Title (e.g., Education Loan)" class="w-full neu-inset px-3.5 py-2.5 font-bold text-[#141824] focus:outline-none" />
+          <input type="number" id="loanAmountInput" placeholder="Remaining Loan Amount (₹)" class="w-full neu-inset px-3.5 py-2.5 font-extrabold text-[#141824] focus:outline-none" />
+          <button onclick="submitNewLoan()" class="w-full py-3 rounded-full bg-rose-500 text-white font-extrabold shadow">
+            Save Loan
+          </button>
+        </div>
+
+        <!-- SCROLLABLE LIST OF ASSETS & LOANS -->
+        <div id="assetsLoansListContainer" class="flex-1 overflow-y-auto space-y-2.5 custom-scroll text-xs pb-2"></div>
+      </div>
+    </div>
+
+    <!-- 3. SELL ASSET MODAL -->
+    <div id="modalSellAsset" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+      <div class="neu-card w-full max-w-xs p-6 space-y-4 text-xs">
+        <h3 id="sellAssetTitle" class="text-base font-extrabold text-[#141824]">Sell Asset</h3>
+        <p id="sellAssetSub" class="text-slate-500 font-medium">Proceeds will be added to your selected balance and logged in Income.</p>
+
+        <div>
+          <label class="block font-bold text-[#141824] mb-1">Sale Amount Received (₹)</label>
+          <input type="number" id="inputSellAmount" class="w-full neu-inset p-3 text-lg font-extrabold text-[#141824] focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#141824] mb-1.5">Credit Proceeds To</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="sellModeBankBtn" onclick="selectAssetSellMode('BANK')" class="py-2 rounded-full bg-[#059669] text-white font-bold">Bank / UPI</button>
+            <button type="button" id="sellModeCashBtn" onclick="selectAssetSellMode('CASH')" class="py-2 rounded-full neu-pill text-[#141824] font-bold">Cash</button>
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button onclick="closeModal('modalSellAsset')" class="w-1/2 py-2.5 rounded-full neu-pill font-bold text-slate-600">Cancel</button>
+          <button onclick="confirmSellAsset()" class="w-1/2 py-2.5 rounded-full bg-[#059669] text-white font-extrabold shadow">Confirm Sale</button>
+        </div>
       </div>
     </div>
 
@@ -777,18 +976,29 @@
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
     const STORAGE_KEY = 'track_hisab_app_clean_v5';
+    const MARKET_CACHE_KEY = 'track_market_prices_cache_v1';
+    const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
 
     let appData = {
       userName: '',
       guestId: '#TRK104',
       apiKey: '',
+      genesisLocked: false,
+      startingNetWorth: 0,
       bankBalance: 0,
       cashBalance: 0,
       monthlyBudget: 5000,
-      personalExpenses: [],
-      incomeList: [],
+      assets: [], // { id, type: 'STOCK'|'CRYPTO'|'GOLD'|'FD'|'PROPERTY', name, ticker, qty, unitPrice, totalValue }
+      loans: [],  // { id, name, amount }
+      personalExpenses: [], // { id, desc, amount, mode, isInvestment?: boolean, date, timestamp }
+      incomeList: [],       // { id, amount, mode, source, note, date, timestamp }
       friendsKhata: {},
       tasks: []
+    };
+
+    let marketPriceCache = {
+      lastFetched: 0,
+      prices: {} // { 'BTC': 8200000, 'RELIANCE.NS': 1280 }
     };
 
     let selectedExpenseMode = 'BANK';
@@ -798,14 +1008,21 @@
     let currentFinanceSubTab = 'expenses';
     let adjustingTargetMode = 'BANK';
     let currentSettleMode = 'BANK';
+    let assetBuyMode = 'BANK';
+    let assetSellMode = 'BANK';
+    let sellingAssetId = null;
 
-    // 1. LOAD & MIGRATE OLD DATA SAFELY
+    // 1. LOAD & MIGRATE DATA SAFELY
     function loadData() {
+      try {
+        const cachedRaw = localStorage.getItem(MARKET_CACHE_KEY);
+        if (cachedRaw) marketPriceCache = JSON.parse(cachedRaw);
+      } catch (e) {}
+
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          // Migrate old single availableBalance if present
           if (typeof parsed.availableBalance === 'number' && parsed.bankBalance === undefined && parsed.cashBalance === undefined) {
             parsed.cashBalance = parsed.availableBalance;
             parsed.bankBalance = 0;
@@ -815,19 +1032,26 @@
             userName: parsed.userName || 'User',
             guestId: parsed.guestId || '#TRK104',
             apiKey: parsed.apiKey || '',
+            genesisLocked: Boolean(parsed.genesisLocked),
+            startingNetWorth: Number(parsed.startingNetWorth) || 0,
             bankBalance: Number(parsed.bankBalance) || 0,
             cashBalance: Number(parsed.cashBalance) || 0,
             monthlyBudget: Number(parsed.monthlyBudget) || 5000,
+            assets: Array.isArray(parsed.assets) ? parsed.assets : [],
+            loans: Array.isArray(parsed.loans) ? parsed.loans : [],
             personalExpenses: Array.isArray(parsed.personalExpenses) ? parsed.personalExpenses : [],
             incomeList: Array.isArray(parsed.incomeList) ? parsed.incomeList : [],
             friendsKhata: parsed.friendsKhata || {},
             tasks: Array.isArray(parsed.tasks) ? parsed.tasks : []
           };
+          if (!appData.genesisLocked) {
+            openModal('modalGenesis');
+          }
         } catch (e) {
           console.error(e);
         }
       } else {
-        openModal('modalWelcome');
+        openModal('modalGenesis');
       }
     }
 
@@ -836,20 +1060,213 @@
       renderAllViews();
     }
 
-    function completeOnboarding() {
-      const name = document.getElementById('initUserName').value.trim();
-      const bank = parseFloat(document.getElementById('initBankBal').value) || 0;
-      const cash = parseFloat(document.getElementById('initCashBal').value) || 0;
+    // 2. FIRST-TIME 6-FIELD 'GENESIS LOCK' ONBOARDING
+    function recalcGenesisPreview() {
+      const bank = parseFloat(document.getElementById('genBank')?.value) || 0;
+      const cash = parseFloat(document.getElementById('genCash')?.value) || 0;
+      const marketVal = parseFloat(document.getElementById('genMarketVal')?.value) || 0;
+      const fixedAssets = parseFloat(document.getElementById('genFixedAssets')?.value) || 0;
+      const toReceive = parseFloat(document.getElementById('genToReceive')?.value) || 0;
+      const loans = parseFloat(document.getElementById('genLoans')?.value) || 0;
+
+      const net = (bank + cash + marketVal + fixedAssets + toReceive) - loans;
+      const previewEl = document.getElementById('genLiveNetWorth');
+      if (previewEl) previewEl.innerText = formatINR(net);
+    }
+
+    function confirmGenesisLock() {
+      const name = document.getElementById('genUserName').value.trim();
       if (!name) { alert('Please enter your name'); return; }
+
+      const bank = parseFloat(document.getElementById('genBank').value) || 0;
+      const cash = parseFloat(document.getElementById('genCash').value) || 0;
+      const marketType = document.getElementById('genMarketType').value;
+      const ticker = document.getElementById('genTicker').value.trim().toUpperCase();
+      const qty = parseFloat(document.getElementById('genQty').value) || 0;
+      const marketVal = parseFloat(document.getElementById('genMarketVal').value) || 0;
+      const fixedAssets = parseFloat(document.getElementById('genFixedAssets').value) || 0;
+      const toReceive = parseFloat(document.getElementById('genToReceive').value) || 0;
+      const loans = parseFloat(document.getElementById('genLoans').value) || 0;
 
       appData.userName = name;
       appData.bankBalance = bank;
       appData.cashBalance = cash;
+      appData.assets = [];
+      appData.loans = [];
+
+      if (marketVal > 0 || (ticker && qty > 0)) {
+        const unitPrice = qty > 0 ? Math.round((marketVal / qty) * 100) / 100 : marketVal;
+        appData.assets.push({
+          id: Date.now() + 1,
+          type: marketType,
+          name: ticker || (marketType === 'CRYPTO' ? 'Crypto Holding' : 'Stock Holding'),
+          ticker: ticker,
+          qty: qty || 1,
+          unitPrice: unitPrice,
+          totalValue: marketVal
+        });
+      }
+
+      if (fixedAssets > 0) {
+        appData.assets.push({
+          id: Date.now() + 2,
+          type: 'GOLD',
+          name: 'Gold / FD / Property',
+          ticker: '',
+          qty: 1,
+          unitPrice: fixedAssets,
+          totalValue: fixedAssets
+        });
+      }
+
+      if (toReceive > 0) {
+        if (!appData.friendsKhata['Opening Receivable']) appData.friendsKhata['Opening Receivable'] = [];
+        appData.friendsKhata['Opening Receivable'].push({
+          id: Date.now() + 3,
+          type: 'TO_RECEIVE',
+          desc: 'Genesis Starting Receivable',
+          amount: toReceive,
+          date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+          timestamp: Date.now()
+        });
+      }
+
+      if (loans > 0) {
+        appData.loans.push({
+          id: Date.now() + 4,
+          name: 'Initial Loan / Payable',
+          amount: loans
+        });
+      }
+
+      const startNW = (bank + cash + marketVal + fixedAssets + toReceive) - loans;
+      appData.startingNetWorth = startNW;
+      appData.genesisLocked = true;
+
       saveData();
-      closeModal('modalWelcome');
+      closeModal('modalGenesis');
+      refreshMarketPricesIfStale(true);
     }
 
-    // 2. NAVIGATION (5-TAB DOCK)
+    // 3. LIVE MARKET AUTO-VALUATION (30-MINUTE CACHE — NO REFRESH BUTTON)
+    const COINGECKO_MAP = {
+      'BTC': 'bitcoin',
+      'BITCOIN': 'bitcoin',
+      'ETH': 'ethereum',
+      'ETHEREUM': 'ethereum',
+      'SOL': 'solana',
+      'SOLANA': 'solana',
+      'BNB': 'binancecoin',
+      'XRP': 'ripple',
+      'DOGE': 'dogecoin',
+      'ADA': 'cardano',
+      'USDT': 'tether',
+      'MATIC': 'matic-network',
+      'POL': 'polygon-ecosystem-token'
+    };
+
+    async function refreshMarketPricesIfStale(force = false) {
+      if (!navigator.onLine) return;
+      const now = Date.now();
+      if (!force && (now - (marketPriceCache.lastFetched || 0) < CACHE_TTL_MS)) {
+        applyCachedMarketPricesToAssets();
+        return;
+      }
+
+      const marketAssets = (appData.assets || []).filter(a => a.type === 'STOCK' || a.type === 'CRYPTO');
+      if (marketAssets.length === 0) return;
+
+      let updatedAny = false;
+
+      // A. Fetch Crypto INR prices via CoinGecko Public API
+      const cryptoAssets = marketAssets.filter(a => a.type === 'CRYPTO');
+      if (cryptoAssets.length > 0) {
+        const ids = [...new Set(cryptoAssets.map(a => {
+          const key = (a.ticker || a.name || '').trim().toUpperCase();
+          return COINGECKO_MAP[key] || key.toLowerCase();
+        }).filter(Boolean))];
+
+        if (ids.length > 0) {
+          try {
+            const resp = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(ids.join(','))}&vs_currencies=inr`);
+            if (resp.ok) {
+              const json = await resp.json();
+              cryptoAssets.forEach(a => {
+                const key = (a.ticker || a.name || '').trim().toUpperCase();
+                const cgId = COINGECKO_MAP[key] || key.toLowerCase();
+                const inrPrice = Number(json?.[cgId]?.inr);
+                if (inrPrice && inrPrice > 0) {
+                  marketPriceCache.prices[`CRYPTO:${key}`] = inrPrice;
+                  updatedAny = true;
+                }
+              });
+            }
+          } catch (e) {
+            // Silently fall back to cached prices
+          }
+        }
+      }
+
+      // B. Fetch Indian Stocks (.NS) INR prices via Yahoo Finance Public Chart API
+      const stockAssets = marketAssets.filter(a => a.type === 'STOCK');
+      for (const st of stockAssets) {
+        let sym = (st.ticker || st.name || '').trim().toUpperCase();
+        if (!sym) continue;
+        if (!sym.includes('.')) sym = `${sym}.NS`;
+        try {
+          const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=1d`;
+          const resp = await fetch(yUrl);
+          if (resp.ok) {
+            const data = await resp.json();
+            const price = Number(data?.chart?.result?.[0]?.meta?.regularMarketPrice);
+            if (price && price > 0) {
+              marketPriceCache.prices[`STOCK:${sym}`] = price;
+              updatedAny = true;
+            }
+          }
+        } catch (e) {
+          // Silently fall back to cached prices
+        }
+      }
+
+      if (updatedAny) {
+        marketPriceCache.lastFetched = now;
+        try {
+          localStorage.setItem(MARKET_CACHE_KEY, JSON.stringify(marketPriceCache));
+        } catch (e) {}
+        applyCachedMarketPricesToAssets();
+        saveData();
+      }
+    }
+
+    function applyCachedMarketPricesToAssets() {
+      let changed = false;
+      (appData.assets || []).forEach(a => {
+        if (a.type === 'CRYPTO') {
+          const key = (a.ticker || a.name || '').trim().toUpperCase();
+          const cached = Number(marketPriceCache.prices[`CRYPTO:${key}`]);
+          if (cached && cached > 0 && a.qty > 0) {
+            a.unitPrice = cached;
+            a.totalValue = Math.round(cached * a.qty * 100) / 100;
+            changed = true;
+          }
+        } else if (a.type === 'STOCK') {
+          let sym = (a.ticker || a.name || '').trim().toUpperCase();
+          if (sym && !sym.includes('.')) sym = `${sym}.NS`;
+          const cached = Number(marketPriceCache.prices[`STOCK:${sym}`]);
+          if (cached && cached > 0 && a.qty > 0) {
+            a.unitPrice = cached;
+            a.totalValue = Math.round(cached * a.qty * 100) / 100;
+            changed = true;
+          }
+        }
+      });
+      if (changed) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      }
+    }
+
+    // 4. NAVIGATION (5-TAB DOCK)
     function switchTab(tab) {
       const tabs = ['home', 'finance', 'khata', 'hub', 'profile'];
       const titles = {
@@ -883,7 +1300,7 @@
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    // 3. MASTER RENDERER
+    // 5. MASTER RENDERER
     function renderAllViews() {
       renderHomeView();
       renderFinanceView();
@@ -893,6 +1310,12 @@
 
     function formatINR(num) {
       return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    function getAssetsAndLoansTotals() {
+      const totalAssets = (appData.assets || []).reduce((sum, a) => sum + (Number(a.totalValue) || 0), 0);
+      const totalLoans = (appData.loans || []).reduce((sum, l) => sum + (Number(l.amount) || 0), 0);
+      return { totalAssets, totalLoans };
     }
 
     // --- TAB 1: HOME RENDER ---
@@ -907,7 +1330,8 @@
         });
       });
 
-      const netWorth = (appData.bankBalance + appData.cashBalance + totalToReceive) - totalToPay;
+      const { totalAssets, totalLoans } = getAssetsAndLoansTotals();
+      const netWorth = (appData.bankBalance + appData.cashBalance + totalAssets + totalToReceive) - (totalToPay + totalLoans);
       document.getElementById('homeNetWorthDisplay').innerText = formatINR(netWorth);
 
       // Render Active Tasks
@@ -927,7 +1351,7 @@
       appData.tasks.forEach(task => {
         const pct = Math.min(100, Math.max(0, task.progress || 0));
         const card = document.createElement('div');
-        card.className = 'neu-card neu-card-press p-4.5 p-4 flex items-center gap-4 cursor-pointer transition-all';
+        card.className = 'neu-card neu-card-press p-4 flex items-center gap-4 cursor-pointer transition-all';
         card.onclick = () => incrementTaskProgress(task.id);
         card.innerHTML = `
           <div class="w-12 h-12 rounded-2xl bg-[#DDF3EA] text-[#059669] flex items-center justify-center shrink-0 text-xl font-bold">
@@ -963,8 +1387,17 @@
       document.getElementById('financeBankBal').innerText = formatINR(appData.bankBalance);
       document.getElementById('financeCashBal').innerText = formatINR(appData.cashBalance);
 
-      // Total Personal Spent
-      const totalSpent = (appData.personalExpenses || []).reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      // My Assets & Loans summary card
+      const { totalAssets, totalLoans } = getAssetsAndLoansTotals();
+      document.getElementById('financeTotalAssetsVal').innerText = formatINR(totalAssets);
+      document.getElementById('financeAssetsSummarySub').innerText = totalLoans > 0
+        ? `${appData.assets.length} Assets • Loans: ${formatINR(totalLoans)}`
+        : `${appData.assets.length} Assets tracked`;
+
+      // Total Personal Spent (EXCLUDING Investment entries!)
+      const totalSpent = (appData.personalExpenses || [])
+        .filter(e => !e.isInvestment)
+        .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
       const budget = appData.monthlyBudget || 5000;
       const pct = Math.min(100, Math.round((totalSpent / budget) * 100));
 
@@ -985,20 +1418,24 @@
         appData.personalExpenses.forEach(exp => {
           const lock = getLockStatus(exp.timestamp);
           const modeTag = exp.mode === 'CASH' ? 'Cash' : 'Bank/UPI';
+          const isInv = Boolean(exp.isInvestment);
           const row = document.createElement('div');
           row.className = 'neu-card-sm p-4 flex items-center justify-between';
           row.innerHTML = `
             <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-11 h-11 rounded-2xl bg-[#DDF3EA] text-[#059669] flex items-center justify-center shrink-0 text-lg">
-                🧾
+              <div class="w-11 h-11 rounded-2xl ${isInv ? 'bg-indigo-100 text-indigo-600' : 'bg-[#DDF3EA] text-[#059669]'} flex items-center justify-center shrink-0 text-lg">
+                ${isInv ? '📈' : '🧾'}
               </div>
               <div class="min-w-0">
-                <p class="text-sm font-extrabold text-[#141824] truncate">${exp.desc}</p>
+                <div class="flex items-center gap-1.5">
+                  <p class="text-sm font-extrabold text-[#141824] truncate">${exp.desc}</p>
+                  ${isInv ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 shrink-0">Investment</span>` : ''}
+                </div>
                 <p class="text-[11px] font-medium text-slate-500 mt-0.5">${exp.date || 'Today'} • ${modeTag}</p>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0 ml-2">
-              <span class="text-sm font-extrabold text-rose-500">-${formatINR(exp.amount)}</span>
+              <span class="text-sm font-extrabold ${isInv ? 'text-indigo-600' : 'text-rose-500'}">-${formatINR(exp.amount)}</span>
               ${lock.canDelete ? `<button onclick="deletePersonalExpense(${exp.id})" class="text-slate-400 hover:text-rose-500 text-xs p-1">🗑️</button>` : `<span class="text-[11px] text-slate-400">🔒</span>`}
             </div>
           `;
@@ -1013,12 +1450,13 @@
         appData.incomeList.forEach(inc => {
           const lock = getLockStatus(inc.timestamp);
           const modeTag = inc.mode === 'CASH' ? 'Cash' : 'Bank/UPI';
+          const isSale = inc.source === 'Asset Sold';
           const row = document.createElement('div');
           row.className = 'neu-card-sm p-4 flex items-center justify-between';
           row.innerHTML = `
             <div class="flex items-center gap-3.5 min-w-0">
               <div class="w-11 h-11 rounded-2xl bg-[#DDF3EA] text-[#059669] flex items-center justify-center shrink-0 text-lg">
-                💰
+                ${isSale ? '💹' : '💰'}
               </div>
               <div class="min-w-0">
                 <p class="text-sm font-extrabold text-[#141824] truncate">${inc.source}${inc.note ? ' - ' + inc.note : ''}</p>
@@ -1047,6 +1485,272 @@
         btnExp.className = 'px-3.5 py-1.5 rounded-full text-slate-600 transition-all';
       }
       renderFinanceView();
+    }
+
+    // --- MY ASSETS & LOANS MODAL LOGIC ---
+    function openAssetsLoansModal() {
+      refreshMarketPricesIfStale(false);
+      renderAssetsLoansModal();
+      openModal('modalAssetsLoans');
+    }
+
+    function toggleAssetLoanForm(which) {
+      const aBox = document.getElementById('addAssetFormBox');
+      const lBox = document.getElementById('addLoanFormBox');
+      if (which === 'asset') {
+        aBox.classList.toggle('hidden');
+        lBox.classList.add('hidden');
+        toggleAssetMarketInputs();
+      } else {
+        lBox.classList.toggle('hidden');
+        aBox.classList.add('hidden');
+      }
+    }
+
+    function toggleAssetMarketInputs() {
+      const t = document.getElementById('assetTypeSelect').value;
+      const mFields = document.getElementById('assetMarketFields');
+      if (t === 'STOCK' || t === 'CRYPTO') {
+        mFields.classList.remove('hidden');
+      } else {
+        mFields.classList.add('hidden');
+      }
+    }
+
+    function autoCalcAssetTotal() {
+      const q = parseFloat(document.getElementById('assetQtyInput').value) || 0;
+      const p = parseFloat(document.getElementById('assetUnitPriceInput').value) || 0;
+      if (q > 0 && p > 0) {
+        document.getElementById('assetTotalAmountInput').value = Math.round(q * p * 100) / 100;
+      }
+    }
+
+    function toggleAssetPayModeRow() {
+      const checked = document.getElementById('assetPaidFromBalCheck').checked;
+      const row = document.getElementById('assetPayModeRow');
+      if (checked) row.classList.remove('hidden');
+      else row.classList.add('hidden');
+    }
+
+    function selectAssetBuyMode(mode) {
+      assetBuyMode = mode;
+      const bBank = document.getElementById('assetBuyBankBtn');
+      const bCash = document.getElementById('assetBuyCashBtn');
+      if (mode === 'BANK') {
+        bBank.className = 'py-1.5 rounded-full bg-[#059669] text-white font-bold';
+        bCash.className = 'py-1.5 rounded-full bg-white text-[#141824] font-bold';
+      } else {
+        bCash.className = 'py-1.5 rounded-full bg-[#059669] text-white font-bold';
+        bBank.className = 'py-1.5 rounded-full bg-white text-[#141824] font-bold';
+      }
+    }
+
+    function submitNewAsset() {
+      const type = document.getElementById('assetTypeSelect').value;
+      const rawName = document.getElementById('assetNameInput').value.trim();
+      const qty = parseFloat(document.getElementById('assetQtyInput').value) || 1;
+      const unitPrice = parseFloat(document.getElementById('assetUnitPriceInput').value) || 0;
+      const totalAmt = parseFloat(document.getElementById('assetTotalAmountInput').value);
+      const paidFromBal = document.getElementById('assetPaidFromBalCheck').checked;
+
+      if (!rawName) { alert('Please enter Asset Name or Ticker'); return; }
+      if (!totalAmt || totalAmt <= 0) { alert('Please enter valid Asset Value / Amount'); return; }
+
+      const ticker = (type === 'STOCK' || type === 'CRYPTO') ? rawName.toUpperCase() : '';
+      const computedUnit = (type === 'STOCK' || type === 'CRYPTO')
+        ? (unitPrice > 0 ? unitPrice : Math.round((totalAmt / qty) * 100) / 100)
+        : totalAmt;
+
+      appData.assets.unshift({
+        id: Date.now(),
+        type: type,
+        name: rawName,
+        ticker: ticker,
+        qty: (type === 'STOCK' || type === 'CRYPTO') ? qty : 1,
+        unitPrice: computedUnit,
+        totalValue: totalAmt
+      });
+
+      // If Paid from current balance: deduct from Bank/Cash & log Investment in Expenses (excluded from Monthly Budget Limit)
+      if (paidFromBal) {
+        if (assetBuyMode === 'CASH') appData.cashBalance -= totalAmt;
+        else appData.bankBalance -= totalAmt;
+
+        const dateStr = new Date().toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        appData.personalExpenses.unshift({
+          id: Date.now() + 5,
+          desc: `Bought ${rawName} (${type})`,
+          amount: totalAmt,
+          mode: assetBuyMode,
+          isInvestment: true,
+          date: dateStr,
+          timestamp: Date.now() + 5
+        });
+      }
+
+      document.getElementById('assetNameInput').value = '';
+      document.getElementById('assetQtyInput').value = '';
+      document.getElementById('assetUnitPriceInput').value = '';
+      document.getElementById('assetTotalAmountInput').value = '';
+      document.getElementById('addAssetFormBox').classList.add('hidden');
+
+      saveData();
+      renderAssetsLoansModal();
+      refreshMarketPricesIfStale(true);
+    }
+
+    function submitNewLoan() {
+      const name = document.getElementById('loanNameInput').value.trim();
+      const amount = parseFloat(document.getElementById('loanAmountInput').value);
+      if (!name || !amount || amount <= 0) { alert('Enter valid Loan Name & Amount'); return; }
+
+      appData.loans.unshift({
+        id: Date.now(),
+        name: name,
+        amount: amount
+      });
+
+      document.getElementById('loanNameInput').value = '';
+      document.getElementById('loanAmountInput').value = '';
+      document.getElementById('addLoanFormBox').classList.add('hidden');
+      saveData();
+      renderAssetsLoansModal();
+    }
+
+    function openSellAssetModal(assetId) {
+      const asset = appData.assets.find(a => a.id === assetId);
+      if (!asset) return;
+      sellingAssetId = assetId;
+      document.getElementById('sellAssetTitle').innerText = `Sell ${asset.name}`;
+      document.getElementById('inputSellAmount').value = Math.round(asset.totalValue);
+      selectAssetSellMode('BANK');
+      openModal('modalSellAsset');
+    }
+
+    function selectAssetSellMode(mode) {
+      assetSellMode = mode;
+      const bBank = document.getElementById('sellModeBankBtn');
+      const bCash = document.getElementById('sellModeCashBtn');
+      if (mode === 'BANK') {
+        bBank.className = 'py-2 rounded-full bg-[#059669] text-white font-bold';
+        bCash.className = 'py-2 rounded-full neu-pill text-[#141824] font-bold';
+      } else {
+        bCash.className = 'py-2 rounded-full bg-[#059669] text-white font-bold';
+        bBank.className = 'py-2 rounded-full neu-pill text-[#141824] font-bold';
+      }
+    }
+
+    function confirmSellAsset() {
+      const asset = appData.assets.find(a => a.id === sellingAssetId);
+      if (!asset) return;
+      const saleAmt = parseFloat(document.getElementById('inputSellAmount').value);
+      if (!saleAmt || saleAmt <= 0) { alert('Enter valid sale amount'); return; }
+
+      if (assetSellMode === 'CASH') appData.cashBalance += saleAmt;
+      else appData.bankBalance += saleAmt;
+
+      const dateStr = new Date().toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      appData.incomeList.unshift({
+        id: Date.now(),
+        amount: saleAmt,
+        mode: assetSellMode,
+        source: 'Asset Sold',
+        note: `${asset.name} (${asset.type})`,
+        date: dateStr,
+        timestamp: Date.now()
+      });
+
+      appData.assets = appData.assets.filter(a => a.id !== sellingAssetId);
+      sellingAssetId = null;
+
+      saveData();
+      closeModal('modalSellAsset');
+      renderAssetsLoansModal();
+    }
+
+    function deleteLoanItem(loanId) {
+      if (!confirm('Remove this loan?')) return;
+      appData.loans = appData.loans.filter(l => l.id !== loanId);
+      saveData();
+      renderAssetsLoansModal();
+    }
+
+    function renderAssetsLoansModal() {
+      const { totalAssets, totalLoans } = getAssetsAndLoansTotals();
+      document.getElementById('modalTotalAssetsVal').innerText = formatINR(totalAssets);
+      document.getElementById('modalTotalLoansVal').innerText = formatINR(totalLoans);
+
+      const container = document.getElementById('assetsLoansListContainer');
+      container.innerHTML = '';
+
+      if (appData.assets.length === 0 && appData.loans.length === 0) {
+        container.innerHTML = `<div class="neu-card-sm p-6 text-center text-slate-500">No assets or loans added yet.</div>`;
+        return;
+      }
+
+      if (appData.assets.length > 0) {
+        const hdr = document.createElement('div');
+        hdr.className = 'text-[11px] font-extrabold text-slate-500 uppercase tracking-wider pt-1';
+        hdr.innerText = 'Assets';
+        container.appendChild(hdr);
+
+        appData.assets.forEach(a => {
+          const isMarket = a.type === 'STOCK' || a.type === 'CRYPTO';
+          const metaLine = isMarket
+            ? `${a.type} • ${a.qty} units @ ${formatINR(a.unitPrice)}`
+            : `${a.type}`;
+          const row = document.createElement('div');
+          row.className = 'neu-card-sm p-3.5 flex items-center justify-between';
+          row.innerHTML = `
+            <div class="min-w-0">
+              <p class="font-extrabold text-[#141824] text-sm truncate">${a.name}</p>
+              <p class="text-[11px] font-medium text-slate-500">${metaLine}</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0 ml-2">
+              <span class="font-extrabold text-[#059669] text-sm">${formatINR(a.totalValue)}</span>
+              <button onclick="openSellAssetModal(${a.id})" class="px-3 py-1.5 rounded-full bg-[#DDF3EA] text-[#059669] font-extrabold text-[11px] active:scale-95">
+                Sell
+              </button>
+            </div>
+          `;
+          container.appendChild(row);
+        });
+      }
+
+      if (appData.loans.length > 0) {
+        const lHdr = document.createElement('div');
+        lHdr.className = 'text-[11px] font-extrabold text-rose-500 uppercase tracking-wider pt-2';
+        lHdr.innerText = 'Loans & Payables';
+        container.appendChild(lHdr);
+
+        appData.loans.forEach(l => {
+          const row = document.createElement('div');
+          row.className = 'neu-card-sm p-3.5 flex items-center justify-between';
+          row.innerHTML = `
+            <div class="min-w-0">
+              <p class="font-extrabold text-[#141824] text-sm truncate">${l.name}</p>
+              <p class="text-[11px] font-medium text-slate-500">Liability</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0 ml-2">
+              <span class="font-extrabold text-rose-500 text-sm">-${formatINR(l.amount)}</span>
+              <button onclick="deleteLoanItem(${l.id})" class="text-slate-400 hover:text-rose-500 text-xs p-1">🗑️</button>
+            </div>
+          `;
+          container.appendChild(row);
+        });
+      }
     }
 
     function openAdjustModeModal(mode) {
@@ -1138,7 +1842,7 @@
         }
 
         const card = document.createElement('div');
-        card.className = 'neu-card neu-card-press p-4.5 p-4 flex items-center justify-between cursor-pointer transition-all';
+        card.className = 'neu-card neu-card-press p-4 flex items-center justify-between cursor-pointer transition-all';
         card.onclick = () => openFriendDetail(name);
         card.innerHTML = `
           <div class="flex items-center gap-3.5">
@@ -1355,7 +2059,7 @@
       }
     }
 
-    // EXACT MULTI-FRIEND SPLIT LOGIC (UNCHANGED CORE)
+    // EXACT MULTI-FRIEND SPLIT LOGIC
     function toggleManualFriendInput() {
       const type = document.getElementById('manualType').value;
       const friendBox = document.getElementById('manualFriendBox');
@@ -1483,7 +2187,6 @@
         minute: '2-digit'
       });
 
-      // 1. PERSONAL
       if (type === 'PERSONAL') {
         deductFromSelectedMode(amount);
         appData.personalExpenses.unshift({
@@ -1491,12 +2194,11 @@
           desc: desc || 'Personal Expense',
           amount: amount,
           mode: selectedExpenseMode,
+          isInvestment: false,
           date: dateStr,
           timestamp: Date.now()
         });
-      }
-      // 2. FRIEND PAID FOR ME (TO PAY)
-      else if (type === 'FRIEND_APVAN') {
+      } else if (type === 'FRIEND_APVAN') {
         if (!friendName) {
           alert('કૃપા કરીને મિત્રનું નામ લખો!');
           return;
@@ -1510,9 +2212,7 @@
           date: dateStr,
           timestamp: Date.now()
         });
-      }
-      // 3. PAID FOR FRIEND (MULTI-FRIEND GROUP SPLIT)
-      else if (type === 'FRIEND_LEVAN') {
+      } else if (type === 'FRIEND_LEVAN') {
         const isEqually = document.getElementById('splitEquallyCheck')?.checked ?? true;
         const includeMe = document.getElementById('splitIncludeMeCheck')?.checked ?? true;
         const rows = document.querySelectorAll('.split-friend-row');
@@ -1563,6 +2263,7 @@
             desc: (desc || 'Group Spend') + ' (My Share)',
             amount: myRealShare,
             mode: selectedExpenseMode,
+            isInvestment: false,
             date: dateStr,
             timestamp: Date.now() + 999
           });
@@ -1666,7 +2367,7 @@
       switchTab('home');
     }
 
-    // --- AI ASSISTANT (EXACT GEMINI API LOGIC + MULTI-SPLIT SUPPORT) ---
+    // --- AI ASSISTANT ---
     let pendingAiParsedData = null;
     let noticeTimer = null;
 
@@ -1824,6 +2525,7 @@ Rules:
           desc: d.desc,
           amount: d.myShare,
           mode: mode,
+          isInvestment: false,
           date: dateStr,
           timestamp: Date.now()
         });
@@ -1843,7 +2545,6 @@ Rules:
         });
       }
 
-      // Add confirmation card in chat feed
       const feed = document.getElementById('aiChatFeed');
       const confirmBubble = document.createElement('div');
       confirmBubble.className = 'flex items-start gap-2.5';
@@ -1950,23 +2651,26 @@ Rules:
     }
 
     function openSecurityRulesModal() {
-      alert('Ledger Security Rules:\n• 5-Minute Edit/Delete Window on all new transactions.\n• Automatic locking after 5 minutes to protect financial records.\n• 100% Offline-First storage on your device.');
+      alert(`Ledger & Net Worth Rules:\n• Starting Genesis Net Worth Locked: ${formatINR(appData.startingNetWorth)}\n• 5-Minute Edit/Delete Window on new entries.\n• Investments bought from balance do not count toward Monthly Budget Limit.\n• Live Stock & Crypto prices auto-cache every 30 minutes.`);
     }
 
     function openNotificationsInfo() {
-      alert('All balances & tasks are up to date!');
+      alert('All balances, assets & tasks are up to date!');
     }
 
     function resetAllAppData() {
       if (confirm('Are you sure you want to delete your profile and wipe all local data?')) {
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(MARKET_CACHE_KEY);
         location.reload();
       }
     }
 
     window.onload = () => {
       loadData();
+      applyCachedMarketPricesToAssets();
       renderAllViews();
+      refreshMarketPricesIfStale(false);
     };
   </script>
 </body>
