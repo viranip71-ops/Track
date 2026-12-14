@@ -131,16 +131,18 @@
   <!-- MOBILE APP SHELL -->
   <div class="w-full max-w-md app-canvas flex flex-col min-h-screen relative shadow-2xl pb-28 overflow-x-hidden">
 
-    <!-- TOP PAGE HEADER -->
+    <!-- TOP PAGE HEADER (ACROSS ALL TABS) -->
     <header class="px-6 pt-6 pb-3 flex items-center justify-between sticky top-0 z-30 bg-[#F3F5F8]/90 backdrop-blur-md">
       <h1 id="pageHeaderTitle" class="text-[30px] font-extrabold tracking-tight text-[#141824] leading-none">
         Home
       </h1>
-      <button onclick="openNotificationsInfo()" class="w-11 h-11 rounded-full neu-card flex items-center justify-center relative active:scale-95 transition-transform">
+      <button onclick="openNotificationDrawer()" aria-label="Notifications" class="w-11 h-11 rounded-full neu-card flex items-center justify-center relative active:scale-95 transition-transform">
         <svg class="w-5 h-5 text-[#141824]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
         </svg>
-        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 absolute top-2 right-2.5 ring-2 ring-[#F3F5F8]"></span>
+        <span id="notifUnreadBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center absolute -top-1 -right-1 ring-2 ring-[#F3F5F8]">
+          0
+        </span>
       </button>
     </header>
 
@@ -486,7 +488,7 @@
           <!-- FORM 3: MANUAL TASK -->
           <div id="manualFormTask" class="hidden neu-card p-5 space-y-4 text-xs">
             <div>
-              <label class="block text-sm font-bold text-[#141824] mb-1.5">Task Name</label>
+              <label class="block text-sm font-bold text-[#141824] mb-1.5">Task / Project Name</label>
               <input type="text" id="taskNameInput" placeholder="e.g., Complete B.Com Assignment" class="w-full neu-inset px-4 py-3 text-xs text-[#141824] placeholder-slate-400 focus:outline-none" />
             </div>
 
@@ -495,15 +497,25 @@
               <input type="text" id="taskGoalInput" placeholder="e.g., 2 Hours or 30 Pages" class="w-full neu-inset px-4 py-3 text-xs text-[#141824] placeholder-slate-400 focus:outline-none" />
             </div>
 
-            <div>
-              <label class="block text-sm font-bold text-[#141824] mb-1.5">Reminder Time</label>
-              <div class="flex items-center justify-between gap-3">
-                <input type="time" id="taskReminderTime" value="18:30" class="neu-inset px-4 py-2.5 text-sm font-bold text-[#141824] focus:outline-none" />
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" id="taskReminderToggle" checked class="neu-check">
-                  <span class="font-bold text-[#141824]">Reminder ON</span>
-                </label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-sm font-bold text-[#141824] mb-1.5">Reminder Time</label>
+                <input type="time" id="taskReminderTime" value="18:30" class="w-full neu-inset px-3 py-2.5 text-xs font-bold text-[#141824] focus:outline-none" />
               </div>
+              <div>
+                <label class="block text-sm font-bold text-[#141824] mb-1.5">Target Date (Optional)</label>
+                <input type="date" id="taskTargetDate" class="w-full neu-inset px-3 py-2.5 text-xs font-bold text-[#141824] focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="taskReminderToggle" checked class="neu-check">
+                <span class="font-bold text-[#141824]">Reminder ON</span>
+              </label>
+              <button type="button" onclick="requestNotificationPermission()" class="text-[11px] font-bold text-[#059669] underline">
+                Enable Push Alerts
+              </button>
             </div>
 
             <div>
@@ -648,7 +660,42 @@
       </nav>
     </div>
 
-    <!-- ==================== MODALS ==================== -->
+    <!-- ==================== MODALS & DRAWERS ==================== -->
+
+    <!-- NEUMORPHIC OFF-WHITE NOTIFICATION & ALERT DRAWER -->
+    <div id="drawerNotifications" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-50 hidden flex flex-col justify-end">
+      <div class="app-canvas rounded-t-[32px] w-full max-w-md mx-auto max-h-[85vh] flex flex-col p-6 space-y-4 shadow-2xl border-t border-white">
+        <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto -mt-1 shrink-0"></div>
+
+        <!-- Drawer Header -->
+        <div class="flex items-center justify-between shrink-0">
+          <div>
+            <h3 class="text-xl font-extrabold text-[#141824]">Alerts & Reminders</h3>
+            <p class="text-[11px] font-semibold text-slate-500">Tasks, Project Deadlines & Budget Limits</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="clearAllNotifications()" class="px-3.5 py-1.5 rounded-full neu-pill text-xs font-extrabold text-rose-500 active:scale-95 transition-transform">
+              Clear All
+            </button>
+            <button onclick="closeModal('drawerNotifications')" class="w-9 h-9 rounded-full neu-pill text-slate-600 font-bold">✕</button>
+          </div>
+        </div>
+
+        <!-- Browser/Android Push Permission Banner (If not yet granted) -->
+        <div id="notifPermissionBanner" class="hidden neu-card-sm p-3.5 flex items-center justify-between gap-3 text-xs shrink-0">
+          <div class="flex items-center gap-2.5">
+            <span class="text-lg">🔔</span>
+            <span class="font-bold text-[#141824]">Enable device alerts for reminders?</span>
+          </div>
+          <button onclick="requestNotificationPermission()" class="px-3.5 py-1.5 rounded-full bg-[#059669] text-white font-extrabold shrink-0">
+            Allow
+          </button>
+        </div>
+
+        <!-- Alerts List -->
+        <div id="notificationsListContainer" class="flex-1 overflow-y-auto space-y-3 custom-scroll pb-2"></div>
+      </div>
+    </div>
 
     <!-- 1. FIRST-TIME 6-FIELD 'GENESIS LOCK' ONBOARDING MODAL -->
     <div id="modalGenesis" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
@@ -988,17 +1035,19 @@
       bankBalance: 0,
       cashBalance: 0,
       monthlyBudget: 5000,
-      assets: [], // { id, type: 'STOCK'|'CRYPTO'|'GOLD'|'FD'|'PROPERTY', name, ticker, qty, unitPrice, totalValue }
-      loans: [],  // { id, name, amount }
-      personalExpenses: [], // { id, desc, amount, mode, isInvestment?: boolean, date, timestamp }
-      incomeList: [],       // { id, amount, mode, source, note, date, timestamp }
+      assets: [],
+      loans: [],
+      personalExpenses: [],
+      incomeList: [],
       friendsKhata: {},
-      tasks: []
+      tasks: [],
+      notifications: [],      // { id, category: 'TASK'|'DEADLINE'|'BUDGET', title, message, timeLabel, unread: true, dedupeKey }
+      triggeredAlertKeys: {}  // Prevents duplicate firing of the same alert
     };
 
     let marketPriceCache = {
       lastFetched: 0,
-      prices: {} // { 'BTC': 8200000, 'RELIANCE.NS': 1280 }
+      prices: {}
     };
 
     let selectedExpenseMode = 'BANK';
@@ -1042,7 +1091,9 @@
             personalExpenses: Array.isArray(parsed.personalExpenses) ? parsed.personalExpenses : [],
             incomeList: Array.isArray(parsed.incomeList) ? parsed.incomeList : [],
             friendsKhata: parsed.friendsKhata || {},
-            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : []
+            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+            notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
+            triggeredAlertKeys: parsed.triggeredAlertKeys || {}
           };
           if (!appData.genesisLocked) {
             openModal('modalGenesis');
@@ -1057,7 +1108,213 @@
 
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      evaluateAllAlerts();
       renderAllViews();
+    }
+
+    // =========================================================================
+    // NOTIFICATION & ALERT ENGINE (TASKS, PROJECT DEADLINES, BUDGET 80%/100%)
+    // =========================================================================
+    function requestNotificationPermission() {
+      if (!('Notification' in window)) {
+        alert('Device push notifications are not supported on this browser.');
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        updateNotificationPermissionBanner();
+        if (perm === 'granted') {
+          sendSystemPushNotification('Track Alerts Enabled', 'You will now receive Task, Deadline & Budget warnings.');
+        }
+      });
+    }
+
+    function updateNotificationPermissionBanner() {
+      const banner = document.getElementById('notifPermissionBanner');
+      if (!banner) return;
+      if ('Notification' in window && Notification.permission === 'default') {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function sendSystemPushNotification(title, body) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.ready.then(reg => {
+              reg.showNotification(title, { body, icon: 'logo.png', badge: 'logo.png' });
+            });
+          } else {
+            new Notification(title, { body, icon: 'logo.png' });
+          }
+        } catch (e) {}
+      }
+    }
+
+    function pushAlertCard(dedupeKey, category, title, message) {
+      if (appData.triggeredAlertKeys[dedupeKey]) return;
+      appData.triggeredAlertKeys[dedupeKey] = Date.now();
+
+      const timeLabel = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      appData.notifications.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        category,
+        title,
+        message,
+        timeLabel,
+        unread: true,
+        dedupeKey
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      sendSystemPushNotification(title, message);
+      renderNotificationBadge();
+    }
+
+    function evaluateAllAlerts() {
+      const now = new Date();
+      const todayKey = now.toISOString().slice(0, 10); // YYYY-MM-DD
+      const currentHHMM = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+      // (a) Task Reminders at scheduled time
+      (appData.tasks || []).forEach(task => {
+        if ((task.progress || 0) >= 100) return;
+
+        if (task.reminderOn && task.reminderTime && task.reminderTime === currentHHMM) {
+          const dKey = `TASK_${task.id}_${todayKey}_${task.reminderTime}`;
+          pushAlertCard(
+            dKey,
+            'TASK',
+            `Task Reminder: ${task.name}`,
+            `Scheduled for ${task.reminderTime}${task.targetGoal ? ' • Goal: ' + task.targetGoal : ''}`
+          );
+        }
+
+        // (b) Project Deadline Alerts when target date is today or within 2 days
+        if (task.targetDate) {
+          const target = new Date(task.targetDate + 'T23:59:59');
+          const diffDays = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+          if (diffDays <= 2 && diffDays >= -1) {
+            const whenText = diffDays < 0 ? 'Overdue!' : diffDays === 0 ? 'Due Today!' : `Due in ${diffDays} day(s)`;
+            const pKey = `DEADLINE_${task.id}_${todayKey}`;
+            pushAlertCard(
+              pKey,
+              'DEADLINE',
+              `Project Deadline: ${task.name}`,
+              `${whenText} (${task.targetDate}) • Current progress: ${task.progress || 0}%`
+            );
+          }
+        }
+      });
+
+      // (c) Budget Limit Warnings when monthly spending crosses 80% and 100%
+      const monthKey = todayKey.slice(0, 7); // YYYY-MM
+      const totalSpent = (appData.personalExpenses || [])
+        .filter(e => !e.isInvestment)
+        .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const budget = appData.monthlyBudget || 5000;
+
+      if (budget > 0 && totalSpent > 0) {
+        const pct = Math.round((totalSpent / budget) * 100);
+        if (pct >= 100) {
+          pushAlertCard(
+            `BUDGET_100_${monthKey}_${budget}`,
+            'BUDGET',
+            'Monthly Budget Exceeded (100%+)',
+            `You have spent ${formatINR(totalSpent)} of your ${formatINR(budget)} monthly limit (${pct}%).`
+          );
+        } else if (pct >= 80) {
+          pushAlertCard(
+            `BUDGET_80_${monthKey}_${budget}`,
+            'BUDGET',
+            `Budget Warning (${pct}% Used)`,
+            `You have used ${formatINR(totalSpent)} out of ${formatINR(budget)}. Slow down spending to stay on track.`
+          );
+        }
+      }
+
+      renderNotificationBadge();
+    }
+
+    function renderNotificationBadge() {
+      const badge = document.getElementById('notifUnreadBadge');
+      if (!badge) return;
+      const unreadCount = (appData.notifications || []).filter(n => n.unread).length;
+      if (unreadCount > 0) {
+        badge.innerText = unreadCount > 9 ? '9+' : unreadCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function openNotificationDrawer() {
+      updateNotificationPermissionBanner();
+      // Mark all as read when opened
+      (appData.notifications || []).forEach(n => { n.unread = false; });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      renderNotificationBadge();
+      renderNotificationDrawerList();
+      openModal('drawerNotifications');
+    }
+
+    function clearAllNotifications() {
+      appData.notifications = [];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      renderNotificationBadge();
+      renderNotificationDrawerList();
+    }
+
+    function renderNotificationDrawerList() {
+      const container = document.getElementById('notificationsListContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const list = appData.notifications || [];
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="neu-card p-8 text-center space-y-2 mt-2">
+            <div class="text-3xl">🔔</div>
+            <p class="text-sm font-extrabold text-[#141824]">No new alerts</p>
+            <p class="text-xs text-slate-500">Task reminders, project deadlines & budget alerts appear here automatically.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.forEach(item => {
+        let icon = '⏰';
+        let badgeBg = 'bg-[#DDF3EA] text-[#059669]';
+        let tagLabel = 'Task Reminder';
+
+        if (item.category === 'DEADLINE') {
+          icon = '📅';
+          badgeBg = 'bg-amber-100 text-amber-700';
+          tagLabel = 'Deadline Alert';
+        } else if (item.category === 'BUDGET') {
+          icon = '⚠️';
+          badgeBg = 'bg-rose-100 text-rose-600';
+          tagLabel = 'Budget Warning';
+        }
+
+        const card = document.createElement('div');
+        card.className = 'neu-card-sm p-4 flex items-start gap-3.5';
+        card.innerHTML = `
+          <div class="w-11 h-11 rounded-2xl ${badgeBg} flex items-center justify-center shrink-0 text-lg font-bold">
+            ${icon}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${badgeBg}">${tagLabel}</span>
+              <span class="text-[10px] font-semibold text-slate-400">${item.timeLabel || 'Now'}</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-[#141824] mt-1.5">${item.title}</h4>
+            <p class="text-xs font-medium text-slate-600 mt-0.5 leading-relaxed">${item.message}</p>
+          </div>
+        `;
+        container.appendChild(card);
+      });
     }
 
     // 2. FIRST-TIME 6-FIELD 'GENESIS LOCK' ONBOARDING
@@ -1150,18 +1407,12 @@
 
     // 3. LIVE MARKET AUTO-VALUATION (30-MINUTE CACHE — NO REFRESH BUTTON)
     const COINGECKO_MAP = {
-      'BTC': 'bitcoin',
-      'BITCOIN': 'bitcoin',
-      'ETH': 'ethereum',
-      'ETHEREUM': 'ethereum',
-      'SOL': 'solana',
-      'SOLANA': 'solana',
-      'BNB': 'binancecoin',
-      'XRP': 'ripple',
-      'DOGE': 'dogecoin',
-      'ADA': 'cardano',
-      'USDT': 'tether',
-      'MATIC': 'matic-network',
+      'BTC': 'bitcoin', 'BITCOIN': 'bitcoin',
+      'ETH': 'ethereum', 'ETHEREUM': 'ethereum',
+      'SOL': 'solana', 'SOLANA': 'solana',
+      'BNB': 'binancecoin', 'XRP': 'ripple',
+      'DOGE': 'dogecoin', 'ADA': 'cardano',
+      'USDT': 'tether', 'MATIC': 'matic-network',
       'POL': 'polygon-ecosystem-token'
     };
 
@@ -1178,7 +1429,6 @@
 
       let updatedAny = false;
 
-      // A. Fetch Crypto INR prices via CoinGecko Public API
       const cryptoAssets = marketAssets.filter(a => a.type === 'CRYPTO');
       if (cryptoAssets.length > 0) {
         const ids = [...new Set(cryptoAssets.map(a => {
@@ -1201,13 +1451,10 @@
                 }
               });
             }
-          } catch (e) {
-            // Silently fall back to cached prices
-          }
+          } catch (e) {}
         }
       }
 
-      // B. Fetch Indian Stocks (.NS) INR prices via Yahoo Finance Public Chart API
       const stockAssets = marketAssets.filter(a => a.type === 'STOCK');
       for (const st of stockAssets) {
         let sym = (st.ticker || st.name || '').trim().toUpperCase();
@@ -1224,9 +1471,7 @@
               updatedAny = true;
             }
           }
-        } catch (e) {
-          // Silently fall back to cached prices
-        }
+        } catch (e) {}
       }
 
       if (updatedAny) {
@@ -1306,6 +1551,7 @@
       renderFinanceView();
       renderKhataView();
       renderProfileView();
+      renderNotificationBadge();
     }
 
     function formatINR(num) {
@@ -1334,7 +1580,6 @@
       const netWorth = (appData.bankBalance + appData.cashBalance + totalAssets + totalToReceive) - (totalToPay + totalLoans);
       document.getElementById('homeNetWorthDisplay').innerText = formatINR(netWorth);
 
-      // Render Active Tasks
       const taskContainer = document.getElementById('homeTasksList');
       taskContainer.innerHTML = '';
 
@@ -1350,6 +1595,7 @@
 
       appData.tasks.forEach(task => {
         const pct = Math.min(100, Math.max(0, task.progress || 0));
+        const subMeta = task.targetDate ? `Due: ${task.targetDate}` : (task.targetGoal || task.repeat);
         const card = document.createElement('div');
         card.className = 'neu-card neu-card-press p-4 flex items-center gap-4 cursor-pointer transition-all';
         card.onclick = () => incrementTaskProgress(task.id);
@@ -1360,7 +1606,7 @@
           <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between">
               <h4 class="text-sm font-extrabold text-[#141824] truncate">${task.name}</h4>
-              <span class="text-[10px] font-bold text-slate-500 ml-2">${task.targetGoal || task.repeat}</span>
+              <span class="text-[10px] font-bold text-slate-500 ml-2 shrink-0">${subMeta}</span>
             </div>
             <div class="flex items-center gap-3 mt-2">
               <div class="flex-1 h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
@@ -1387,14 +1633,12 @@
       document.getElementById('financeBankBal').innerText = formatINR(appData.bankBalance);
       document.getElementById('financeCashBal').innerText = formatINR(appData.cashBalance);
 
-      // My Assets & Loans summary card
       const { totalAssets, totalLoans } = getAssetsAndLoansTotals();
       document.getElementById('financeTotalAssetsVal').innerText = formatINR(totalAssets);
       document.getElementById('financeAssetsSummarySub').innerText = totalLoans > 0
         ? `${appData.assets.length} Assets • Loans: ${formatINR(totalLoans)}`
         : `${appData.assets.length} Assets tracked`;
 
-      // Total Personal Spent (EXCLUDING Investment entries!)
       const totalSpent = (appData.personalExpenses || [])
         .filter(e => !e.isInvestment)
         .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
@@ -1405,7 +1649,6 @@
       document.getElementById('budgetProgressBar').className = `h-full rounded-full transition-all duration-300 ${totalSpent > budget ? 'bg-rose-500' : 'bg-[#059669]'}`;
       document.getElementById('budgetUsageText').innerHTML = `${formatINR(totalSpent)} <span class="font-medium text-slate-500">used of ${formatINR(budget)}</span>`;
 
-      // History List
       const list = document.getElementById('financeTransactionsList');
       list.innerHTML = '';
 
@@ -1571,7 +1814,6 @@
         totalValue: totalAmt
       });
 
-      // If Paid from current balance: deduct from Bank/Cash & log Investment in Expenses (excluded from Monthly Budget Limit)
       if (paidFromBal) {
         if (assetBuyMode === 'CASH') appData.cashBalance -= totalAmt;
         else appData.bankBalance -= totalAmt;
@@ -2347,6 +2589,7 @@
       const name = document.getElementById('taskNameInput').value.trim();
       const goal = document.getElementById('taskGoalInput').value.trim();
       const time = document.getElementById('taskReminderTime').value;
+      const targetDate = document.getElementById('taskTargetDate').value;
       const reminderOn = document.getElementById('taskReminderToggle').checked;
 
       if (!name) { alert('Please enter Task Name'); return; }
@@ -2355,6 +2598,7 @@
         id: Date.now(),
         name: name,
         targetGoal: goal,
+        targetDate: targetDate,
         reminderTime: time,
         reminderOn: reminderOn,
         repeat: selectedTaskRepeat,
@@ -2363,6 +2607,7 @@
 
       document.getElementById('taskNameInput').value = '';
       document.getElementById('taskGoalInput').value = '';
+      document.getElementById('taskTargetDate').value = '';
       saveData();
       switchTab('home');
     }
@@ -2654,10 +2899,6 @@ Rules:
       alert(`Ledger & Net Worth Rules:\n• Starting Genesis Net Worth Locked: ${formatINR(appData.startingNetWorth)}\n• 5-Minute Edit/Delete Window on new entries.\n• Investments bought from balance do not count toward Monthly Budget Limit.\n• Live Stock & Crypto prices auto-cache every 30 minutes.`);
     }
 
-    function openNotificationsInfo() {
-      alert('All balances, assets & tasks are up to date!');
-    }
-
     function resetAllAppData() {
       if (confirm('Are you sure you want to delete your profile and wipe all local data?')) {
         localStorage.removeItem(STORAGE_KEY);
@@ -2669,8 +2910,11 @@ Rules:
     window.onload = () => {
       loadData();
       applyCachedMarketPricesToAssets();
+      evaluateAllAlerts();
       renderAllViews();
       refreshMarketPricesIfStale(false);
+      // Periodically check task reminders & deadlines every 15 seconds
+      setInterval(() => evaluateAllAlerts(), 15000);
     };
   </script>
 </body>
