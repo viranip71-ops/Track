@@ -30,6 +30,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
+    :root {
+      color-scheme: light;
+    }
     * {
       font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -37,6 +40,7 @@
     }
     input, textarea, select {
       user-select: text;
+      color-scheme: light;
     }
     body {
       background-color: #E8ECF2;
@@ -152,7 +156,7 @@
       <!-- ==================== TAB 1: HOME ==================== -->
       <section id="tab-home" class="space-y-6">
 
-        <!-- MATTE BLACK NET WORTH CARD (STRICTLY NON-CLICKABLE DISPLAY, NO LIVE BADGE) -->
+        <!-- MATTE BLACK NET WORTH CARD (STRICTLY NON-CLICKABLE DISPLAY) -->
         <div class="hero-matte p-7 text-white select-none">
           <div class="hero-ribbon-gold"></div>
           <div class="hero-ribbon-green"></div>
@@ -206,7 +210,7 @@
           </div>
         </div>
 
-        <!-- MY ASSETS & LOANS SINGLE-ROW NEUMORPHIC CARD (NO SUBTEXT) -->
+        <!-- MY ASSETS & LOANS SINGLE-ROW NEUMORPHIC CARD -->
         <div onclick="openAssetsLoansModal()" class="neu-card neu-card-press px-5 py-4 flex items-center justify-between cursor-pointer transition-all">
           <div class="flex items-center gap-3.5 min-w-0">
             <div class="w-11 h-11 rounded-2xl bg-[#DDF3EA] text-[#059669] flex items-center justify-center shrink-0">
@@ -369,11 +373,11 @@
 
             <div>
               <label class="block text-sm font-bold text-[#141824] mb-1.5">Category</label>
-              <select id="manualType" onchange="toggleManualFriendInput()" class="w-full neu-inset px-4 py-3 text-xs font-bold text-[#141824] focus:outline-none">
-                <option value="PERSONAL">Personal (Only Mine)</option>
-                <option value="FRIEND_LEVAN">Paid for Friend (To Receive)</option>
-                <option value="FRIEND_APVAN">Friend Paid for Me (To Pay)</option>
-              </select>
+              <input type="hidden" id="manualType" value="PERSONAL" />
+              <button type="button" onclick="openExpenseCategoryPicker()" class="w-full neu-inset px-4 py-3 text-xs font-bold text-[#141824] flex items-center justify-between focus:outline-none">
+                <span id="manualTypeLabel">Personal (Only Mine)</span>
+                <span class="text-slate-400">▾</span>
+              </button>
             </div>
 
             <!-- MULTI-FRIEND GROUP SPLIT CONTAINER -->
@@ -536,13 +540,11 @@
                 </div>
                 <div>
                   <label class="block text-sm font-bold text-[#141824] mb-1.5">Unit</label>
-                  <select id="numTargetUnit" class="w-full neu-inset px-3.5 py-3 text-xs font-extrabold text-[#141824] focus:outline-none">
-                    <option value="Pages">Pages</option>
-                    <option value="Hours">Hours</option>
-                    <option value="Mins">Mins</option>
-                    <option value="Reps">Reps</option>
-                    <option value="Chapters">Chapters</option>
-                  </select>
+                  <input type="hidden" id="numTargetUnit" value="Pages" />
+                  <button type="button" onclick="openUnitPicker()" class="w-full neu-inset px-3.5 py-3 text-xs font-extrabold text-[#141824] flex items-center justify-between focus:outline-none">
+                    <span id="numTargetUnitLabel">Pages</span>
+                    <span class="text-slate-400">▾</span>
+                  </button>
                 </div>
               </div>
 
@@ -671,7 +673,7 @@
           </button>
         </div>
 
-        <!-- DELETE PROFILE BUTTON (NO ICON, TEXT ONLY) -->
+        <!-- DELETE PROFILE BUTTON (TEXT ONLY) -->
         <button onclick="resetAllAppData()" class="w-full py-4 rounded-full bg-[#FADBD8] hover:bg-[#F5B7B1] text-rose-600 font-extrabold text-sm flex items-center justify-center shadow-sm active:scale-95 transition-all">
           <span>Delete Profile</span>
         </button>
@@ -725,6 +727,29 @@
         </button>
 
       </nav>
+    </div>
+
+    <!-- ==================== CUSTOM NEUMORPHIC PICKER & DIALOGS ==================== -->
+
+    <!-- CUSTOM BOTTOM-SHEET PICKER MODAL (REPLACES NATIVE DARK <select>) -->
+    <div id="modalCustomPicker" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-[60] hidden flex flex-col justify-end">
+      <div class="app-canvas rounded-t-[32px] w-full max-w-md mx-auto p-6 space-y-4 shadow-2xl border-t border-white">
+        <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto -mt-1"></div>
+        <div class="flex items-center justify-between">
+          <h3 id="customPickerTitle" class="text-lg font-extrabold text-[#141824]">Select Option</h3>
+          <button onclick="closeModal('modalCustomPicker')" class="w-9 h-9 rounded-full neu-pill text-slate-600 font-bold">✕</button>
+        </div>
+        <div id="customPickerOptions" class="space-y-2.5 max-h-[55vh] overflow-y-auto custom-scroll pb-2"></div>
+      </div>
+    </div>
+
+    <!-- CUSTOM NEUMORPHIC ALERT / CONFIRM DIALOG (REPLACES NATIVE DARK alert/confirm) -->
+    <div id="modalCustomDialog" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[70] hidden flex items-center justify-center p-5">
+      <div class="neu-card w-full max-w-xs p-6 space-y-4 text-xs">
+        <h3 id="customDialogTitle" class="text-base font-extrabold text-[#141824]">Notice</h3>
+        <div id="customDialogMessage" class="text-xs font-medium text-slate-600 whitespace-pre-line leading-relaxed"></div>
+        <div id="customDialogButtons" class="flex gap-2.5 pt-1"></div>
+      </div>
     </div>
 
     <!-- ==================== MODALS & DRAWERS ==================== -->
@@ -815,7 +840,7 @@
       </div>
     </div>
 
-    <!-- 1. FIRST-TIME ONBOARDING MODAL (HEADER REPLACED WITH 'Welcome') -->
+    <!-- 1. FIRST-TIME ONBOARDING MODAL -->
     <div id="modalGenesis" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
       <div class="neu-card w-full max-w-sm p-6 space-y-4 my-auto">
         <div class="text-center">
@@ -914,14 +939,11 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block font-bold text-slate-600 mb-1">Asset Type</label>
-              <select id="assetTypeSelect" onchange="handleAssetTypeChange()" class="w-full neu-inset px-3 py-2.5 font-extrabold text-[#141824] focus:outline-none">
-                <option value="STOCK">Stock</option>
-                <option value="MUTUAL_FUND">Mutual Fund / SIP</option>
-                <option value="CRYPTO">Crypto</option>
-                <option value="GOLD">Gold (24K)</option>
-                <option value="SILVER">Silver</option>
-                <option value="FD_PROPERTY">Bank FD / Property</option>
-              </select>
+              <input type="hidden" id="assetTypeSelect" value="STOCK" />
+              <button type="button" onclick="openAssetTypePicker()" class="w-full neu-inset px-3 py-2.5 font-extrabold text-[#141824] flex items-center justify-between focus:outline-none">
+                <span id="assetTypeSelectLabel" class="truncate">Stock</span>
+                <span class="text-slate-400 ml-1">▾</span>
+              </button>
             </div>
             <div>
               <label class="block font-bold text-slate-600 mb-1">Asset Name</label>
@@ -1133,6 +1155,109 @@
       return `#TRK${rand}`;
     }
 
+    // CUSTOM NEUMORPHIC DIALOGS (REPLACES NATIVE DARK alert/confirm)
+    function showAlert(message, title = 'Notice') {
+      document.getElementById('customDialogTitle').innerText = title;
+      document.getElementById('customDialogMessage').innerText = message;
+      const btns = document.getElementById('customDialogButtons');
+      btns.innerHTML = `<button onclick="closeModal('modalCustomDialog')" class="w-full py-2.5 rounded-full bg-[#059669] text-white font-extrabold shadow">OK</button>`;
+      openModal('modalCustomDialog');
+    }
+
+    function showConfirm(message, onConfirm, title = 'Confirm') {
+      document.getElementById('customDialogTitle').innerText = title;
+      document.getElementById('customDialogMessage').innerText = message;
+      const btns = document.getElementById('customDialogButtons');
+      btns.innerHTML = '';
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.className = 'w-1/2 py-2.5 rounded-full neu-pill font-bold text-slate-600';
+      cancelBtn.innerText = 'Cancel';
+      cancelBtn.onclick = () => closeModal('modalCustomDialog');
+
+      const okBtn = document.createElement('button');
+      okBtn.className = 'w-1/2 py-2.5 rounded-full bg-[#059669] text-white font-extrabold shadow';
+      okBtn.innerText = 'Confirm';
+      okBtn.onclick = () => {
+        closeModal('modalCustomDialog');
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+
+      btns.appendChild(cancelBtn);
+      btns.appendChild(okBtn);
+      openModal('modalCustomDialog');
+    }
+
+    // CUSTOM NEUMORPHIC BOTTOM-SHEET PICKER (REPLACES NATIVE DARK <select>)
+    function openCustomPicker(title, options, currentValue, onSelect) {
+      document.getElementById('customPickerTitle').innerText = title;
+      const container = document.getElementById('customPickerOptions');
+      container.innerHTML = '';
+
+      options.forEach(opt => {
+        const isSelected = opt.value === currentValue;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isSelected
+          ? 'w-full p-4 rounded-2xl bg-[#DDF3EA] border-2 border-[#059669] text-[#059669] font-extrabold text-sm flex items-center justify-between transition-all'
+          : 'w-full p-4 rounded-2xl neu-card-sm text-[#141824] font-bold text-sm flex items-center justify-between active:scale-[0.98] transition-all';
+        btn.innerHTML = `<span>${opt.label}</span>${isSelected ? '<span class="w-6 h-6 rounded-full bg-[#059669] text-white flex items-center justify-center text-xs">✓</span>' : ''}`;
+        btn.onclick = () => {
+          onSelect(opt.value, opt.label);
+          closeModal('modalCustomPicker');
+        };
+        container.appendChild(btn);
+      });
+
+      openModal('modalCustomPicker');
+    }
+
+    function openExpenseCategoryPicker() {
+      const options = [
+        { value: 'PERSONAL', label: 'Personal (Only Mine)' },
+        { value: 'FRIEND_LEVAN', label: 'Paid for Friend (To Receive)' },
+        { value: 'FRIEND_APVAN', label: 'Friend Paid for Me (To Pay)' }
+      ];
+      const current = document.getElementById('manualType').value;
+      openCustomPicker('Select Category', options, current, (val, label) => {
+        document.getElementById('manualType').value = val;
+        document.getElementById('manualTypeLabel').innerText = label;
+        toggleManualFriendInput();
+      });
+    }
+
+    function openUnitPicker() {
+      const options = [
+        { value: 'Pages', label: 'Pages' },
+        { value: 'Hours', label: 'Hours' },
+        { value: 'Mins', label: 'Mins' },
+        { value: 'Reps', label: 'Reps' },
+        { value: 'Chapters', label: 'Chapters' }
+      ];
+      const current = document.getElementById('numTargetUnit').value;
+      openCustomPicker('Select Unit', options, current, (val, label) => {
+        document.getElementById('numTargetUnit').value = val;
+        document.getElementById('numTargetUnitLabel').innerText = label;
+      });
+    }
+
+    function openAssetTypePicker() {
+      const options = [
+        { value: 'STOCK', label: 'Stock' },
+        { value: 'MUTUAL_FUND', label: 'Mutual Fund / SIP' },
+        { value: 'CRYPTO', label: 'Crypto' },
+        { value: 'GOLD', label: 'Gold (24K)' },
+        { value: 'SILVER', label: 'Silver' },
+        { value: 'FD_PROPERTY', label: 'Bank FD / Property' }
+      ];
+      const current = document.getElementById('assetTypeSelect').value;
+      openCustomPicker('Select Asset Type', options, current, (val, label) => {
+        document.getElementById('assetTypeSelect').value = val;
+        document.getElementById('assetTypeSelectLabel').innerText = label;
+        handleAssetTypeChange();
+      });
+    }
+
     let appData = {
       userName: '',
       guestId: '',
@@ -1296,7 +1421,7 @@
     // =========================================================================
     function requestNotificationPermission() {
       if (!('Notification' in window)) {
-        alert('Device push notifications are not supported on this browser.');
+        showAlert('Device push notifications are not supported on this browser.');
         return;
       }
       Notification.requestPermission().then(perm => {
@@ -1486,7 +1611,7 @@
 
     function confirmGenesisLock() {
       const name = document.getElementById('genUserName').value.trim();
-      if (!name) { alert('Please enter your name'); return; }
+      if (!name) { showAlert('Please enter your name'); return; }
 
       const bank = parseFloat(document.getElementById('genBank').value) || 0;
       const cash = parseFloat(document.getElementById('genCash').value) || 0;
@@ -1875,11 +2000,12 @@
 
     function deleteAnalyzedTask() {
       if (!activeAnalyzedTaskId) return;
-      if (!confirm('Delete this task permanently?')) return;
-      appData.tasks = appData.tasks.filter(t => t.id !== activeAnalyzedTaskId);
-      activeAnalyzedTaskId = null;
-      saveData();
-      closeModal('modalTaskAnalysis');
+      showConfirm('Delete this task permanently?', () => {
+        appData.tasks = appData.tasks.filter(t => t.id !== activeAnalyzedTaskId);
+        activeAnalyzedTaskId = null;
+        saveData();
+        closeModal('modalTaskAnalysis');
+      }, 'Delete Task');
     }
 
     // --- 3-TYPE TASK FORM HANDLERS ---
@@ -1947,7 +2073,7 @@
         const name = document.getElementById('habitTaskName').value.trim();
         const time = document.getElementById('habitReminderTime').value;
         const remOn = document.getElementById('habitReminderToggle').checked;
-        if (!name) { alert('Please enter Task Name'); return; }
+        if (!name) { showAlert('Please enter Task Name'); return; }
 
         appData.tasks.unshift({
           id: Date.now(),
@@ -1971,8 +2097,8 @@
         const time = document.getElementById('numReminderTime').value;
         const remOn = document.getElementById('numReminderToggle').checked;
 
-        if (!name) { alert('Please enter Task Name'); return; }
-        if (!targetVal || targetVal <= 0) { alert('Please enter a valid Target Number'); return; }
+        if (!name) { showAlert('Please enter Task Name'); return; }
+        if (!targetVal || targetVal <= 0) { showAlert('Please enter a valid Target Number'); return; }
 
         appData.tasks.unshift({
           id: Date.now(),
@@ -1996,7 +2122,7 @@
         const name = document.getElementById('projTaskName').value.trim();
         const isOngoing = document.getElementById('projIsOngoingCheck').checked;
         const deadline = isOngoing ? '' : document.getElementById('projDeadlineDate').value;
-        if (!name) { alert('Please enter Project Name'); return; }
+        if (!name) { showAlert('Please enter Project Name'); return; }
 
         const steps = [];
         document.querySelectorAll('.proj-step-input').forEach((inp, i) => {
@@ -2183,8 +2309,8 @@
       const annualRate = parseFloat(document.getElementById('assetInterestRateInput').value) || 0;
       const paidFromBal = document.getElementById('assetPaidFromBalCheck').checked;
 
-      if (!name) { alert('Please enter Asset Name'); return; }
-      if (!principal || principal <= 0) { alert('Please enter valid Purchase / Current Value'); return; }
+      if (!name) { showAlert('Please enter Asset Name'); return; }
+      if (!principal || principal <= 0) { showAlert('Please enter valid Purchase / Current Value'); return; }
 
       appData.assets.unshift({
         id: Date.now(),
@@ -2233,7 +2359,7 @@
       const asset = appData.assets.find(a => a.id === editingAssetId);
       if (!asset) return;
       const newVal = parseFloat(document.getElementById('inputEditAssetValue').value);
-      if (isNaN(newVal) || newVal < 0) { alert('Enter a valid amount'); return; }
+      if (isNaN(newVal) || newVal < 0) { showAlert('Enter a valid amount'); return; }
 
       asset.principal = newVal;
       asset.totalValue = newVal;
@@ -2248,7 +2374,7 @@
     function submitNewLoan() {
       const name = document.getElementById('loanNameInput').value.trim();
       const amount = parseFloat(document.getElementById('loanAmountInput').value);
-      if (!name || !amount || amount <= 0) { alert('Enter valid Loan Name & Amount'); return; }
+      if (!name || !amount || amount <= 0) { showAlert('Enter valid Loan Name & Amount'); return; }
 
       appData.loans.unshift({ id: Date.now(), name: name, amount: amount });
       document.getElementById('loanNameInput').value = '';
@@ -2285,7 +2411,7 @@
       const asset = appData.assets.find(a => a.id === sellingAssetId);
       if (!asset) return;
       const saleAmt = parseFloat(document.getElementById('inputSellAmount').value);
-      if (!saleAmt || saleAmt <= 0) { alert('Enter valid sale amount'); return; }
+      if (!saleAmt || saleAmt <= 0) { showAlert('Enter valid sale amount'); return; }
 
       if (assetSellMode === 'CASH') appData.cashBalance += saleAmt;
       else appData.bankBalance += saleAmt;
@@ -2310,10 +2436,11 @@
     }
 
     function deleteLoanItem(loanId) {
-      if (!confirm('Remove this loan?')) return;
-      appData.loans = appData.loans.filter(l => l.id !== loanId);
-      saveData();
-      renderAssetsLoansModal();
+      showConfirm('Remove this loan?', () => {
+        appData.loans = appData.loans.filter(l => l.id !== loanId);
+        saveData();
+        renderAssetsLoansModal();
+      }, 'Remove Loan');
     }
 
     function renderAssetsLoansModal() {
@@ -2400,25 +2527,27 @@
     }
 
     function deletePersonalExpense(id) {
-      if (!confirm('Delete this expense?')) return;
-      const item = appData.personalExpenses.find(e => e.id === id);
-      if (item) {
-        if (item.mode === 'CASH') appData.cashBalance += item.amount;
-        else appData.bankBalance += item.amount;
-        appData.personalExpenses = appData.personalExpenses.filter(e => e.id !== id);
-        saveData();
-      }
+      showConfirm('Delete this expense?', () => {
+        const item = appData.personalExpenses.find(e => e.id === id);
+        if (item) {
+          if (item.mode === 'CASH') appData.cashBalance += item.amount;
+          else appData.bankBalance += item.amount;
+          appData.personalExpenses = appData.personalExpenses.filter(e => e.id !== id);
+          saveData();
+        }
+      }, 'Delete Expense');
     }
 
     function deleteIncomeEntry(id) {
-      if (!confirm('Delete this income entry?')) return;
-      const item = appData.incomeList.find(i => i.id === id);
-      if (item) {
-        if (item.mode === 'CASH') appData.cashBalance -= item.amount;
-        else appData.bankBalance -= item.amount;
-        appData.incomeList = appData.incomeList.filter(i => i.id !== id);
-        saveData();
-      }
+      showConfirm('Delete this income entry?', () => {
+        const item = appData.incomeList.find(i => i.id === id);
+        if (item) {
+          if (item.mode === 'CASH') appData.cashBalance -= item.amount;
+          else appData.bankBalance -= item.amount;
+          appData.incomeList = appData.incomeList.filter(i => i.id !== id);
+          saveData();
+        }
+      }, 'Delete Income');
     }
 
     function getLockStatus(timestamp) {
@@ -2550,7 +2679,6 @@
           <div class="flex items-center gap-2">
             <span class="font-extrabold ${tx.type === 'TO_RECEIVE' ? 'text-[#059669]' : 'text-rose-500'} text-sm">${formatINR(tx.amount)}</span>
             ${lock.canDelete ? `<button onclick="deleteFriendTx(${tx.id})" title="${lock.label}" class="text-slate-400 hover:text-rose-500 text-xs p-1">🕒</button>` : ''}
-            
           </div>
         `;
         list.appendChild(item);
@@ -2558,15 +2686,16 @@
     }
 
     function deleteFriendTx(txId) {
-      if (!confirm('Delete this entry?')) return;
-      appData.friendsKhata[currentFriendName] = appData.friendsKhata[currentFriendName].filter(t => t.id !== txId);
-      saveData();
-      renderFriendModalContent();
+      showConfirm('Delete this entry?', () => {
+        appData.friendsKhata[currentFriendName] = appData.friendsKhata[currentFriendName].filter(t => t.id !== txId);
+        saveData();
+        renderFriendModalContent();
+      }, 'Delete Entry');
     }
 
     function submitPartialSettle() {
       const val = parseFloat(document.getElementById('inputPartialSettle').value);
-      if (!val || val <= 0) { alert('Enter valid amount'); return; }
+      if (!val || val <= 0) { showAlert('Enter valid amount'); return; }
 
       if (currentSettleMode === 'BANK') appData.bankBalance += val;
       else appData.cashBalance += val;
@@ -2589,23 +2718,23 @@
       const txs = appData.friendsKhata[currentFriendName] || [];
       let net = 0;
       txs.forEach(t => { if (t.type === 'TO_RECEIVE') net += t.amount; else net -= t.amount; });
-      if (net === 0) { alert('Already settled to ₹0!'); return; }
+      if (net === 0) { showAlert('Already settled to ₹0!'); return; }
 
-      if (!confirm(`Settle full balance with ${currentFriendName} via ${currentSettleMode === 'BANK' ? 'Bank/UPI' : 'Cash'}?`)) return;
-
-      const dateStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-      if (net > 0) {
-        if (currentSettleMode === 'BANK') appData.bankBalance += net;
-        else appData.cashBalance += net;
-        appData.friendsKhata[currentFriendName].unshift({ id: Date.now(), type: 'TO_PAY', desc: `Full Settlement (${currentSettleMode === 'BANK' ? 'Bank/UPI' : 'Cash'})`, amount: net, date: dateStr, timestamp: Date.now() });
-      } else {
-        const payAmt = Math.abs(net);
-        if (currentSettleMode === 'BANK') appData.bankBalance -= payAmt;
-        else appData.cashBalance -= payAmt;
-        appData.friendsKhata[currentFriendName].unshift({ id: Date.now(), type: 'TO_RECEIVE', desc: `Full Paid (${currentSettleMode === 'BANK' ? 'Bank/UPI' : 'Cash'})`, amount: payAmt, date: dateStr, timestamp: Date.now() });
-      }
-      saveData();
-      renderFriendModalContent();
+      showConfirm(`Settle full balance with ${currentFriendName} via ${currentSettleMode === 'BANK' ? 'Bank/UPI' : 'Cash'}?`, () => {
+        const dateStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+        if (net > 0) {
+          if (currentSettleMode === 'BANK') appData.bankBalance += net;
+          else appData.cashBalance += net;
+          appData.friendsKhata[currentFriendName].unshift({ id: Date.now(), type: 'TO_PAY', desc: `Full Settlement (${currentSettleMode === 'BANK' ? 'Bank/UPI' : 'Cash'})`, amount: net, date: dateStr, timestamp: Date.now() });
+        } else {
+          const payAmt = Math.abs(net);
+          if (currentSettleMode === 'BANK') appData.bankBalance -= payAmt;
+          else appData.cashBalance -= payAmt;
+          appData.friendsKhata[currentFriendName].unshift({ id: Date.now(), type: 'TO_RECEIVE', desc: `Full Paid (${currentSettleMode === 'BANK' ? 'Bank/UPI' : 'Cash'})`, amount: payAmt, date: dateStr, timestamp: Date.now() });
+        }
+        saveData();
+        renderFriendModalContent();
+      }, 'Full Settle');
     }
 
     // --- TAB 4: HUB EXPENSE / INCOME ---
@@ -2753,7 +2882,7 @@
       const type = document.getElementById('manualType').value;
       const friendName = document.getElementById('manualFriendName')?.value.trim() || '';
 
-      if (!amount || amount <= 0) { alert('કૃપા કરીને સાચી રકમ લખો!'); return; }
+      if (!amount || amount <= 0) { showAlert('Please enter a valid amount!'); return; }
 
       const dateStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -2761,7 +2890,7 @@
         deductFromSelectedMode(amount);
         appData.personalExpenses.unshift({ id: Date.now(), desc: desc || 'Personal Expense', amount: amount, mode: selectedExpenseMode, isInvestment: false, date: dateStr, timestamp: Date.now() });
       } else if (type === 'FRIEND_APVAN') {
-        if (!friendName) { alert('કૃપા કરીને મિત્રનું નામ લખો!'); return; }
+        if (!friendName) { showAlert('Please enter friend name!'); return; }
         if (!appData.friendsKhata[friendName]) appData.friendsKhata[friendName] = [];
         appData.friendsKhata[friendName].unshift({ id: Date.now(), type: 'TO_PAY', desc: desc || 'Expense', amount: amount, date: dateStr, timestamp: Date.now() });
       } else if (type === 'FRIEND_LEVAN') {
@@ -2776,7 +2905,7 @@
           if (fName) friendsList.push({ name: fName, amount: fAmt });
         });
 
-        if (friendsList.length === 0) { alert('કૃપા કરીને ઓછામાં ઓછા ૧ મિત્રનું નામ લખો!'); return; }
+        if (friendsList.length === 0) { showAlert('Please add at least 1 friend name!'); return; }
 
         if (isEqually) {
           const totalHeads = friendsList.length + (includeMe ? 1 : 0);
@@ -2784,7 +2913,7 @@
           friendsList.forEach(f => f.amount = splitPerHead);
         } else {
           const totalGiven = friendsList.reduce((sum, f) => sum + f.amount, 0);
-          if (totalGiven > amount) { alert('ભૂલ: મિત્રોની કુલ રકમ ₹' + totalGiven + ' એ કુલ ચૂકવેલ ₹' + amount + ' કરતાં વધારે છે!'); return; }
+          if (totalGiven > amount) { showAlert('Friends total ₹' + totalGiven + ' exceeds total bill ₹' + amount + '!'); return; }
         }
 
         deductFromSelectedMode(amount);
@@ -2833,7 +2962,7 @@
     function submitManualIncome() {
       const amount = parseFloat(document.getElementById('incomeAmount').value);
       const note = document.getElementById('incomeNote').value.trim();
-      if (!amount || amount <= 0) { alert('Please enter valid income amount'); return; }
+      if (!amount || amount <= 0) { showAlert('Please enter valid income amount'); return; }
 
       if (selectedIncomeMode === 'CASH') appData.cashBalance += amount;
       else appData.bankBalance += amount;
@@ -2996,22 +3125,25 @@
             appData = { ...appData, ...imported };
             saveData();
             closeModal('modalBackup');
-            alert('Backup restored successfully!');
+            showAlert('Backup restored successfully!');
           }
-        } catch (err) { alert('Invalid JSON backup file.'); }
+        } catch (err) { showAlert('Invalid JSON backup file.'); }
       };
       reader.readAsText(file);
     }
 
     function openSecurityRulesModal() {
-      alert(`Ledger & Net Worth Rules:\n• Starting Genesis Net Worth Locked: ${formatINR(appData.startingNetWorth)}\n• Daily Habits & Daily Numeric Goals reset automatically at 1:00 AM.\n• Assets track Purchase Price + Manual Edit Value + Auto-Interest for FDs.\n• 100% Offline-First storage on your device.`);
+      showAlert(
+        `• Starting Genesis Net Worth Locked: ${formatINR(appData.startingNetWorth)}\n• Daily Habits & Daily Numeric Goals reset automatically at 1:00 AM.\n• Assets track Purchase Price + Manual Edit Value + Auto-Interest for FDs.\n• 100% Offline-First storage on your device.`,
+        'App & Ledger Rules'
+      );
     }
 
     function resetAllAppData() {
-      if (confirm('Are you sure you want to delete your profile and wipe all local data?')) {
+      showConfirm('Are you sure you want to delete your profile and wipe all local data?', () => {
         localStorage.removeItem(STORAGE_KEY);
         location.reload();
-      }
+      }, 'Delete Profile');
     }
 
     window.onload = () => {
