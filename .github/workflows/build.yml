@@ -24,7 +24,9 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleRelease
+     run: |
+      ls -la
+      gradle assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: TrackHisab-release-apk
