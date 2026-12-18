@@ -15,7 +15,8 @@ jobs:
             
       - name: Decode keystore
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/release.jks
+         mkdir -p android/app
+         echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/release.jks
       - name: Build release APK
         working-directory: android
         env:
