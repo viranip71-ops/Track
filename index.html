@@ -2978,13 +2978,29 @@
       switchTab('finance');
     }
 
-    // --- AI ASSISTANT (1-Day History + Auto-Resume + Smart Cache) ---
+    // --- AI ASSISTANT (1-Day History + Auto-Resume + Safe Text Model Cache) ---
     let pendingAiParsedData = null;
     let noticeTimer = null;
     const AI_CHAT_KEY = 'track_ai_chat_history_v1';
     const AI_CHAT_DATE_KEY = 'track_ai_chat_date_v1';
     const AI_PENDING_PROMPT_KEY = 'track_ai_pending_prompt_v1';
     const AI_PENDING_RESULT_KEY = 'track_ai_pending_result_v1';
+
+    function isSafeGeminiTextModel(name) {
+      if (!name || !name.includes('gemini')) return false;
+      const blocked = ['vision', 'embedding', 'tts', 'audio', 'image', 'imagen', 'veo', 'live'];
+      return !blocked.some(b => name.includes(b));
+    }
+
+    function sortGeminiTextModels(models) {
+      return [...models].sort((a, b) => {
+        const score = m =>
+          (m.includes('flash') ? 4 : 0) +
+          (m.includes('lite') ? 2 : 0) +
+          (!m.includes('preview') && !m.includes('exp') ? 2 : 0);
+        return score(b) - score(a);
+      });
+    }
 
     function checkAndClearOldAiChat() {
       const today = getLogicalTodayStr();
@@ -3133,7 +3149,7 @@
         if (!raw) throw new Error(lastErr);
 
       } else if (key.startsWith('sk-or-')) {
-        // OpenRouter (Supports almost all AI models)
+        // OpenRouter
         const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
           method: 'POST',
           headers: {
@@ -3154,7 +3170,7 @@
         raw = data.choices[0].message.content;
 
       } else if (key.startsWith('gsk_')) {
-        // Groq (Llama / Mixtral)
+        // Groq
         const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
           method: 'POST',
           headers: {
@@ -3175,7 +3191,7 @@
         raw = data.choices[0].message.content;
 
       } else if (key.startsWith('sk-')) {
-        // OpenAI (ChatGPT)
+        // OpenAI
         const models = ['gpt-4o-mini', 'gpt-4o'];
         let lastErr = 'OpenAI API Error';
         for (const model of models) {
@@ -3206,9 +3222,14 @@
         if (!raw) throw new Error(lastErr);
 
       } else {
-        // Google Gemini (Smart Cache: 1-2s fast when cached, auto-discovers if missing/outdated)
+        // Google Gemini (Safe Text Cache + Auto-Discovery)
         let lastErr = 'Gemini API Error';
-        const savedModel = localStorage.getItem('best_gemini_model');
+        let savedModel = localStorage.getItem('best_gemini_model');
+        if (savedModel && !isSafeGeminiTextModel(savedModel)) {
+          localStorage.removeItem('best_gemini_model');
+          savedModel = null;
+        }
+
         let modelsToTry = savedModel ? [savedModel] : [];
 
         if (!savedModel) {
@@ -3219,16 +3240,15 @@
               const available = (listData.models || [])
                 .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
                 .map(m => m.name.replace('models/', ''))
-                .filter(name => name.includes('gemini') && !name.includes('vision') && !name.includes('embedding'));
+                .filter(isSafeGeminiTextModel);
               if (available.length > 0) {
-                available.sort((a, b) => (b.includes('flash') ? 1 : 0) - (a.includes('flash') ? 1 : 0));
-                modelsToTry = available;
+                modelsToTry = sortGeminiTextModels(available);
               }
             }
           } catch (e) {}
         }
 
-        modelsToTry = [...new Set([...modelsToTry, 'gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'])];
+        modelsToTry = [...new Set([...modelsToTry, 'gemini-2.5-flash', 'gemini-2.0-flash'])];
 
         for (const model of modelsToTry) {
           try {
@@ -3329,7 +3349,7 @@
       saveData();
       closeModal('modalApiKey');
 
-      // Check & cache best Gemini model ONCE when saving key
+      // Check & cache best safe Gemini text model ONCE when saving key
       if (newKey && !newKey.startsWith('sk-') && !newKey.startsWith('gsk_')) {
         try {
           const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${newKey}`);
@@ -3338,10 +3358,10 @@
             const available = (listData.models || [])
               .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
               .map(m => m.name.replace('models/', ''))
-              .filter(name => name.includes('gemini') && !name.includes('vision') && !name.includes('embedding'));
+              .filter(isSafeGeminiTextModel);
             if (available.length > 0) {
-              available.sort((a, b) => (b.includes('flash') ? 1 : 0) - (a.includes('flash') ? 1 : 0));
-              localStorage.setItem('best_gemini_model', available[0]);
+              const sorted = sortGeminiTextModels(available);
+              localStorage.setItem('best_gemini_model', sorted[0]);
             }
           }
         } catch (e) {}
