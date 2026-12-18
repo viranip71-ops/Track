@@ -3119,7 +3119,7 @@
       const text = inputEl ? inputEl.value.trim() : '';
       if (!text) { showAiNotice('Please enter transaction details first.'); return; }
       if (!navigator.onLine) { showAiNotice('No internet connection!'); return; }
-      if (!appData.apiKey) { showAiNotice('API Key missing! Add your key in Profile tab.'); return; }
+      if (!TrackKeyVault.hasKey()) { showAiNotice('API Key missing! Add your key in Profile tab.'); return; }
 
       appendUserChatBubble(text);
       inputEl.value = '';
