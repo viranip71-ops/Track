@@ -1106,9 +1106,9 @@
     <!-- API KEY MODAL -->
     <div id="modalApiKey" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
       <div class="neu-card w-full max-w-xs p-6 space-y-4">
-        <h3 class="text-base font-extrabold text-[#141824]">Google Gemini API Key</h3>
-        <p class="text-xs text-slate-500">Stored safely on your device for AI Assistant.</p>
-        <input type="password" id="inputNewApiKey" placeholder="AIzaSy..." class="w-full neu-inset px-4 py-3 text-xs font-bold text-[#141824] focus:outline-none" />
+        <h3 class="text-base font-extrabold text-[#141824]">AI API Key (BYOK)</h3>
+        <p class="text-xs text-slate-500">Supports Gemini, OpenAI, Claude, Groq & OpenRouter.</p>
+        <input type="password" id="inputNewApiKey" placeholder="AIzaSy... / sk-..." class="w-full neu-inset px-4 py-3 text-xs font-bold text-[#141824] focus:outline-none" />
         <div class="flex gap-2.5">
           <button onclick="closeModal('modalApiKey')" class="w-1/2 py-2.5 rounded-full neu-pill text-xs font-bold text-slate-600">Cancel</button>
           <button onclick="saveNewApiKey()" class="w-1/2 py-2.5 rounded-full bg-[#059669] text-white text-xs font-extrabold">Save Key</button>
@@ -1319,6 +1319,7 @@
 
       appData.lastLogicalResetDate = logicalToday;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      checkAndClearOldAiChat();
     }
 
     // 2. LOAD & MIGRATE DATA SAFELY
@@ -2977,9 +2978,53 @@
       switchTab('finance');
     }
 
-    // --- AI ASSISTANT ---
+    // --- AI ASSISTANT (1-Day History + Auto-Resume + 1-Time Model Cache) ---
     let pendingAiParsedData = null;
     let noticeTimer = null;
+    const AI_CHAT_KEY = 'track_ai_chat_history_v1';
+    const AI_CHAT_DATE_KEY = 'track_ai_chat_date_v1';
+    const AI_PENDING_PROMPT_KEY = 'track_ai_pending_prompt_v1';
+    const AI_PENDING_RESULT_KEY = 'track_ai_pending_result_v1';
+
+    function checkAndClearOldAiChat() {
+      const today = getLogicalTodayStr();
+      if (localStorage.getItem(AI_CHAT_DATE_KEY) !== today) {
+        localStorage.removeItem(AI_CHAT_KEY);
+        localStorage.removeItem(AI_PENDING_PROMPT_KEY);
+        localStorage.removeItem(AI_PENDING_RESULT_KEY);
+        localStorage.setItem(AI_CHAT_DATE_KEY, today);
+      }
+    }
+
+    function saveAiChatHistory() {
+      const feed = document.getElementById('aiChatFeed');
+      if (!feed) return;
+      localStorage.setItem(AI_CHAT_DATE_KEY, getLogicalTodayStr());
+      localStorage.setItem(AI_CHAT_KEY, feed.innerHTML);
+    }
+
+    function loadAiChatHistoryAndResume() {
+      checkAndClearOldAiChat();
+      const feed = document.getElementById('aiChatFeed');
+      const savedHtml = localStorage.getItem(AI_CHAT_KEY);
+      if (feed && savedHtml) {
+        feed.innerHTML = savedHtml;
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      const savedResult = localStorage.getItem(AI_PENDING_RESULT_KEY);
+      if (savedResult) {
+        try {
+          pendingAiParsedData = JSON.parse(savedResult);
+          renderAiResultCard(pendingAiParsedData);
+        } catch (e) {}
+      }
+
+      const pendingPrompt = localStorage.getItem(AI_PENDING_PROMPT_KEY);
+      if (pendingPrompt && appData.apiKey && navigator.onLine) {
+        runAiCalculation(pendingPrompt, true);
+      }
+    }
 
     function showAiNotice(message) {
       const box = document.getElementById('aiNoticeBox');
@@ -3003,6 +3048,7 @@
       row.innerHTML = `<div class="bg-[#DDF3EA] text-[#141824] px-4 py-3 rounded-2xl rounded-br-sm text-xs font-semibold max-w-[80%] shadow-sm">${text}</div><div class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0">👤</div>`;
       feed.appendChild(row);
       feed.scrollTop = feed.scrollHeight;
+      saveAiChatHistory();
     }
 
     async function processAiEntry() {
@@ -3011,27 +3057,46 @@
       const text = inputEl ? inputEl.value.trim() : '';
       if (!text) { showAiNotice('Please enter transaction details first.'); return; }
       if (!navigator.onLine) { showAiNotice('No internet connection!'); return; }
-      if (!appData.apiKey) { showAiNotice('Gemini API Key missing! Add your key in Profile tab.'); return; }
+      if (!appData.apiKey) { showAiNotice('API Key missing! Add your key in Profile tab.'); return; }
 
       appendUserChatBubble(text);
       inputEl.value = '';
+      await runAiCalculation(text, false);
+    }
+
+    async function runAiCalculation(text, isResume) {
+      localStorage.setItem(AI_PENDING_PROMPT_KEY, text);
+      localStorage.setItem(AI_CHAT_DATE_KEY, getLogicalTodayStr());
+
       const btn = document.getElementById('btnAiProcess');
-      btn.disabled = true;
-      btn.innerHTML = '<span class="text-xs">⏳</span>';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="text-xs">⏳</span>';
+      }
+      if (isResume) showAiNotice('Resuming pending AI calculation...');
 
       try {
         const result = await callGeminiApi(text, appData.apiKey);
-        if (result) { pendingAiParsedData = result; renderAiResultCard(result); }
-        else showAiNotice('Could not understand entry. Please try again.');
+        localStorage.removeItem(AI_PENDING_PROMPT_KEY);
+        if (result) {
+          pendingAiParsedData = result;
+          localStorage.setItem(AI_PENDING_RESULT_KEY, JSON.stringify(result));
+          renderAiResultCard(result);
+        } else {
+          showAiNotice('Could not understand entry. Please try again.');
+        }
       } catch (err) {
+        localStorage.removeItem(AI_PENDING_PROMPT_KEY);
         showAiNotice('Error: ' + (err.message || err));
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<svg class="w-4 h-4 rotate-45 -ml-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>`;
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<svg class="w-4 h-4 rotate-45 -ml-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>`;
+        }
       }
     }
 
-        async function callGeminiApi(promptText, apiKey) {
+    async function callGeminiApi(promptText, apiKey) {
       const key = apiKey.trim();
       const systemInstruction = `Extract JSON strictly: { "desc": string, "totalAmount": number, "paymentMode": "BANK"|"CASH", "myShare": number, "splits": [ { "friendName": string, "amount": number, "type": "TO_RECEIVE" } ] }. Return ONLY raw JSON, no markdown, no extra text.`;
       let raw = '';
@@ -3140,25 +3205,11 @@
         }
         if (!raw) throw new Error(lastErr);
 
-            } else {
-        // Google Gemini (Auto-detects active model from Google directly)
+      } else {
+        // Google Gemini (Uses cached model saved once on API Key save)
         let lastErr = 'Gemini API Error';
-        let modelsToTry = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'];
-
-        try {
-          const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
-          if (listRes.ok) {
-            const listData = await listRes.json();
-            const available = (listData.models || [])
-              .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
-              .map(m => m.name.replace('models/', ''))
-              .filter(name => name.includes('gemini') && !name.includes('vision') && !name.includes('embedding'));
-            if (available.length > 0) {
-              available.sort((a, b) => (b.includes('flash') ? 1 : 0) - (a.includes('flash') ? 1 : 0));
-              modelsToTry = [...new Set([...available, ...modelsToTry])];
-            }
-          }
-        } catch (e) {}
+        const savedModel = localStorage.getItem('best_gemini_model');
+        let modelsToTry = savedModel ? [savedModel] : ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'];
 
         for (const model of modelsToTry) {
           try {
@@ -3173,18 +3224,18 @@
             const data = await res.json();
             if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
               raw = data.candidates[0].content.parts[0].text;
+              localStorage.setItem('best_gemini_model', model);
               break;
             }
+            if (model === savedModel) localStorage.removeItem('best_gemini_model');
             lastErr = data.error?.message || lastErr;
           } catch (e) { lastErr = e.message || lastErr; }
         }
         if (!raw) throw new Error(lastErr);
       }
 
-
       return JSON.parse(raw.replace(/```json/g, '').replace(/```/g, '').trim());
     }
-
 
     function renderAiResultCard(data) {
       const card = document.getElementById('aiResultCard');
@@ -3196,7 +3247,11 @@
       box.innerHTML = `<div class="flex items-center justify-between font-extrabold text-sm text-[#141824]"><span>${data.desc} (${data.paymentMode || 'BANK'})</span><span>₹${data.totalAmount}</span></div><div class="text-xs font-bold text-slate-600">My Share: <span class="text-[#141824]">₹${data.myShare}</span></div><div class="pt-2 border-t border-slate-200 space-y-1">${splitsHtml}</div>`;
     }
 
-    function cancelAiEntry() { pendingAiParsedData = null; document.getElementById('aiResultCard').classList.add('hidden'); }
+    function cancelAiEntry() {
+      pendingAiParsedData = null;
+      localStorage.removeItem(AI_PENDING_RESULT_KEY);
+      document.getElementById('aiResultCard').classList.add('hidden');
+    }
 
     function confirmAiEntry() {
       if (!pendingAiParsedData) return;
@@ -3223,7 +3278,9 @@
       feed.scrollTop = feed.scrollHeight;
 
       pendingAiParsedData = null;
+      localStorage.removeItem(AI_PENDING_RESULT_KEY);
       document.getElementById('aiResultCard').classList.add('hidden');
+      saveAiChatHistory();
       saveData();
     }
 
@@ -3245,7 +3302,33 @@
     function openEditNameModal() { document.getElementById('inputEditName').value = appData.userName || ''; openModal('modalEditName'); }
     function saveEditedName() { const val = document.getElementById('inputEditName').value.trim(); if (val) { appData.userName = val; saveData(); closeModal('modalEditName'); } }
     function openApiKeyModal() { document.getElementById('inputNewApiKey').value = appData.apiKey || ''; openModal('modalApiKey'); }
-    function saveNewApiKey() { appData.apiKey = document.getElementById('inputNewApiKey').value.trim(); saveData(); closeModal('modalApiKey'); }
+
+    async function saveNewApiKey() {
+      const newKey = document.getElementById('inputNewApiKey').value.trim();
+      appData.apiKey = newKey;
+      localStorage.removeItem('best_gemini_model');
+      saveData();
+      closeModal('modalApiKey');
+
+      // Check & cache best Gemini model ONCE when saving key
+      if (newKey && !newKey.startsWith('sk-') && !newKey.startsWith('gsk_')) {
+        try {
+          const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${newKey}`);
+          if (listRes.ok) {
+            const listData = await listRes.json();
+            const available = (listData.models || [])
+              .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+              .map(m => m.name.replace('models/', ''))
+              .filter(name => name.includes('gemini') && !name.includes('vision') && !name.includes('embedding'));
+            if (available.length > 0) {
+              available.sort((a, b) => (b.includes('flash') ? 1 : 0) - (a.includes('flash') ? 1 : 0));
+              localStorage.setItem('best_gemini_model', available[0]);
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
     function openBudgetEditModal() { document.getElementById('inputBudgetLimit').value = appData.monthlyBudget || 5000; openModal('modalBudgetEdit'); }
     function saveBudgetLimit() { const val = parseFloat(document.getElementById('inputBudgetLimit').value); if (val && val > 0) { appData.monthlyBudget = val; saveData(); closeModal('modalBudgetEdit'); } }
     function openBackupModal() { openModal('modalBackup'); }
@@ -3288,6 +3371,11 @@
     function resetAllAppData() {
       showConfirm('Are you sure you want to delete your profile and wipe all local data?', () => {
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(AI_CHAT_KEY);
+        localStorage.removeItem(AI_CHAT_DATE_KEY);
+        localStorage.removeItem(AI_PENDING_PROMPT_KEY);
+        localStorage.removeItem(AI_PENDING_RESULT_KEY);
+        localStorage.removeItem('best_gemini_model');
         location.reload();
       }, 'Delete Profile');
     }
@@ -3297,6 +3385,7 @@
       runDailyResetIfNeeded();
       evaluateAllAlerts();
       renderAllViews();
+      loadAiChatHistoryAndResume();
       setInterval(() => {
         runDailyResetIfNeeded();
         evaluateAllAlerts();
