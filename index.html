@@ -3140,11 +3140,27 @@
         }
         if (!raw) throw new Error(lastErr);
 
-      } else {
-        // Google Gemini (Auto-tries multiple models)
-        const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+            } else {
+        // Google Gemini (Auto-detects active model from Google directly)
         let lastErr = 'Gemini API Error';
-        for (const model of models) {
+        let modelsToTry = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'];
+
+        try {
+          const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
+          if (listRes.ok) {
+            const listData = await listRes.json();
+            const available = (listData.models || [])
+              .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+              .map(m => m.name.replace('models/', ''))
+              .filter(name => name.includes('gemini') && !name.includes('vision') && !name.includes('embedding'));
+            if (available.length > 0) {
+              available.sort((a, b) => (b.includes('flash') ? 1 : 0) - (a.includes('flash') ? 1 : 0));
+              modelsToTry = [...new Set([...available, ...modelsToTry])];
+            }
+          }
+        } catch (e) {}
+
+        for (const model of modelsToTry) {
           try {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
             const res = await fetch(url, {
@@ -3164,6 +3180,7 @@
         }
         if (!raw) throw new Error(lastErr);
       }
+
 
       return JSON.parse(raw.replace(/```json/g, '').replace(/```/g, '').trim());
     }
