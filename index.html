@@ -2978,7 +2978,7 @@
       switchTab('finance');
     }
 
-    // --- AI ASSISTANT (1-Day History + Auto-Resume + 1-Time Model Cache) ---
+    // --- AI ASSISTANT (1-Day History + Auto-Resume + Smart Cache) ---
     let pendingAiParsedData = null;
     let noticeTimer = null;
     const AI_CHAT_KEY = 'track_ai_chat_history_v1';
@@ -3206,10 +3206,29 @@
         if (!raw) throw new Error(lastErr);
 
       } else {
-        // Google Gemini (Uses cached model saved once on API Key save)
+        // Google Gemini (Smart Cache: 1-2s fast when cached, auto-discovers if missing/outdated)
         let lastErr = 'Gemini API Error';
         const savedModel = localStorage.getItem('best_gemini_model');
-        let modelsToTry = savedModel ? [savedModel] : ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'];
+        let modelsToTry = savedModel ? [savedModel] : [];
+
+        if (!savedModel) {
+          try {
+            const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
+            if (listRes.ok) {
+              const listData = await listRes.json();
+              const available = (listData.models || [])
+                .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+                .map(m => m.name.replace('models/', ''))
+                .filter(name => name.includes('gemini') && !name.includes('vision') && !name.includes('embedding'));
+              if (available.length > 0) {
+                available.sort((a, b) => (b.includes('flash') ? 1 : 0) - (a.includes('flash') ? 1 : 0));
+                modelsToTry = available;
+              }
+            }
+          } catch (e) {}
+        }
+
+        modelsToTry = [...new Set([...modelsToTry, 'gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'])];
 
         for (const model of modelsToTry) {
           try {
