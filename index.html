@@ -176,7 +176,7 @@
           </button>
         </div>
 
-        <!-- ACTIVE TASKS LIST (CIRCULAR CHECKBOX + NO BOOK EMOJI) -->
+        <!-- ACTIVE TASKS LIST -->
         <div id="homeTasksList" class="space-y-3.5"></div>
 
       </section>
@@ -207,7 +207,7 @@
           </div>
         </div>
 
-        <!-- MY ASSETS & LOANS SINGLE-ROW NEUMORPHIC CARD (ONLY IN FINANCE TAB) -->
+        <!-- MY ASSETS & LOANS SINGLE-ROW NEUMORPHIC CARD -->
         <div onclick="openAssetsLoansModal()" class="neu-card neu-card-press px-5 py-4 flex items-center justify-between cursor-pointer transition-all">
           <div class="flex items-center gap-3.5 min-w-0">
             <div class="w-11 h-11 rounded-2xl bg-[#DDF3EA] text-[#059669] flex items-center justify-center shrink-0">
@@ -317,7 +317,7 @@
           </div>
 
           <div class="neu-pill p-1.5 pl-4 flex items-center gap-2">
-            <input type="text" id="aiInputText" onkeypress="if(event.key==='Enter') processAiEntry()" placeholder="Ask AI to add task, expense, or income..." class="flex-1 bg-transparent text-xs text-[#141824] placeholder-slate-400 focus:outline-none" />
+            <input type="text" id="aiInputText" onkeypress="if(event.key==='Enter') processAiEntry()" placeholder="Ask AI to add expense or split..." class="flex-1 bg-transparent text-xs text-[#141824] placeholder-slate-400 focus:outline-none" />
             <button id="btnAiProcess" onclick="processAiEntry()" class="w-10 h-10 rounded-full bg-[#059669] hover:bg-[#047857] text-white flex items-center justify-center shrink-0 shadow-md active:scale-95 transition-transform">
               <svg class="w-4 h-4 rotate-45 -ml-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
@@ -477,7 +477,7 @@
             </button>
           </div>
 
-          <!-- FORM 3: NEW 3-TYPE TASK FORM (DAILY HABIT | NUMERIC GOAL | PROJECT / CHECKLIST) -->
+          <!-- FORM 3: 3-TYPE TASK FORM (DAILY HABIT | NUMERIC GOAL | PROJECT / ONGOING) -->
           <div id="manualFormTask" class="hidden neu-card p-5 space-y-4 text-xs">
             
             <!-- 3-Type Selector -->
@@ -496,7 +496,7 @@
               </div>
             </div>
 
-            <!-- SUB-FORM A: DAILY HABIT -->
+            <!-- SUB-FORM A: DAILY HABIT (Auto-resets at 1:00 AM) -->
             <div id="taskSubFormHabit" class="space-y-4">
               <div>
                 <label class="block text-sm font-bold text-[#141824] mb-1.5">Task Name</label>
@@ -522,9 +522,10 @@
                   <button type="button" onclick="selectHabitRepeat('Custom', this)" class="habit-rep-btn py-2.5 rounded-full neu-pill text-[#141824] font-semibold">Custom</button>
                 </div>
               </div>
+              <p class="text-[11px] font-semibold text-[#059669]">🔄 Daily Habits auto-untick at 1:00 AM every night.</p>
             </div>
 
-            <!-- SUB-FORM B: NUMERIC GOAL -->
+            <!-- SUB-FORM B: NUMERIC GOAL (DAILY TARGET vs TOTAL TARGET) -->
             <div id="taskSubFormNumeric" class="hidden space-y-4">
               <div>
                 <label class="block text-sm font-bold text-[#141824] mb-1.5">Task Name</label>
@@ -534,7 +535,7 @@
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-sm font-bold text-[#141824] mb-1.5">Target Number</label>
-                  <input type="number" id="numTargetVal" placeholder="e.g., 30" class="w-full neu-inset px-4 py-3 text-sm font-extrabold text-[#141824] placeholder-slate-400 focus:outline-none" />
+                  <input type="number" id="numTargetVal" placeholder="e.g., 20" class="w-full neu-inset px-4 py-3 text-sm font-extrabold text-[#141824] placeholder-slate-400 focus:outline-none" />
                 </div>
                 <div>
                   <label class="block text-sm font-bold text-[#141824] mb-1.5">Unit</label>
@@ -546,6 +547,14 @@
                     <option value="Chapters">Chapters</option>
                   </select>
                 </div>
+              </div>
+
+              <div class="neu-inset p-3">
+                <label class="flex items-center gap-2 font-bold text-[#141824] cursor-pointer">
+                  <input type="checkbox" id="numIsDailyCheck" checked class="neu-check" />
+                  <span>Daily Target (Resets at 1:00 AM)</span>
+                </label>
+                <p class="text-[10px] font-semibold text-slate-500 mt-1 ml-6">Uncheck if it's a one-time total goal (e.g., 300 total pages).</p>
               </div>
 
               <div>
@@ -560,14 +569,22 @@
               </div>
             </div>
 
-            <!-- SUB-FORM C: PROJECT / CHECKLIST -->
+            <!-- SUB-FORM C: PROJECT / CHECKLIST (FIXED vs ONGOING SPACE) -->
             <div id="taskSubFormProject" class="hidden space-y-4">
               <div>
                 <label class="block text-sm font-bold text-[#141824] mb-1.5">Project Name</label>
-                <input type="text" id="projTaskName" placeholder="e.g., B.Com Computer Project" class="w-full neu-inset px-4 py-3 text-xs font-semibold text-[#141824] placeholder-slate-400 focus:outline-none" />
+                <input type="text" id="projTaskName" placeholder="e.g., YouTube Channel or Assignment" class="w-full neu-inset px-4 py-3 text-xs font-semibold text-[#141824] placeholder-slate-400 focus:outline-none" />
               </div>
 
-              <div>
+              <div class="neu-inset p-3 space-y-2">
+                <label class="flex items-center gap-2 font-bold text-[#141824] cursor-pointer">
+                  <input type="checkbox" id="projIsOngoingCheck" onchange="toggleProjectDeadlineField()" class="neu-check" />
+                  <span>Ongoing Space (Repeating Cycle — e.g., YouTube)</span>
+                </label>
+                <p class="text-[10px] font-semibold text-slate-500 ml-6">When all steps finish, counter goes +1 and checklist resets for the next cycle.</p>
+              </div>
+
+              <div id="projDeadlineFieldBox">
                 <label class="block text-sm font-bold text-[#141824] mb-1.5">Target Deadline Date</label>
                 <input type="date" id="projDeadlineDate" class="w-full neu-inset px-4 py-2.5 text-xs font-bold text-[#141824] focus:outline-none" />
               </div>
@@ -650,7 +667,7 @@
               <span class="text-xl text-[#141824]">⚙️</span>
               <div>
                 <p class="text-sm font-bold text-[#141824]">App & Ledger Rules</p>
-                <p class="text-xs font-semibold text-slate-500">Genesis lock & 5-min edit window</p>
+                <p class="text-xs font-semibold text-slate-500">Genesis lock & 1:00 AM daily reset</p>
               </div>
             </div>
             <span class="text-slate-400 font-bold text-lg">›</span>
@@ -733,16 +750,16 @@
         <!-- Streak & Consistency Stats -->
         <div class="grid grid-cols-2 gap-3 shrink-0">
           <div class="neu-card-sm p-4 text-center">
-            <p class="text-[11px] font-bold text-slate-500">Daily Streak</p>
+            <p id="analysisStat1Label" class="text-[11px] font-bold text-slate-500">Daily Streak</p>
             <p id="analysisStreakVal" class="text-2xl font-extrabold text-[#141824] mt-1">0 🔥</p>
           </div>
           <div class="neu-card-sm p-4 text-center">
-            <p class="text-[11px] font-bold text-slate-500">Consistency</p>
+            <p id="analysisStat2Label" class="text-[11px] font-bold text-slate-500">Consistency</p>
             <p id="analysisConsistencyVal" class="text-2xl font-extrabold text-[#059669] mt-1">0%</p>
           </div>
         </div>
 
-        <!-- 7-Day Tracker Dots (For Daily Habit & Numeric Goal) -->
+        <!-- 7-Day Tracker Dots -->
         <div id="analysis7DayBox" class="neu-card-sm p-4 space-y-2.5 shrink-0">
           <p class="text-xs font-extrabold text-[#141824]">Last 7 Days Tracker</p>
           <div id="analysis7DayDots" class="grid grid-cols-7 gap-2 text-center"></div>
@@ -751,8 +768,8 @@
         <!-- Numeric Goal Progress Logger -->
         <div id="analysisNumericLoggerBox" class="hidden neu-card-sm p-4 space-y-3 shrink-0">
           <div class="flex items-center justify-between text-xs font-extrabold">
-            <span class="text-[#141824]">Today's Progress</span>
-            <span id="analysisNumericFraction" class="text-[#059669]">0 / 30 Pages</span>
+            <span id="analysisNumericLabel" class="text-[#141824]">Today's Progress</span>
+            <span id="analysisNumericFraction" class="text-[#059669]">0 / 20 Pages</span>
           </div>
           <div class="flex gap-2">
             <input type="number" id="inputLogNumericAdd" placeholder="Add amount..." class="flex-1 neu-inset px-3.5 py-2.5 text-xs font-extrabold text-[#141824] focus:outline-none" />
@@ -764,7 +781,7 @@
 
         <!-- Project Sub-Tasks Checklist -->
         <div id="analysisProjectStepsBox" class="hidden flex-1 overflow-y-auto custom-scroll space-y-2.5">
-          <p class="text-xs font-extrabold text-[#141824]">Project Milestones / Steps</p>
+          <p class="text-xs font-extrabold text-[#141824]">Milestones / Steps</p>
           <div id="analysisProjectStepsList" class="space-y-2"></div>
         </div>
 
@@ -836,17 +853,9 @@
             </div>
           </div>
 
-          <div class="neu-inset p-3 space-y-2">
-            <label class="block font-bold text-[#059669]">(3) Stocks / Crypto Holding (+)</label>
-            <div class="grid grid-cols-3 gap-1.5">
-              <select id="genMarketType" class="bg-white rounded-xl px-2 py-2 text-[11px] font-bold text-[#141824] border border-slate-200 focus:outline-none">
-                <option value="STOCK">Stock</option>
-                <option value="CRYPTO">Crypto</option>
-              </select>
-              <input type="text" id="genTicker" placeholder="RELIANCE / BTC" class="bg-white rounded-xl px-2.5 py-2 text-[11px] font-bold text-[#141824] border border-slate-200 uppercase focus:outline-none" />
-              <input type="number" id="genQty" oninput="recalcGenesisPreview()" placeholder="Qty" class="bg-white rounded-xl px-2.5 py-2 text-[11px] font-bold text-[#141824] border border-slate-200 focus:outline-none" />
-            </div>
-            <input type="number" id="genMarketVal" oninput="recalcGenesisPreview()" placeholder="Current Total Value in ₹ (Optional)" class="w-full bg-white rounded-xl px-3 py-2 text-xs font-extrabold text-[#141824] border border-slate-200 focus:outline-none" />
+          <div>
+            <label class="block font-bold text-[#059669] mb-1">(3) Stocks / Crypto / Mutual Funds Value (+)</label>
+            <input type="number" id="genMarketVal" oninput="recalcGenesisPreview()" placeholder="0" class="w-full neu-inset px-3.5 py-2 text-[#141824] font-extrabold focus:outline-none" />
           </div>
 
           <div>
@@ -877,7 +886,7 @@
       </div>
     </div>
 
-    <!-- 2. MY ASSETS & LOANS FULL MODAL (WITH NEW 6-TYPE ASSET ENTRY FORM) -->
+    <!-- 2. MY ASSETS & LOANS FULL MODAL (SIMPLE PURCHASE PRICE + EDIT VALUE + SELL + FD INTEREST) -->
     <div id="modalAssetsLoans" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex flex-col justify-end">
       <div class="app-canvas rounded-t-[32px] w-full max-w-md mx-auto max-h-[92vh] flex flex-col p-6 space-y-4 shadow-2xl border-t border-white overflow-hidden">
         <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto -mt-1 shrink-0"></div>
@@ -886,7 +895,7 @@
         <div class="flex items-center justify-between shrink-0">
           <div>
             <h3 class="text-xl font-extrabold text-[#141824]">My Assets & Loans</h3>
-            <p class="text-[11px] font-semibold text-slate-500">Live auto-valuation every 30 mins & FD interest</p>
+            <p class="text-[11px] font-semibold text-slate-500">Purchase Price tracking • 100% Offline Safe</p>
           </div>
           <button onclick="closeModal('modalAssetsLoans')" class="w-9 h-9 rounded-full neu-pill text-slate-600 font-bold">✕</button>
         </div>
@@ -913,73 +922,42 @@
           </button>
         </div>
 
-        <!-- NEW REPLACED 'NEW ASSET ENTRY' FORM (NO MANUAL MARKET PRICE INPUT) -->
-        <div id="addAssetFormBox" class="hidden neu-card-sm p-4 space-y-3 text-xs shrink-0 overflow-y-auto max-h-[58vh] custom-scroll">
+        <!-- SIMPLE & RELIABLE 'NEW ASSET ENTRY' FORM -->
+        <div id="addAssetFormBox" class="hidden neu-card-sm p-4 space-y-3 text-xs shrink-0 overflow-y-auto max-h-[55vh] custom-scroll">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-[#141824]">New Asset Entry</span>
             <button onclick="document.getElementById('addAssetFormBox').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
           </div>
 
-          <!-- 6-Option Asset Type Dropdown -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Asset Type</label>
+              <select id="assetTypeSelect" onchange="handleAssetTypeChange()" class="w-full neu-inset px-3 py-2.5 font-extrabold text-[#141824] focus:outline-none">
+                <option value="STOCK">Stock</option>
+                <option value="MUTUAL_FUND">Mutual Fund / SIP</option>
+                <option value="CRYPTO">Crypto</option>
+                <option value="GOLD">Gold (24K)</option>
+                <option value="SILVER">Silver</option>
+                <option value="FD_PROPERTY">Bank FD / Property</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Asset Name</label>
+              <input type="text" id="assetNameInput" placeholder="e.g., TCS / SBI FD" class="w-full neu-inset px-3 py-2.5 font-bold text-[#141824] focus:outline-none" />
+            </div>
+          </div>
+
           <div>
-            <label class="block font-bold text-slate-600 mb-1">Asset Type</label>
-            <select id="assetTypeSelect" onchange="handleAssetTypeChange()" class="w-full neu-inset px-3.5 py-2.5 font-extrabold text-[#141824] focus:outline-none">
-              <option value="STOCK">Stock (.NS)</option>
-              <option value="MUTUAL_FUND">Mutual Fund / SIP (.NS)</option>
-              <option value="CRYPTO">Crypto</option>
-              <option value="GOLD">Gold (24K)</option>
-              <option value="SILVER">Silver</option>
-              <option value="FD_PROPERTY">Bank FD / Property</option>
-            </select>
+            <label class="block font-bold text-slate-600 mb-1">Purchase / Current Value (₹)</label>
+            <input type="number" id="assetPurchaseValueInput" placeholder="e.g., 10000" class="w-full neu-inset px-3.5 py-2.5 text-sm font-extrabold text-[#141824] focus:outline-none" />
           </div>
 
-          <!-- Ticker / Name Input (Shown for Stock, MF, Crypto, or FD/Property Title) -->
-          <div id="assetNameFieldBox">
-            <label id="assetNameFieldLabel" class="block font-bold text-slate-600 mb-1">Ticker / Symbol</label>
-            <input type="text" id="assetNameInput" placeholder="e.g., TCS or RELIANCE" class="w-full neu-inset px-3.5 py-2.5 font-bold text-[#141824] focus:outline-none" />
+          <div id="assetInterestBox">
+            <label class="block font-bold text-slate-600 mb-1">Annual Interest Rate % (Optional — e.g., 7.5 for FD)</label>
+            <input type="number" step="any" id="assetInterestRateInput" placeholder="0" class="w-full neu-inset px-3.5 py-2.5 text-xs font-extrabold text-[#141824] focus:outline-none" />
+            <p class="text-[10px] font-semibold text-[#059669] mt-1">If set, interest accrues automatically into your Net Worth daily.</p>
           </div>
 
-          <!-- LIVE MARKET ASSETS SECTION (STOCK, MF, CRYPTO, GOLD, SILVER) — NO PRICE PER UNIT INPUT! -->
-          <div id="liveAssetInputSection" class="space-y-3">
-            <!-- Toggle Pill: [ Invested in ₹ | Enter Qty / Grams ] -->
-            <div class="neu-pill p-1 grid grid-cols-2 text-[11px] font-extrabold">
-              <button type="button" id="btnAssetModeInr" onclick="setAssetEntryMode('INR')" class="py-2 rounded-full bg-[#059669] text-white shadow-sm transition-all">
-                Invested in ₹
-              </button>
-              <button type="button" id="btnAssetModeQty" onclick="setAssetEntryMode('QTY')" class="py-2 rounded-full text-slate-600 transition-all">
-                Enter Qty / Grams
-              </button>
-            </div>
-
-            <!-- Mode A: Invested in ₹ (Min ₹100) -->
-            <div id="assetInrInputBox">
-              <label class="block font-bold text-slate-600 mb-1">Invested Amount (₹) — Min ₹100</label>
-              <input type="number" id="assetInvestedInrInput" min="100" placeholder="e.g., 5000" class="w-full neu-inset px-3.5 py-2.5 text-sm font-extrabold text-[#141824] focus:outline-none" />
-              <p class="text-[10px] font-semibold text-slate-500 mt-1">Live INR price is fetched automatically via API to calculate exact units (8 decimals).</p>
-            </div>
-
-            <!-- Mode B: Enter Qty / Grams -->
-            <div id="assetQtyInputBox" class="hidden">
-              <label id="assetQtyFieldLabel" class="block font-bold text-slate-600 mb-1">Quantity / Units</label>
-              <input type="number" step="any" id="assetDirectQtyInput" placeholder="e.g., 2.5" class="w-full neu-inset px-3.5 py-2.5 text-sm font-extrabold text-[#141824] focus:outline-none" />
-              <p class="text-[10px] font-semibold text-slate-500 mt-1">Current value is calculated automatically using live market INR rate.</p>
-            </div>
-          </div>
-
-          <!-- BANK FD / PROPERTY SECTION (PRINCIPAL + OPTIONAL ANNUAL INTEREST RATE %) -->
-          <div id="fdPropertyInputSection" class="hidden space-y-2.5">
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">Principal / Current Value (₹)</label>
-              <input type="number" id="fdPrincipalInput" placeholder="e.g., 50000" class="w-full neu-inset px-3.5 py-2.5 text-sm font-extrabold text-[#141824] focus:outline-none" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">Annual Interest Rate % (Optional — e.g., 7.5 for FD)</label>
-              <input type="number" step="any" id="fdInterestRateInput" placeholder="e.g., 7.5" class="w-full neu-inset px-3.5 py-2.5 text-xs font-extrabold text-[#141824] focus:outline-none" />
-              <p class="text-[10px] font-semibold text-[#059669] mt-1">Auto-Interest grows your Net Worth daily: Principal × (Rate/100) × (Days/365).</p>
-            </div>
-          </div>
-
-          <!-- Paid from current balance checkbox -->
           <div class="neu-inset p-3 space-y-2">
             <label class="flex items-center gap-2 font-bold text-[#141824] cursor-pointer">
               <input type="checkbox" id="assetPaidFromBalCheck" checked onchange="toggleAssetPayModeRow()" class="neu-check" />
@@ -991,7 +969,7 @@
             </div>
           </div>
 
-          <button id="btnSaveAsset" onclick="submitNewAsset()" class="w-full py-3 rounded-full bg-[#059669] text-white font-extrabold shadow">
+          <button onclick="submitNewAsset()" class="w-full py-3 rounded-full bg-[#059669] text-white font-extrabold shadow">
             Save Asset
           </button>
         </div>
@@ -1014,11 +992,24 @@
       </div>
     </div>
 
+    <!-- EDIT ASSET VALUE MODAL -->
+    <div id="modalEditAssetValue" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+      <div class="neu-card w-full max-w-xs p-6 space-y-4 text-xs">
+        <h3 id="editAssetTitle" class="text-base font-extrabold text-[#141824]">Update Asset Value</h3>
+        <p class="text-slate-500 font-medium">Enter the latest market value in ₹ to update your Net Worth:</p>
+        <input type="number" id="inputEditAssetValue" class="w-full neu-inset p-3 text-xl font-extrabold text-center text-[#141824] focus:outline-none" />
+        <div class="flex gap-2 pt-1">
+          <button onclick="closeModal('modalEditAssetValue')" class="w-1/2 py-2.5 rounded-full neu-pill font-bold text-slate-600">Cancel</button>
+          <button onclick="confirmEditAssetValue()" class="w-1/2 py-2.5 rounded-full bg-[#059669] text-white font-extrabold shadow">Update</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 3. SELL ASSET MODAL -->
     <div id="modalSellAsset" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
       <div class="neu-card w-full max-w-xs p-6 space-y-4 text-xs">
         <h3 id="sellAssetTitle" class="text-base font-extrabold text-[#141824]">Sell Asset</h3>
-        <p id="sellAssetSub" class="text-slate-500 font-medium">Proceeds will be added to your selected balance and logged in Income.</p>
+        <p class="text-slate-500 font-medium">Proceeds will be added to your selected balance and logged in Income.</p>
 
         <div>
           <label class="block font-bold text-[#141824] mb-1">Sale Amount Received (₹)</label>
@@ -1155,8 +1146,6 @@
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
     const STORAGE_KEY = 'track_hisab_app_clean_v5';
-    const MARKET_CACHE_KEY = 'track_market_prices_cache_v2';
-    const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     let appData = {
@@ -1165,22 +1154,18 @@
       apiKey: '',
       genesisLocked: false,
       startingNetWorth: 0,
+      lastLogicalResetDate: '',
       bankBalance: 0,
       cashBalance: 0,
       monthlyBudget: 5000,
-      assets: [], // { id, type, name, ticker, qty, unitPrice, principal, annualRate, createdAt, totalValue }
+      assets: [], // { id, type, name, principal, annualRate, createdAt, totalValue }
       loans: [],
       personalExpenses: [],
       incomeList: [],
       friendsKhata: {},
-      tasks: [], // { id, taskType: 'HABIT'|'NUMERIC'|'PROJECT', name, reminderTime, reminderOn, repeat, targetVal, currentVal, unit, targetDate, steps: [{id, text, done}], progress, streak, completedDates: [], createdAt }
+      tasks: [], // { id, taskType: 'HABIT'|'NUMERIC'|'PROJECT', isDaily, isOngoing, cycleCount, name, reminderTime, reminderOn, repeat, targetVal, currentVal, unit, targetDate, steps: [{id, text, done}], progress, streak, completedDates: [], createdAt }
       notifications: [],
       triggeredAlertKeys: {}
-    };
-
-    let marketPriceCache = {
-      lastFetched: 0,
-      prices: {}
     };
 
     let selectedExpenseMode = 'BANK';
@@ -1190,24 +1175,46 @@
     let adjustingTargetMode = 'BANK';
     let currentSettleMode = 'BANK';
 
-    // Asset Form State
-    let assetEntryMode = 'INR'; // 'INR' | 'QTY'
     let assetBuyMode = 'BANK';
     let assetSellMode = 'BANK';
     let sellingAssetId = null;
+    let editingAssetId = null;
 
-    // Task Form & Analysis State
-    let selectedNewTaskType = 'HABIT'; // 'HABIT' | 'NUMERIC' | 'PROJECT'
+    let selectedNewTaskType = 'HABIT';
     let selectedHabitRepeat = 'Daily';
     let activeAnalyzedTaskId = null;
 
-    // 1. LOAD & MIGRATE DATA SAFELY
-    function loadData() {
-      try {
-        const cachedRaw = localStorage.getItem(MARKET_CACHE_KEY);
-        if (cachedRaw) marketPriceCache = JSON.parse(cachedRaw);
-      } catch (e) {}
+    // 1. LOGICAL DATE HELPER (DAY ROLLS OVER AT 1:00 AM, NOT MIDNIGHT)
+    function getLogicalTodayStr() {
+      const now = new Date();
+      // Subtract 1 hour so 12:00 AM - 12:59 AM still counts as yesterday
+      const shifted = new Date(now.getTime() - (60 * 60 * 1000));
+      const y = shifted.getFullYear();
+      const m = String(shifted.getMonth() + 1).padStart(2, '0');
+      const d = String(shifted.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
 
+    function runDailyResetIfNeeded() {
+      const logicalToday = getLogicalTodayStr();
+      if (appData.lastLogicalResetDate === logicalToday) return;
+
+      // Reset all Daily Habits & Daily Numeric Goals
+      (appData.tasks || []).forEach(t => {
+        if (t.taskType === 'HABIT' && (t.repeat === 'Daily' || !t.repeat)) {
+          t.progress = 0;
+        } else if (t.taskType === 'NUMERIC' && t.isDaily !== false) {
+          t.currentVal = 0;
+          t.progress = 0;
+        }
+      });
+
+      appData.lastLogicalResetDate = logicalToday;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    // 2. LOAD & MIGRATE DATA SAFELY
+    function loadData() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
@@ -1223,10 +1230,19 @@
             apiKey: parsed.apiKey || '',
             genesisLocked: Boolean(parsed.genesisLocked),
             startingNetWorth: Number(parsed.startingNetWorth) || 0,
+            lastLogicalResetDate: parsed.lastLogicalResetDate || getLogicalTodayStr(),
             bankBalance: Number(parsed.bankBalance) || 0,
             cashBalance: Number(parsed.cashBalance) || 0,
             monthlyBudget: Number(parsed.monthlyBudget) || 5000,
-            assets: Array.isArray(parsed.assets) ? parsed.assets : [],
+            assets: Array.isArray(parsed.assets) ? parsed.assets.map(a => ({
+              id: a.id || Date.now(),
+              type: a.type || 'STOCK',
+              name: a.name || 'Asset',
+              principal: Number(a.principal !== undefined ? a.principal : a.totalValue) || 0,
+              annualRate: Number(a.annualRate) || 0,
+              createdAt: a.createdAt || Date.now(),
+              totalValue: Number(a.totalValue) || 0
+            })) : [],
             loans: Array.isArray(parsed.loans) ? parsed.loans : [],
             personalExpenses: Array.isArray(parsed.personalExpenses) ? parsed.personalExpenses : [],
             incomeList: Array.isArray(parsed.incomeList) ? parsed.incomeList : [],
@@ -1242,6 +1258,7 @@
           console.error(e);
         }
       } else {
+        appData.lastLogicalResetDate = getLogicalTodayStr();
         openModal('modalGenesis');
       }
     }
@@ -1250,6 +1267,9 @@
       return {
         id: t.id || Date.now(),
         taskType: t.taskType || (t.targetDate ? 'PROJECT' : 'HABIT'),
+        isDaily: t.isDaily !== undefined ? Boolean(t.isDaily) : true,
+        isOngoing: Boolean(t.isOngoing),
+        cycleCount: Number(t.cycleCount) || 0,
         name: t.name || 'Untitled Task',
         reminderTime: t.reminderTime || '18:30',
         reminderOn: t.reminderOn !== undefined ? t.reminderOn : true,
@@ -1272,153 +1292,18 @@
       renderAllViews();
     }
 
-    // =========================================================================
-    // LIVE ASSET VALUATION & FD AUTO-INTEREST ENGINE
-    // =========================================================================
-    const COINGECKO_MAP = {
-      'BTC': 'bitcoin', 'BITCOIN': 'bitcoin',
-      'ETH': 'ethereum', 'ETHEREUM': 'ethereum',
-      'SOL': 'solana', 'SOLANA': 'solana',
-      'BNB': 'binancecoin', 'XRP': 'ripple',
-      'DOGE': 'dogecoin', 'ADA': 'cardano',
-      'USDT': 'tether', 'MATIC': 'matic-network',
-      'POL': 'polygon-ecosystem-token'
-    };
-
-    const TROY_OZ_TO_GRAMS = 31.1034768;
-
-    async function fetchSingleLiveInrPrice(type, rawTicker) {
-      const sym = (rawTicker || '').trim().toUpperCase();
-
-      // 1. Crypto via CoinGecko Public API
-      if (type === 'CRYPTO') {
-        const cgId = COINGECKO_MAP[sym] || sym.toLowerCase();
-        if (!cgId) return null;
-        const cacheKey = `CRYPTO:${sym}`;
-        try {
-          const resp = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(cgId)}&vs_currencies=inr`);
-          if (resp.ok) {
-            const json = await resp.json();
-            const price = Number(json?.[cgId]?.inr);
-            if (price && price > 0) {
-              marketPriceCache.prices[cacheKey] = price;
-              return price;
-            }
-          }
-        } catch (e) {}
-        return Number(marketPriceCache.prices[cacheKey]) || null;
-      }
-
-      // 2. Indian Stock or Mutual Fund (.NS) via Yahoo Finance Public Chart API
-      if (type === 'STOCK' || type === 'MUTUAL_FUND') {
-        if (!sym) return null;
-        const yahooSym = sym.includes('.') ? sym : `${sym}.NS`;
-        const cacheKey = `${type}:${yahooSym}`;
-        try {
-          const resp = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSym)}?interval=1d&range=1d`);
-          if (resp.ok) {
-            const data = await resp.json();
-            const price = Number(data?.chart?.result?.[0]?.meta?.regularMarketPrice);
-            if (price && price > 0) {
-              marketPriceCache.prices[cacheKey] = price;
-              return price;
-            }
-          }
-        } catch (e) {}
-        return Number(marketPriceCache.prices[cacheKey]) || null;
-      }
-
-      // 3. Gold (24K) or Silver per Gram in INR via Yahoo Finance (GC=F / SI=F * USDINR=X / 31.1035)
-      if (type === 'GOLD' || type === 'SILVER') {
-        const cacheKey = `METAL:${type}`;
-        const metalFuture = type === 'GOLD' ? 'GC=F' : 'SI=F';
-        try {
-          const [mRes, fxRes] = await Promise.all([
-            fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(metalFuture)}?interval=1d&range=1d`),
-            fetch(`https://query1.finance.yahoo.com/v8/finance/chart/USDINR%3DX?interval=1d&range=1d`)
-          ]);
-          if (mRes.ok && fxRes.ok) {
-            const mJson = await mRes.json();
-            const fxJson = await fxRes.json();
-            const usdPerOz = Number(mJson?.chart?.result?.[0]?.meta?.regularMarketPrice);
-            const usdInr = Number(fxJson?.chart?.result?.[0]?.meta?.regularMarketPrice);
-            if (usdPerOz > 0 && usdInr > 0) {
-              const inrPerGram = Math.round(((usdPerOz * usdInr) / TROY_OZ_TO_GRAMS) * 100) / 100;
-              marketPriceCache.prices[cacheKey] = inrPerGram;
-              return inrPerGram;
-            }
-          }
-        } catch (e) {}
-        return Number(marketPriceCache.prices[cacheKey]) || null;
-      }
-
-      return null;
-    }
-
-    async function refreshMarketPricesIfStale(force = false) {
-      if (!navigator.onLine) {
-        recomputeAllAssetLiveValues();
-        return;
-      }
-      const now = Date.now();
-      if (!force && (now - (marketPriceCache.lastFetched || 0) < CACHE_TTL_MS)) {
-        recomputeAllAssetLiveValues();
-        return;
-      }
-
-      const liveAssets = (appData.assets || []).filter(a => ['STOCK', 'MUTUAL_FUND', 'CRYPTO', 'GOLD', 'SILVER'].includes(a.type));
-      if (liveAssets.length === 0) {
-        recomputeAllAssetLiveValues();
-        return;
-      }
-
-      let anyFetched = false;
-      for (const a of liveAssets) {
-        const livePrice = await fetchSingleLiveInrPrice(a.type, a.ticker || a.name);
-        if (livePrice && livePrice > 0) {
-          a.unitPrice = livePrice;
-          anyFetched = true;
-        }
-      }
-
-      if (anyFetched) {
-        marketPriceCache.lastFetched = now;
-        try {
-          localStorage.setItem(MARKET_CACHE_KEY, JSON.stringify(marketPriceCache));
-        } catch (e) {}
-      }
-
-      recomputeAllAssetLiveValues();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      renderAllViews();
-    }
-
+    // 3. ASSET AUTO-INTEREST VALUE CALCULATION (100% OFFLINE)
     function computeSingleAssetCurrentValue(a) {
-      // Bank FD / Property with Auto-Interest Logic
-      if (a.type === 'FD_PROPERTY' || a.type === 'FD' || a.type === 'PROPERTY') {
-        const principal = Number(a.principal !== undefined ? a.principal : a.totalValue) || 0;
-        const rate = Number(a.annualRate) || 0;
-        if (rate > 0 && a.createdAt) {
-          const daysElapsed = Math.max(0, (Date.now() - a.createdAt) / DAY_MS);
-          const accruedInterest = principal * (rate / 100) * (daysElapsed / 365);
-          a.totalValue = Math.round((principal + accruedInterest) * 100) / 100;
-        } else {
-          a.totalValue = principal;
-        }
-        return a.totalValue;
+      const principal = Number(a.principal !== undefined ? a.principal : a.totalValue) || 0;
+      const rate = Number(a.annualRate) || 0;
+      if (rate > 0 && a.createdAt) {
+        const daysElapsed = Math.max(0, (Date.now() - a.createdAt) / DAY_MS);
+        const accruedInterest = principal * (rate / 100) * (daysElapsed / 365);
+        a.totalValue = Math.round((principal + accruedInterest) * 100) / 100;
+      } else {
+        a.totalValue = principal;
       }
-
-      // 5 Live Market Assets (exactUnits * unitPrice)
-      const qty = Number(a.qty) || 0;
-      const unitPrice = Number(a.unitPrice) || 0;
-      if (qty > 0 && unitPrice > 0) {
-        a.totalValue = Math.round(qty * unitPrice * 100) / 100;
-      }
-      return Number(a.totalValue) || 0;
-    }
-
-    function recomputeAllAssetLiveValues() {
-      (appData.assets || []).forEach(a => computeSingleAssetCurrentValue(a));
+      return a.totalValue;
     }
 
     // =========================================================================
@@ -1483,34 +1368,24 @@
 
     function evaluateAllAlerts() {
       const now = new Date();
-      const todayKey = now.toISOString().slice(0, 10);
+      const todayKey = getLogicalTodayStr();
       const currentHHMM = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
 
       (appData.tasks || []).forEach(task => {
-        if ((task.progress || 0) >= 100) return;
+        if ((task.progress || 0) >= 100 && !task.isOngoing) return;
 
         if (task.reminderOn && task.reminderTime && task.reminderTime === currentHHMM) {
           const dKey = `TASK_${task.id}_${todayKey}_${task.reminderTime}`;
-          pushAlertCard(
-            dKey,
-            'TASK',
-            `Task Reminder: ${task.name}`,
-            `Scheduled for ${task.reminderTime}`
-          );
+          pushAlertCard(dKey, 'TASK', `Task Reminder: ${task.name}`, `Scheduled for ${task.reminderTime}`);
         }
 
-        if (task.targetDate) {
+        if (task.targetDate && !task.isOngoing) {
           const target = new Date(task.targetDate + 'T23:59:59');
           const diffDays = Math.ceil((target - now) / DAY_MS);
           if (diffDays <= 2 && diffDays >= -1) {
             const whenText = diffDays < 0 ? 'Overdue!' : diffDays === 0 ? 'Due Today!' : `Due in ${diffDays} day(s)`;
             const pKey = `DEADLINE_${task.id}_${todayKey}`;
-            pushAlertCard(
-              pKey,
-              'DEADLINE',
-              `Project Deadline: ${task.name}`,
-              `${whenText} (${task.targetDate}) • Progress: ${task.progress || 0}%`
-            );
+            pushAlertCard(pKey, 'DEADLINE', `Project Deadline: ${task.name}`, `${whenText} (${task.targetDate}) • Progress: ${task.progress || 0}%`);
           }
         }
       });
@@ -1524,19 +1399,9 @@
       if (budget > 0 && totalSpent > 0) {
         const pct = Math.round((totalSpent / budget) * 100);
         if (pct >= 100) {
-          pushAlertCard(
-            `BUDGET_100_${monthKey}_${budget}`,
-            'BUDGET',
-            'Monthly Budget Exceeded (100%+)',
-            `You have spent ${formatINR(totalSpent)} of your ${formatINR(budget)} monthly limit (${pct}%).`
-          );
+          pushAlertCard(`BUDGET_100_${monthKey}_${budget}`, 'BUDGET', 'Monthly Budget Exceeded (100%+)', `You have spent ${formatINR(totalSpent)} of your ${formatINR(budget)} limit (${pct}%).`);
         } else if (pct >= 80) {
-          pushAlertCard(
-            `BUDGET_80_${monthKey}_${budget}`,
-            'BUDGET',
-            `Budget Warning (${pct}% Used)`,
-            `You have used ${formatINR(totalSpent)} out of ${formatINR(budget)}.`
-          );
+          pushAlertCard(`BUDGET_80_${monthKey}_${budget}`, 'BUDGET', `Budget Warning (${pct}% Used)`, `You have used ${formatINR(totalSpent)} out of ${formatINR(budget)}.`);
         }
       }
 
@@ -1606,9 +1471,7 @@
         const card = document.createElement('div');
         card.className = 'neu-card-sm p-4 flex items-start gap-3.5';
         card.innerHTML = `
-          <div class="w-11 h-11 rounded-2xl ${badgeBg} flex items-center justify-center shrink-0 text-lg font-bold">
-            ${icon}
-          </div>
+          <div class="w-11 h-11 rounded-2xl ${badgeBg} flex items-center justify-center shrink-0 text-lg font-bold">${icon}</div>
           <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${badgeBg}">${tagLabel}</span>
@@ -1622,7 +1485,7 @@
       });
     }
 
-    // 2. FIRST-TIME 6-FIELD 'GENESIS LOCK' ONBOARDING
+    // 4. GENESIS LOCK ONBOARDING
     function recalcGenesisPreview() {
       const bank = parseFloat(document.getElementById('genBank')?.value) || 0;
       const cash = parseFloat(document.getElementById('genCash')?.value) || 0;
@@ -1642,9 +1505,6 @@
 
       const bank = parseFloat(document.getElementById('genBank').value) || 0;
       const cash = parseFloat(document.getElementById('genCash').value) || 0;
-      const marketType = document.getElementById('genMarketType').value;
-      const ticker = document.getElementById('genTicker').value.trim().toUpperCase();
-      const qty = parseFloat(document.getElementById('genQty').value) || 0;
       const marketVal = parseFloat(document.getElementById('genMarketVal').value) || 0;
       const fixedAssets = parseFloat(document.getElementById('genFixedAssets').value) || 0;
       const toReceive = parseFloat(document.getElementById('genToReceive').value) || 0;
@@ -1656,16 +1516,14 @@
       appData.assets = [];
       appData.loans = [];
 
-      if (marketVal > 0 || (ticker && qty > 0)) {
-        const safeQty = qty > 0 ? qty : 1;
-        const unitPrice = Math.round((marketVal / safeQty) * 100) / 100;
+      if (marketVal > 0) {
         appData.assets.push({
           id: Date.now() + 1,
-          type: marketType,
-          name: ticker || (marketType === 'CRYPTO' ? 'Crypto Holding' : 'Stock Holding'),
-          ticker: ticker,
-          qty: safeQty,
-          unitPrice: unitPrice,
+          type: 'STOCK',
+          name: 'Stocks / Crypto / MF',
+          principal: marketVal,
+          annualRate: 0,
+          createdAt: Date.now(),
           totalValue: marketVal
         });
       }
@@ -1675,8 +1533,6 @@
           id: Date.now() + 2,
           type: 'FD_PROPERTY',
           name: 'Gold / FD / Property',
-          ticker: '',
-          qty: 1,
           principal: fixedAssets,
           annualRate: 0,
           createdAt: Date.now(),
@@ -1704,25 +1560,18 @@
         });
       }
 
-      const startNW = (bank + cash + marketVal + fixedAssets + toReceive) - loans;
-      appData.startingNetWorth = startNW;
+      appData.startingNetWorth = (bank + cash + marketVal + fixedAssets + toReceive) - loans;
       appData.genesisLocked = true;
+      appData.lastLogicalResetDate = getLogicalTodayStr();
 
       saveData();
       closeModal('modalGenesis');
-      refreshMarketPricesIfStale(true);
     }
 
-    // 4. NAVIGATION (5-TAB DOCK)
+    // 5. NAVIGATION (5-TAB DOCK)
     function switchTab(tab) {
       const tabs = ['home', 'finance', 'khata', 'hub', 'profile'];
-      const titles = {
-        home: 'Home',
-        finance: 'Finance',
-        khata: 'Khata',
-        hub: 'Hub',
-        profile: 'Profile'
-      };
+      const titles = { home: 'Home', finance: 'Finance', khata: 'Khata', hub: 'Hub', profile: 'Profile' };
 
       tabs.forEach(t => {
         document.getElementById(`tab-${t}`).classList.add('hidden');
@@ -1747,9 +1596,8 @@
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    // 5. MASTER RENDERER
+    // 6. MASTER RENDERER
     function renderAllViews() {
-      recomputeAllAssetLiveValues();
       renderHomeView();
       renderFinanceView();
       renderKhataView();
@@ -1767,9 +1615,7 @@
       return { totalAssets, totalLoans };
     }
 
-    // =========================================================================
-    // TAB 1: HOME ACTIVE TASKS (NO BOOK EMOJI, CIRCULAR CHECKBOX + STREAK + ANALYSIS)
-    // =========================================================================
+    // --- TAB 1: HOME ACTIVE TASKS ---
     function renderHomeView() {
       let totalToReceive = 0;
       let totalToPay = 0;
@@ -1800,15 +1646,20 @@
 
       appData.tasks.forEach(task => {
         const pct = Math.min(100, Math.max(0, Math.round(task.progress || 0)));
-        const isDone = pct >= 100;
+        const isDone = pct >= 100 && !task.isOngoing;
 
         let subLabel = '';
         if (task.taskType === 'NUMERIC') {
-          subLabel = `${task.currentVal || 0}/${task.targetVal} ${task.unit || ''}`;
+          const modeTag = task.isDaily !== false ? 'Today' : 'Total';
+          subLabel = `${modeTag}: ${task.currentVal || 0}/${task.targetVal} ${task.unit || ''}`;
         } else if (task.taskType === 'PROJECT') {
           const doneSteps = (task.steps || []).filter(s => s.done).length;
           const totalSteps = (task.steps || []).length;
-          subLabel = totalSteps > 0 ? `${doneSteps}/${totalSteps} steps` : (task.targetDate ? `Due ${task.targetDate}` : 'Project');
+          if (task.isOngoing) {
+            subLabel = `#${task.cycleCount || 0} Done • ${doneSteps}/${totalSteps}`;
+          } else {
+            subLabel = totalSteps > 0 ? `${doneSteps}/${totalSteps} steps` : (task.targetDate ? `Due ${task.targetDate}` : 'Project');
+          }
         } else {
           subLabel = task.reminderTime ? `⏰ ${task.reminderTime}` : (task.repeat || 'Daily');
         }
@@ -1816,20 +1667,18 @@
         const card = document.createElement('div');
         card.className = 'neu-card p-4 flex items-center gap-3.5 transition-all';
 
-        // Left Clickable Circular Checkbox (○ -> Green ✓)
         const checkBtn = document.createElement('button');
         checkBtn.type = 'button';
         checkBtn.setAttribute('aria-label', 'Toggle Task Done');
         checkBtn.className = isDone
           ? 'w-8 h-8 rounded-full bg-[#059669] text-white flex items-center justify-center shrink-0 font-extrabold text-sm shadow-sm active:scale-90 transition-transform'
           : 'w-8 h-8 rounded-full border-2 border-slate-300 bg-white/70 hover:border-[#059669] flex items-center justify-center shrink-0 active:scale-90 transition-all';
-        checkBtn.innerHTML = isDone ? '✓' : '';
+        checkBtn.innerHTML = isDone ? '✓' : (task.isOngoing ? '+' : '');
         checkBtn.onclick = (e) => {
           e.stopPropagation();
           toggleTaskCompletionCircle(task.id);
         };
 
-        // Right Tappable Task Body -> Opens Task Analysis Modal
         const bodyDiv = document.createElement('div');
         bodyDiv.className = 'flex-1 min-w-0 cursor-pointer';
         bodyDiv.onclick = () => openTaskAnalysisModal(task.id);
@@ -1845,7 +1694,7 @@
             <div class="flex-1 h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
               <div class="h-full bg-[#059669] rounded-full transition-all duration-300" style="width: ${pct}%"></div>
             </div>
-            <span class="text-xs font-extrabold text-[#141824] w-9 text-right">${pct}%</span>
+            <span class="text-xs font-extrabold text-[#141824] w-9 text-right">${task.isOngoing ? ('#' + (task.cycleCount || 0)) : (pct + '%')}</span>
             <span class="text-slate-400 font-bold text-base">›</span>
           </div>
         `;
@@ -1860,11 +1709,23 @@
       const task = appData.tasks.find(t => t.id === taskId);
       if (!task) return;
 
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = getLogicalTodayStr();
       if (!Array.isArray(task.completedDates)) task.completedDates = [];
 
+      // Ongoing Project Cycle completion
+      if (task.taskType === 'PROJECT' && task.isOngoing) {
+        task.cycleCount = (task.cycleCount || 0) + 1;
+        task.progress = 0;
+        if (Array.isArray(task.steps)) task.steps.forEach(s => { s.done = false; });
+        if (!task.completedDates.includes(todayStr)) {
+          task.completedDates.push(todayStr);
+          task.streak = (task.streak || 0) + 1;
+        }
+        saveData();
+        return;
+      }
+
       if ((task.progress || 0) >= 100) {
-        // Uncheck
         task.progress = 0;
         if (task.taskType === 'NUMERIC') task.currentVal = 0;
         if (task.taskType === 'PROJECT' && Array.isArray(task.steps)) {
@@ -1875,7 +1736,6 @@
           task.streak = Math.max(0, (task.streak || 1) - 1);
         }
       } else {
-        // Mark 100% Done & increment Daily Streak
         task.progress = 100;
         if (task.taskType === 'NUMERIC') task.currentVal = task.targetVal || 1;
         if (task.taskType === 'PROJECT' && Array.isArray(task.steps)) {
@@ -1895,24 +1755,31 @@
       if (!task) return;
       activeAnalyzedTaskId = taskId;
 
-      const typeLabels = { HABIT: 'Daily Habit', NUMERIC: 'Numeric Goal', PROJECT: 'Project / Checklist' };
+      const typeLabels = { HABIT: 'Daily Habit', NUMERIC: task.isDaily !== false ? 'Daily Numeric Goal' : 'Total Numeric Goal', PROJECT: task.isOngoing ? 'Ongoing Space' : 'Fixed Project' };
       document.getElementById('analysisTaskTypeBadge').innerText = typeLabels[task.taskType] || 'Task';
       document.getElementById('analysisTaskTitle').innerText = task.name;
-      document.getElementById('analysisStreakVal').innerText = `${task.streak || 0} 🔥`;
 
-      // Consistency % over days since creation (capped 1..30 days)
+      if (task.taskType === 'PROJECT' && task.isOngoing) {
+        document.getElementById('analysisStat1Label').innerText = 'Total Cycles';
+        document.getElementById('analysisStreakVal').innerText = `${task.cycleCount || 0} ✅`;
+      } else {
+        document.getElementById('analysisStat1Label').innerText = 'Daily Streak';
+        document.getElementById('analysisStreakVal').innerText = `${task.streak || 0} 🔥`;
+      }
+
       const daysSince = Math.max(1, Math.min(30, Math.ceil((Date.now() - (task.createdAt || Date.now())) / DAY_MS)));
       const doneDays = (task.completedDates || []).length;
       const consistency = Math.min(100, Math.round((doneDays / daysSince) * 100));
       document.getElementById('analysisConsistencyVal').innerText = `${consistency}%`;
 
-      // Subtitle
       if (task.taskType === 'PROJECT') {
-        document.getElementById('analysisTaskSubtitle').innerText = task.targetDate ? `Deadline: ${task.targetDate}` : 'Project Milestones';
+        document.getElementById('analysisTaskSubtitle').innerText = task.isOngoing
+          ? 'Repeats automatically when all steps finish'
+          : (task.targetDate ? `Deadline: ${task.targetDate}` : 'Fixed Project Milestones');
       } else if (task.taskType === 'NUMERIC') {
-        document.getElementById('analysisTaskSubtitle').innerText = `Target: ${task.targetVal} ${task.unit} • Reminder: ${task.reminderTime || 'Off'}`;
+        document.getElementById('analysisTaskSubtitle').innerText = `Target: ${task.targetVal} ${task.unit} • ${task.isDaily !== false ? 'Resets 1:00 AM' : 'Cumulative'}`;
       } else {
-        document.getElementById('analysisTaskSubtitle').innerText = `${task.repeat || 'Daily'} • Reminder: ${task.reminderTime || 'Off'}`;
+        document.getElementById('analysisTaskSubtitle').innerText = `${task.repeat || 'Daily'} • Resets 1:00 AM • ⏰ ${task.reminderTime || 'Off'}`;
       }
 
       // 7-Day Tracker Dots
@@ -1921,7 +1788,7 @@
       const dayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
       for (let i = 6; i >= 0; i--) {
         const d = new Date(Date.now() - i * DAY_MS);
-        const key = d.toISOString().slice(0, 10);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         const completed = (task.completedDates || []).includes(key);
         const col = document.createElement('div');
         col.className = 'flex flex-col items-center gap-1';
@@ -1934,24 +1801,25 @@
         dotsContainer.appendChild(col);
       }
 
-      // Numeric Logger Box
+      // Numeric Logger
       const numBox = document.getElementById('analysisNumericLoggerBox');
       if (task.taskType === 'NUMERIC') {
         numBox.classList.remove('hidden');
+        document.getElementById('analysisNumericLabel').innerText = task.isDaily !== false ? "Today's Progress" : 'Total Progress';
         document.getElementById('analysisNumericFraction').innerText = `${task.currentVal || 0} / ${task.targetVal} ${task.unit}`;
         document.getElementById('inputLogNumericAdd').value = '';
       } else {
         numBox.classList.add('hidden');
       }
 
-      // Project Checklist Box
+      // Project Checklist
       const projBox = document.getElementById('analysisProjectStepsBox');
       const projList = document.getElementById('analysisProjectStepsList');
       if (task.taskType === 'PROJECT') {
         projBox.classList.remove('hidden');
         projList.innerHTML = '';
         if (!task.steps || task.steps.length === 0) {
-          projList.innerHTML = `<p class="text-xs text-slate-500">No milestones added for this project.</p>`;
+          projList.innerHTML = `<p class="text-xs text-slate-500">No milestones added yet.</p>`;
         } else {
           task.steps.forEach((step, idx) => {
             const row = document.createElement('div');
@@ -1982,7 +1850,7 @@
       task.currentVal = (task.currentVal || 0) + addVal;
       task.progress = Math.min(100, Math.round((task.currentVal / (task.targetVal || 1)) * 100));
 
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = getLogicalTodayStr();
       if (task.progress >= 100 && !(task.completedDates || []).includes(todayStr)) {
         if (!Array.isArray(task.completedDates)) task.completedDates = [];
         task.completedDates.push(todayStr);
@@ -1999,13 +1867,24 @@
 
       task.steps[stepIndex].done = !task.steps[stepIndex].done;
       const doneCount = task.steps.filter(s => s.done).length;
-      task.progress = task.steps.length > 0 ? Math.round((doneCount / task.steps.length) * 100) : 0;
+      const pct = task.steps.length > 0 ? Math.round((doneCount / task.steps.length) * 100) : 0;
 
-      const todayStr = new Date().toISOString().slice(0, 10);
-      if (task.progress >= 100 && !(task.completedDates || []).includes(todayStr)) {
-        if (!Array.isArray(task.completedDates)) task.completedDates = [];
-        task.completedDates.push(todayStr);
-        task.streak = (task.streak || 0) + 1;
+      const todayStr = getLogicalTodayStr();
+      if (pct >= 100) {
+        if (task.isOngoing) {
+          task.cycleCount = (task.cycleCount || 0) + 1;
+          task.steps.forEach(s => { s.done = false; });
+          task.progress = 0;
+        } else {
+          task.progress = 100;
+        }
+        if (!(task.completedDates || []).includes(todayStr)) {
+          if (!Array.isArray(task.completedDates)) task.completedDates = [];
+          task.completedDates.push(todayStr);
+          task.streak = (task.streak || 0) + 1;
+        }
+      } else {
+        task.progress = pct;
       }
 
       saveData();
@@ -2021,9 +1900,7 @@
       closeModal('modalTaskAnalysis');
     }
 
-    // =========================================================================
-    // TAB 4: NEW 3-TYPE TASK FORM HANDLERS
-    // =========================================================================
+    // --- 3-TYPE TASK FORM HANDLERS ---
     function selectNewTaskType(type) {
       selectedNewTaskType = type;
       const btns = {
@@ -2050,8 +1927,8 @@
       if (type === 'PROJECT') {
         const list = document.getElementById('projectStepsInputList');
         if (list && list.children.length === 0) {
-          addProjectStepInputRow('Plan');
-          addProjectStepInputRow('UI/UX');
+          addProjectStepInputRow('Script / Plan');
+          addProjectStepInputRow('Edit / Execute');
         }
       }
     }
@@ -2064,13 +1941,20 @@
       btnEl.className = 'habit-rep-btn py-2.5 rounded-full bg-[#DDF3EA] border border-[#059669] text-[#059669] font-bold';
     }
 
+    function toggleProjectDeadlineField() {
+      const ongoing = document.getElementById('projIsOngoingCheck').checked;
+      const box = document.getElementById('projDeadlineFieldBox');
+      if (ongoing) box.classList.add('hidden');
+      else box.classList.remove('hidden');
+    }
+
     function addProjectStepInputRow(defaultText = '') {
       const container = document.getElementById('projectStepsInputList');
       if (!container) return;
       const row = document.createElement('div');
       row.className = 'proj-step-row flex items-center gap-2';
       row.innerHTML = `
-        <input type="text" class="proj-step-input flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-[#141824] placeholder-slate-400 focus:outline-none focus:border-[#059669]" placeholder="e.g., Coding / Testing" value="${defaultText}" />
+        <input type="text" class="proj-step-input flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-[#141824] placeholder-slate-400 focus:outline-none focus:border-[#059669]" placeholder="e.g., Upload / Review" value="${defaultText}" />
         <button type="button" onclick="this.parentElement.remove()" class="w-8 h-8 rounded-full bg-slate-200/80 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold flex items-center justify-center shrink-0">✕</button>
       `;
       container.appendChild(row);
@@ -2086,6 +1970,7 @@
         appData.tasks.unshift({
           id: Date.now(),
           taskType: 'HABIT',
+          isDaily: selectedHabitRepeat === 'Daily',
           name: name,
           reminderTime: time,
           reminderOn: remOn,
@@ -2100,6 +1985,7 @@
         const name = document.getElementById('numTaskName').value.trim();
         const targetVal = parseFloat(document.getElementById('numTargetVal').value);
         const unit = document.getElementById('numTargetUnit').value;
+        const isDaily = document.getElementById('numIsDailyCheck').checked;
         const time = document.getElementById('numReminderTime').value;
         const remOn = document.getElementById('numReminderToggle').checked;
 
@@ -2109,13 +1995,14 @@
         appData.tasks.unshift({
           id: Date.now(),
           taskType: 'NUMERIC',
+          isDaily: isDaily,
           name: name,
           targetVal: targetVal,
           currentVal: 0,
           unit: unit,
           reminderTime: time,
           reminderOn: remOn,
-          repeat: 'Daily',
+          repeat: isDaily ? 'Daily' : 'Once',
           progress: 0,
           streak: 0,
           completedDates: [],
@@ -2125,7 +2012,8 @@
         document.getElementById('numTargetVal').value = '';
       } else if (selectedNewTaskType === 'PROJECT') {
         const name = document.getElementById('projTaskName').value.trim();
-        const deadline = document.getElementById('projDeadlineDate').value;
+        const isOngoing = document.getElementById('projIsOngoingCheck').checked;
+        const deadline = isOngoing ? '' : document.getElementById('projDeadlineDate').value;
         if (!name) { alert('Please enter Project Name'); return; }
 
         const steps = [];
@@ -2137,6 +2025,8 @@
         appData.tasks.unshift({
           id: Date.now(),
           taskType: 'PROJECT',
+          isOngoing: isOngoing,
+          cycleCount: 0,
           name: name,
           targetDate: deadline,
           steps: steps,
@@ -2148,6 +2038,8 @@
         });
         document.getElementById('projTaskName').value = '';
         document.getElementById('projDeadlineDate').value = '';
+        document.getElementById('projIsOngoingCheck').checked = false;
+        toggleProjectDeadlineField();
         document.getElementById('projectStepsInputList').innerHTML = '';
       }
 
@@ -2155,9 +2047,7 @@
       switchTab('home');
     }
 
-    // =========================================================================
-    // TAB 2: FINANCE & NEW ASSET ENTRY FORM HANDLERS
-    // =========================================================================
+    // --- TAB 2: FINANCE & ASSETS/LOANS ---
     function renderFinanceView() {
       document.getElementById('financeBankBal').innerText = formatINR(appData.bankBalance);
       document.getElementById('financeCashBal').innerText = formatINR(appData.cashBalance);
@@ -2260,7 +2150,6 @@
     }
 
     function openAssetsLoansModal() {
-      refreshMarketPricesIfStale(false);
       renderAssetsLoansModal();
       openModal('modalAssetsLoans');
     }
@@ -2271,7 +2160,6 @@
       if (which === 'asset') {
         aBox.classList.toggle('hidden');
         lBox.classList.add('hidden');
-        handleAssetTypeChange();
       } else {
         lBox.classList.toggle('hidden');
         aBox.classList.add('hidden');
@@ -2279,64 +2167,14 @@
     }
 
     function handleAssetTypeChange() {
-      const type = document.getElementById('assetTypeSelect').value;
-      const nameBox = document.getElementById('assetNameFieldBox');
-      const nameLabel = document.getElementById('assetNameFieldLabel');
+      const t = document.getElementById('assetTypeSelect').value;
       const nameInput = document.getElementById('assetNameInput');
-      const liveSection = document.getElementById('liveAssetInputSection');
-      const fdSection = document.getElementById('fdPropertyInputSection');
-      const qtyLabel = document.getElementById('assetQtyFieldLabel');
-
-      if (type === 'FD_PROPERTY') {
-        liveSection.classList.add('hidden');
-        fdSection.classList.remove('hidden');
-        nameBox.classList.remove('hidden');
-        nameLabel.innerText = 'FD / Property Title';
-        nameInput.placeholder = 'e.g., SBI Fixed Deposit or Flat';
-      } else {
-        liveSection.classList.remove('hidden');
-        fdSection.classList.add('hidden');
-
-        if (type === 'GOLD' || type === 'SILVER') {
-          nameBox.classList.add('hidden');
-          qtyLabel.innerText = 'Weight in Grams (24K)';
-        } else {
-          nameBox.classList.remove('hidden');
-          if (type === 'STOCK') {
-            nameLabel.innerText = 'NSE Stock Ticker (.NS)';
-            nameInput.placeholder = 'e.g., TCS, RELIANCE, INFY';
-            qtyLabel.innerText = 'Number of Shares';
-          } else if (type === 'MUTUAL_FUND') {
-            nameLabel.innerText = 'Mutual Fund Ticker (.NS)';
-            nameInput.placeholder = 'e.g., NIFTYBEES or Fund Symbol';
-            qtyLabel.innerText = 'Number of Units';
-          } else if (type === 'CRYPTO') {
-            nameLabel.innerText = 'Crypto Symbol';
-            nameInput.placeholder = 'e.g., BTC, ETH, SOL';
-            qtyLabel.innerText = 'Number of Coins / Tokens';
-          }
-        }
-      }
-    }
-
-    function setAssetEntryMode(mode) {
-      assetEntryMode = mode;
-      const btnInr = document.getElementById('btnAssetModeInr');
-      const btnQty = document.getElementById('btnAssetModeQty');
-      const boxInr = document.getElementById('assetInrInputBox');
-      const boxQty = document.getElementById('assetQtyInputBox');
-
-      if (mode === 'INR') {
-        btnInr.className = 'py-2 rounded-full bg-[#059669] text-white shadow-sm transition-all';
-        btnQty.className = 'py-2 rounded-full text-slate-600 transition-all';
-        boxInr.classList.remove('hidden');
-        boxQty.classList.add('hidden');
-      } else {
-        btnQty.className = 'py-2 rounded-full bg-[#059669] text-white shadow-sm transition-all';
-        btnInr.className = 'py-2 rounded-full text-slate-600 transition-all';
-        boxQty.classList.remove('hidden');
-        boxInr.classList.add('hidden');
-      }
+      if (t === 'GOLD') nameInput.placeholder = 'e.g., Gold 24K (10g)';
+      else if (t === 'SILVER') nameInput.placeholder = 'e.g., Silver Bar';
+      else if (t === 'FD_PROPERTY') nameInput.placeholder = 'e.g., SBI FD / Plot';
+      else if (t === 'CRYPTO') nameInput.placeholder = 'e.g., Bitcoin (BTC)';
+      else if (t === 'MUTUAL_FUND') nameInput.placeholder = 'e.g., Nifty 50 SIP';
+      else nameInput.placeholder = 'e.g., TCS / Reliance';
     }
 
     function toggleAssetPayModeRow() {
@@ -2359,145 +2197,73 @@
       }
     }
 
-    async function submitNewAsset() {
+    function submitNewAsset() {
       const type = document.getElementById('assetTypeSelect').value;
+      const name = document.getElementById('assetNameInput').value.trim();
+      const principal = parseFloat(document.getElementById('assetPurchaseValueInput').value);
+      const annualRate = parseFloat(document.getElementById('assetInterestRateInput').value) || 0;
       const paidFromBal = document.getElementById('assetPaidFromBalCheck').checked;
-      const saveBtn = document.getElementById('btnSaveAsset');
 
-      // CASE 1: BANK FD / PROPERTY
-      if (type === 'FD_PROPERTY') {
-        const title = document.getElementById('assetNameInput').value.trim();
-        const principal = parseFloat(document.getElementById('fdPrincipalInput').value);
-        const annualRate = parseFloat(document.getElementById('fdInterestRateInput').value) || 0;
+      if (!name) { alert('Please enter Asset Name'); return; }
+      if (!principal || principal <= 0) { alert('Please enter valid Purchase / Current Value'); return; }
 
-        if (!title) { alert('Please enter FD or Property title'); return; }
-        if (!principal || principal <= 0) { alert('Please enter valid Principal / Current Value'); return; }
+      appData.assets.unshift({
+        id: Date.now(),
+        type: type,
+        name: name,
+        principal: principal,
+        annualRate: annualRate,
+        createdAt: Date.now(),
+        totalValue: principal
+      });
 
-        appData.assets.unshift({
-          id: Date.now(),
-          type: 'FD_PROPERTY',
-          name: title,
-          ticker: '',
-          qty: 1,
-          principal: principal,
-          annualRate: annualRate,
-          createdAt: Date.now(),
-          totalValue: principal
+      if (paidFromBal) {
+        if (assetBuyMode === 'CASH') appData.cashBalance -= principal;
+        else appData.bankBalance -= principal;
+
+        const dateStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        appData.personalExpenses.unshift({
+          id: Date.now() + 5,
+          desc: `Bought ${name}`,
+          amount: principal,
+          mode: assetBuyMode,
+          isInvestment: true,
+          date: dateStr,
+          timestamp: Date.now() + 5
         });
-
-        if (paidFromBal) {
-          recordAssetPurchaseExpense(title, 'FD / Property', principal);
-        }
-
-        document.getElementById('assetNameInput').value = '';
-        document.getElementById('fdPrincipalInput').value = '';
-        document.getElementById('fdInterestRateInput').value = '';
-        document.getElementById('addAssetFormBox').classList.add('hidden');
-        saveData();
-        renderAssetsLoansModal();
-        return;
       }
 
-      // CASE 2: 5 LIVE MARKET ASSETS (STOCK, MUTUAL_FUND, CRYPTO, GOLD, SILVER)
-      let displayName = '';
-      let ticker = '';
-
-      if (type === 'GOLD') {
-        displayName = 'Gold (24K)';
-        ticker = 'GOLD';
-      } else if (type === 'SILVER') {
-        displayName = 'Silver';
-        ticker = 'SILVER';
-      } else {
-        ticker = document.getElementById('assetNameInput').value.trim().toUpperCase();
-        if (!ticker) { alert('Please enter Ticker / Symbol'); return; }
-        displayName = ticker;
-      }
-
-      let investedAmount = 0;
-      let directQty = 0;
-
-      if (assetEntryMode === 'INR') {
-        investedAmount = parseFloat(document.getElementById('assetInvestedInrInput').value);
-        if (!investedAmount || investedAmount < 100) {
-          alert('Minimum investment amount is ₹100.');
-          return;
-        }
-      } else {
-        directQty = parseFloat(document.getElementById('assetDirectQtyInput').value);
-        if (!directQty || directQty <= 0) {
-          alert('Please enter valid Quantity / Grams.');
-          return;
-        }
-      }
-
-      saveBtn.disabled = true;
-      saveBtn.innerText = 'Fetching Live INR Price...';
-
-      try {
-        const livePrice = await fetchSingleLiveInrPrice(type, ticker);
-        if (!livePrice || livePrice <= 0) {
-          alert('Could not fetch live INR price for this symbol right now. Please check ticker or internet connection.');
-          return;
-        }
-
-        let exactUnits = 0;
-        let totalValue = 0;
-
-        if (assetEntryMode === 'INR') {
-          exactUnits = Number((investedAmount / livePrice).toFixed(8));
-          totalValue = investedAmount;
-        } else {
-          exactUnits = Number(directQty.toFixed(8));
-          totalValue = Math.round(exactUnits * livePrice * 100) / 100;
-        }
-
-        appData.assets.unshift({
-          id: Date.now(),
-          type: type,
-          name: displayName,
-          ticker: ticker,
-          qty: exactUnits,
-          unitPrice: livePrice,
-          totalValue: totalValue
-        });
-
-        if (paidFromBal) {
-          recordAssetPurchaseExpense(displayName, type, totalValue);
-        }
-
-        document.getElementById('assetNameInput').value = '';
-        document.getElementById('assetInvestedInrInput').value = '';
-        document.getElementById('assetDirectQtyInput').value = '';
-        document.getElementById('addAssetFormBox').classList.add('hidden');
-        saveData();
-        renderAssetsLoansModal();
-      } finally {
-        saveBtn.disabled = false;
-        saveBtn.innerText = 'Save Asset';
-      }
+      document.getElementById('assetNameInput').value = '';
+      document.getElementById('assetPurchaseValueInput').value = '';
+      document.getElementById('assetInterestRateInput').value = '';
+      document.getElementById('addAssetFormBox').classList.add('hidden');
+      saveData();
+      renderAssetsLoansModal();
     }
 
-    function recordAssetPurchaseExpense(name, typeLabel, amount) {
-      if (assetBuyMode === 'CASH') appData.cashBalance -= amount;
-      else appData.bankBalance -= amount;
+    function openEditAssetValueModal(assetId) {
+      const asset = appData.assets.find(a => a.id === assetId);
+      if (!asset) return;
+      editingAssetId = assetId;
+      document.getElementById('editAssetTitle').innerText = `Edit ${asset.name}`;
+      document.getElementById('inputEditAssetValue').value = Math.round(computeSingleAssetCurrentValue(asset));
+      openModal('modalEditAssetValue');
+    }
 
-      const dateStr = new Date().toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
+    function confirmEditAssetValue() {
+      const asset = appData.assets.find(a => a.id === editingAssetId);
+      if (!asset) return;
+      const newVal = parseFloat(document.getElementById('inputEditAssetValue').value);
+      if (isNaN(newVal) || newVal < 0) { alert('Enter a valid amount'); return; }
 
-      appData.personalExpenses.unshift({
-        id: Date.now() + 5,
-        desc: `Bought ${name} (${typeLabel})`,
-        amount: amount,
-        mode: assetBuyMode,
-        isInvestment: true,
-        date: dateStr,
-        timestamp: Date.now() + 5
-      });
+      asset.principal = newVal;
+      asset.totalValue = newVal;
+      asset.createdAt = Date.now(); // Reset interest accrual start date
+      editingAssetId = null;
+
+      saveData();
+      closeModal('modalEditAssetValue');
+      renderAssetsLoansModal();
     }
 
     function submitNewLoan() {
@@ -2505,12 +2271,7 @@
       const amount = parseFloat(document.getElementById('loanAmountInput').value);
       if (!name || !amount || amount <= 0) { alert('Enter valid Loan Name & Amount'); return; }
 
-      appData.loans.unshift({
-        id: Date.now(),
-        name: name,
-        amount: amount
-      });
-
+      appData.loans.unshift({ id: Date.now(), name: name, amount: amount });
       document.getElementById('loanNameInput').value = '';
       document.getElementById('loanAmountInput').value = '';
       document.getElementById('addLoanFormBox').classList.add('hidden');
@@ -2522,9 +2283,8 @@
       const asset = appData.assets.find(a => a.id === assetId);
       if (!asset) return;
       sellingAssetId = assetId;
-      const curVal = computeSingleAssetCurrentValue(asset);
       document.getElementById('sellAssetTitle').innerText = `Sell ${asset.name}`;
-      document.getElementById('inputSellAmount').value = Math.round(curVal);
+      document.getElementById('inputSellAmount').value = Math.round(computeSingleAssetCurrentValue(asset));
       selectAssetSellMode('BANK');
       openModal('modalSellAsset');
     }
@@ -2551,13 +2311,7 @@
       if (assetSellMode === 'CASH') appData.cashBalance += saleAmt;
       else appData.bankBalance += saleAmt;
 
-      const dateStr = new Date().toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-
+      const dateStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
       appData.incomeList.unshift({
         id: Date.now(),
         amount: saleAmt,
@@ -2604,24 +2358,20 @@
 
         appData.assets.forEach(a => {
           const liveVal = computeSingleAssetCurrentValue(a);
-          let metaLine = '';
-          if (a.type === 'FD_PROPERTY' || a.type === 'FD' || a.type === 'PROPERTY') {
-            metaLine = a.annualRate > 0 ? `FD / Property • ${a.annualRate}% p.a. Auto-Interest` : 'FD / Property';
-          } else {
-            const unitSuffix = (a.type === 'GOLD' || a.type === 'SILVER') ? 'g' : ' units';
-            metaLine = `${Number(a.qty).toFixed(4).replace(/\.?0+$/, '')}${unitSuffix} @ ${formatINR(a.unitPrice)}`;
-          }
-
+          const metaLine = a.annualRate > 0 ? `${a.type} • ${a.annualRate}% p.a. Auto-Interest` : `${a.type}`;
           const row = document.createElement('div');
-          row.className = 'neu-card-sm p-3.5 flex items-center justify-between';
+          row.className = 'neu-card-sm p-3.5 flex items-center justify-between gap-2';
           row.innerHTML = `
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <p class="font-extrabold text-[#141824] text-sm truncate">${a.name}</p>
               <p class="text-[11px] font-medium text-slate-500">${metaLine}</p>
             </div>
-            <div class="flex items-center gap-2.5 shrink-0 ml-2">
-              <span class="font-extrabold text-[#059669] text-sm">${formatINR(liveVal)}</span>
-              <button onclick="openSellAssetModal(${a.id})" class="px-3 py-1.5 rounded-full bg-[#DDF3EA] text-[#059669] font-extrabold text-[11px] active:scale-95">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="font-extrabold text-[#059669] text-sm mr-1">${formatINR(liveVal)}</span>
+              <button onclick="openEditAssetValueModal(${a.id})" class="px-2.5 py-1.5 rounded-full neu-pill text-slate-700 font-bold text-[11px] active:scale-95">
+                Edit
+              </button>
+              <button onclick="openSellAssetModal(${a.id})" class="px-2.5 py-1.5 rounded-full bg-[#DDF3EA] text-[#059669] font-extrabold text-[11px] active:scale-95">
                 Sell
               </button>
             </div>
@@ -2702,7 +2452,7 @@
       return { canDelete: false, label: 'Locked' };
     }
 
-    // --- TAB 3: KHATA RENDER ---
+    // --- TAB 3: KHATA ---
     function renderKhataView() {
       const container = document.getElementById('khataFriendsList');
       container.innerHTML = '';
@@ -2722,33 +2472,21 @@
       names.forEach(name => {
         const txs = appData.friendsKhata[name] || [];
         let net = 0;
-        txs.forEach(t => {
-          if (t.type === 'TO_RECEIVE') net += t.amount;
-          else net -= t.amount;
-        });
+        txs.forEach(t => { if (t.type === 'TO_RECEIVE') net += t.amount; else net -= t.amount; });
 
         let amtText = '₹0';
         let amtColor = 'text-[#141824]';
         let subLabel = 'Settled';
 
-        if (net > 0) {
-          amtText = `+${formatINR(net)}`;
-          amtColor = 'text-[#059669]';
-          subLabel = 'To Receive';
-        } else if (net < 0) {
-          amtText = `-${formatINR(Math.abs(net))}`;
-          amtColor = 'text-rose-500';
-          subLabel = 'To Pay';
-        }
+        if (net > 0) { amtText = `+${formatINR(net)}`; amtColor = 'text-[#059669]'; subLabel = 'To Receive'; }
+        else if (net < 0) { amtText = `-${formatINR(Math.abs(net))}`; amtColor = 'text-rose-500'; subLabel = 'To Pay'; }
 
         const card = document.createElement('div');
         card.className = 'neu-card neu-card-press p-4 flex items-center justify-between cursor-pointer transition-all';
         card.onclick = () => openFriendDetail(name);
         card.innerHTML = `
           <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-full bg-[#DDF3EA] text-[#059669] flex items-center justify-center text-lg font-extrabold">
-              ${name.charAt(0).toUpperCase()}
-            </div>
+            <div class="w-12 h-12 rounded-full bg-[#DDF3EA] text-[#059669] flex items-center justify-center text-lg font-extrabold">${name.charAt(0).toUpperCase()}</div>
             <div>
               <h4 class="text-base font-extrabold text-[#141824]">${name}</h4>
               <p class="text-[11px] font-medium text-slate-400">${txs.length} entries</p>
@@ -2807,16 +2545,9 @@
       txs.forEach(t => { if (t.type === 'TO_RECEIVE') net += t.amount; else net -= t.amount; });
 
       const badge = document.getElementById('friendDetailNetBadge');
-      if (net > 0) {
-        badge.className = 'text-xs font-extrabold text-[#059669]';
-        badge.innerText = `Net To Receive: ${formatINR(net)}`;
-      } else if (net < 0) {
-        badge.className = 'text-xs font-extrabold text-rose-500';
-        badge.innerText = `Net To Pay: ${formatINR(Math.abs(net))}`;
-      } else {
-        badge.className = 'text-xs font-bold text-slate-500';
-        badge.innerText = 'Settled (₹0)';
-      }
+      if (net > 0) { badge.className = 'text-xs font-extrabold text-[#059669]'; badge.innerText = `Net To Receive: ${formatINR(net)}`; }
+      else if (net < 0) { badge.className = 'text-xs font-extrabold text-rose-500'; badge.innerText = `Net To Pay: ${formatINR(Math.abs(net))}`; }
+      else { badge.className = 'text-xs font-bold text-slate-500'; badge.innerText = 'Settled (₹0)'; }
 
       const list = document.getElementById('friendTransactionsList');
       list.innerHTML = '';
@@ -2886,32 +2617,18 @@
       if (net > 0) {
         if (currentSettleMode === 'BANK') appData.bankBalance += net;
         else appData.cashBalance += net;
-        appData.friendsKhata[currentFriendName].unshift({
-          id: Date.now(),
-          type: 'TO_PAY',
-          desc: `Full Settlement (${currentSettleMode === 'BANK' ? 'Bank/UPI' : 'Cash'})`,
-          amount: net,
-          date: dateStr,
-          timestamp: Date.now()
-        });
+        appData.friendsKhata[currentFriendName].unshift({ id: Date.now(), type: 'TO_PAY', desc: `Full Settlement (${currentSettleMode === 'BANK' ? 'Bank/UPI' : 'Cash'})`, amount: net, date: dateStr, timestamp: Date.now() });
       } else {
         const payAmt = Math.abs(net);
         if (currentSettleMode === 'BANK') appData.bankBalance -= payAmt;
         else appData.cashBalance -= payAmt;
-        appData.friendsKhata[currentFriendName].unshift({
-          id: Date.now(),
-          type: 'TO_RECEIVE',
-          desc: `Full Paid (${currentSettleMode === 'BANK' ? 'Bank/UPI' : 'Cash'})`,
-          amount: payAmt,
-          date: dateStr,
-          timestamp: Date.now()
-        });
+        appData.friendsKhata[currentFriendName].unshift({ id: Date.now(), type: 'TO_RECEIVE', desc: `Full Paid (${currentSettleMode === 'BANK' ? 'Bank/UPI' : 'Cash'})`, amount: payAmt, date: dateStr, timestamp: Date.now() });
       }
       saveData();
       renderFriendModalContent();
     }
 
-    // --- TAB 4: HUB NAVIGATION & EXPENSE/INCOME LOGIC ---
+    // --- TAB 4: HUB EXPENSE / INCOME ---
     function switchHubMode(mode) {
       const btnAi = document.getElementById('btnHubAi');
       const btnMan = document.getElementById('btnHubManual');
@@ -2981,9 +2698,7 @@
         if (multiBox) {
           multiBox.style.display = 'block';
           const container = document.getElementById('friendsInputsList');
-          if (container && container.children.length === 0) {
-            addSplitFriendRow();
-          }
+          if (container && container.children.length === 0) addSplitFriendRow();
           recalcSplit();
         }
       }
@@ -2995,7 +2710,6 @@
       const isEqually = document.getElementById('splitEquallyCheck')?.checked ?? true;
       const row = document.createElement('div');
       row.className = 'split-friend-row flex items-center gap-2';
-
       row.innerHTML = `
         <input type="text" class="split-name flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-[#141824] placeholder-slate-400 focus:outline-none focus:border-[#059669]" placeholder="Friend Name" value="${name}" oninput="recalcSplit()">
         <input type="number" class="split-amount w-24 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-[#141824] placeholder-slate-400 focus:outline-none focus:border-[#059669]" placeholder="₹ Amount" value="${amount}" oninput="recalcSplit()" style="display: ${isEqually ? 'none' : 'block'};">
@@ -3007,9 +2721,7 @@
 
     function toggleSplitMode() {
       const isEqually = document.getElementById('splitEquallyCheck')?.checked ?? true;
-      document.querySelectorAll('.split-amount').forEach(el => {
-        el.style.display = isEqually ? 'none' : 'block';
-      });
+      document.querySelectorAll('.split-amount').forEach(el => { el.style.display = isEqually ? 'none' : 'block'; });
       recalcSplit();
     }
 
@@ -3020,10 +2732,7 @@
       const rows = document.querySelectorAll('.split-friend-row');
 
       let validNames = [];
-      rows.forEach(r => {
-        const val = r.querySelector('.split-name')?.value.trim();
-        if (val) validNames.push(val);
-      });
+      rows.forEach(r => { const val = r.querySelector('.split-name')?.value.trim(); if (val) validNames.push(val); });
 
       let friendsTotal = 0;
       let errorMsg = '';
@@ -3035,17 +2744,11 @@
           friendsTotal = perHead * validNames.length;
         }
       } else {
-        rows.forEach(r => {
-          const amtVal = parseFloat(r.querySelector('.split-amount')?.value) || 0;
-          friendsTotal += amtVal;
-        });
-        if (friendsTotal > totalAmount) {
-          errorMsg = '⚠️ Friends total exceeds total bill amount!';
-        }
+        rows.forEach(r => { friendsTotal += parseFloat(r.querySelector('.split-amount')?.value) || 0; });
+        if (friendsTotal > totalAmount) errorMsg = '⚠️ Friends total exceeds total bill amount!';
       }
 
       const myShare = Math.max(0, totalAmount - friendsTotal);
-
       const friendsEl = document.getElementById('calcFriendsTotal');
       const myEl = document.getElementById('calcMyShare');
       const errEl = document.getElementById('splitErrorText');
@@ -3054,12 +2757,8 @@
       if (myEl) myEl.innerText = '₹' + Math.round(myShare);
 
       if (errEl) {
-        if (errorMsg) {
-          errEl.innerText = errorMsg;
-          errEl.classList.remove('hidden');
-        } else {
-          errEl.classList.add('hidden');
-        }
+        if (errorMsg) { errEl.innerText = errorMsg; errEl.classList.remove('hidden'); }
+        else errEl.classList.add('hidden');
       }
     }
 
@@ -3074,43 +2773,17 @@
       const type = document.getElementById('manualType').value;
       const friendName = document.getElementById('manualFriendName')?.value.trim() || '';
 
-      if (!amount || amount <= 0) {
-        alert('કૃપા કરીને સાચી રકમ લખો!');
-        return;
-      }
+      if (!amount || amount <= 0) { alert('કૃપા કરીને સાચી રકમ લખો!'); return; }
 
-      const dateStr = new Date().toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
+      const dateStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
       if (type === 'PERSONAL') {
         deductFromSelectedMode(amount);
-        appData.personalExpenses.unshift({
-          id: Date.now(),
-          desc: desc || 'Personal Expense',
-          amount: amount,
-          mode: selectedExpenseMode,
-          isInvestment: false,
-          date: dateStr,
-          timestamp: Date.now()
-        });
+        appData.personalExpenses.unshift({ id: Date.now(), desc: desc || 'Personal Expense', amount: amount, mode: selectedExpenseMode, isInvestment: false, date: dateStr, timestamp: Date.now() });
       } else if (type === 'FRIEND_APVAN') {
-        if (!friendName) {
-          alert('કૃપા કરીને મિત્રનું નામ લખો!');
-          return;
-        }
+        if (!friendName) { alert('કૃપા કરીને મિત્રનું નામ લખો!'); return; }
         if (!appData.friendsKhata[friendName]) appData.friendsKhata[friendName] = [];
-        appData.friendsKhata[friendName].unshift({
-          id: Date.now(),
-          type: 'TO_PAY',
-          desc: desc || 'Expense',
-          amount: amount,
-          date: dateStr,
-          timestamp: Date.now()
-        });
+        appData.friendsKhata[friendName].unshift({ id: Date.now(), type: 'TO_PAY', desc: desc || 'Expense', amount: amount, date: dateStr, timestamp: Date.now() });
       } else if (type === 'FRIEND_LEVAN') {
         const isEqually = document.getElementById('splitEquallyCheck')?.checked ?? true;
         const includeMe = document.getElementById('splitIncludeMeCheck')?.checked ?? true;
@@ -3123,10 +2796,7 @@
           if (fName) friendsList.push({ name: fName, amount: fAmt });
         });
 
-        if (friendsList.length === 0) {
-          alert('કૃપા કરીને ઓછામાં ઓછા ૧ મિત્રનું નામ લખો!');
-          return;
-        }
+        if (friendsList.length === 0) { alert('કૃપા કરીને ઓછામાં ઓછા ૧ મિત્રનું નામ લખો!'); return; }
 
         if (isEqually) {
           const totalHeads = friendsList.length + (includeMe ? 1 : 0);
@@ -3134,40 +2804,20 @@
           friendsList.forEach(f => f.amount = splitPerHead);
         } else {
           const totalGiven = friendsList.reduce((sum, f) => sum + f.amount, 0);
-          if (totalGiven > amount) {
-            alert('ભૂલ: મિત્રોની કુલ રકમ ₹' + totalGiven + ' એ કુલ ચૂકવેલ ₹' + amount + ' કરતાં વધારે છે!');
-            return;
-          }
+          if (totalGiven > amount) { alert('ભૂલ: મિત્રોની કુલ રકમ ₹' + totalGiven + ' એ કુલ ચૂકવેલ ₹' + amount + ' કરતાં વધારે છે!'); return; }
         }
 
         deductFromSelectedMode(amount);
-
         friendsList.forEach((f, idx) => {
           if (!appData.friendsKhata[f.name]) appData.friendsKhata[f.name] = [];
-          appData.friendsKhata[f.name].unshift({
-            id: Date.now() + idx,
-            type: 'TO_RECEIVE',
-            desc: desc || 'Group Spend',
-            amount: f.amount,
-            date: dateStr,
-            timestamp: Date.now() + idx
-          });
+          appData.friendsKhata[f.name].unshift({ id: Date.now() + idx, type: 'TO_RECEIVE', desc: desc || 'Group Spend', amount: f.amount, date: dateStr, timestamp: Date.now() + idx });
         });
 
         const totalFriendsAmt = friendsList.reduce((sum, f) => sum + f.amount, 0);
         const myRealShare = Math.max(0, amount - totalFriendsAmt);
         if (myRealShare > 0) {
-          appData.personalExpenses.unshift({
-            id: Date.now() + 999,
-            desc: (desc || 'Group Spend') + ' (My Share)',
-            amount: myRealShare,
-            mode: selectedExpenseMode,
-            isInvestment: false,
-            date: dateStr,
-            timestamp: Date.now() + 999
-          });
+          appData.personalExpenses.unshift({ id: Date.now() + 999, desc: (desc || 'Group Spend') + ' (My Share)', amount: myRealShare, mode: selectedExpenseMode, isInvestment: false, date: dateStr, timestamp: Date.now() + 999 });
         }
-
         const container = document.getElementById('friendsInputsList');
         if (container) container.innerHTML = '';
       }
@@ -3179,7 +2829,6 @@
       switchTab('finance');
     }
 
-    // --- MANUAL INCOME ---
     function selectIncomeMode(mode) {
       selectedIncomeMode = mode;
       const bBank = document.getElementById('incModeBank');
@@ -3209,22 +2858,8 @@
       if (selectedIncomeMode === 'CASH') appData.cashBalance += amount;
       else appData.bankBalance += amount;
 
-      const dateStr = new Date().toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-
-      appData.incomeList.unshift({
-        id: Date.now(),
-        amount: amount,
-        mode: selectedIncomeMode,
-        source: selectedIncomeSource,
-        note: note,
-        date: dateStr,
-        timestamp: Date.now()
-      });
+      const dateStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      appData.incomeList.unshift({ id: Date.now(), amount: amount, mode: selectedIncomeMode, source: selectedIncomeSource, note: note, date: dateStr, timestamp: Date.now() });
 
       document.getElementById('incomeAmount').value = '';
       document.getElementById('incomeNote').value = '';
@@ -3256,14 +2891,7 @@
       const feed = document.getElementById('aiChatFeed');
       const row = document.createElement('div');
       row.className = 'flex items-end justify-end gap-2';
-      row.innerHTML = `
-        <div class="bg-[#DDF3EA] text-[#141824] px-4 py-3 rounded-2xl rounded-br-sm text-xs font-semibold max-w-[80%] shadow-sm">
-          ${text}
-        </div>
-        <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0">
-          👤
-        </div>
-      `;
+      row.innerHTML = `<div class="bg-[#DDF3EA] text-[#141824] px-4 py-3 rounded-2xl rounded-br-sm text-xs font-semibold max-w-[80%] shadow-sm">${text}</div><div class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0">👤</div>`;
       feed.appendChild(row);
       feed.scrollTop = feed.scrollHeight;
     }
@@ -3272,37 +2900,21 @@
       hideNotice();
       const inputEl = document.getElementById('aiInputText');
       const text = inputEl ? inputEl.value.trim() : '';
-
-      if (!text) {
-        showAiNotice('Please enter transaction details first.');
-        return;
-      }
-      if (!navigator.onLine) {
-        showAiNotice('No internet connection! Please go online to use AI Assistant.');
-        return;
-      }
-      if (!appData.apiKey) {
-        showAiNotice('Gemini API Key missing! Add your key in Profile tab.');
-        return;
-      }
+      if (!text) { showAiNotice('Please enter transaction details first.'); return; }
+      if (!navigator.onLine) { showAiNotice('No internet connection!'); return; }
+      if (!appData.apiKey) { showAiNotice('Gemini API Key missing! Add your key in Profile tab.'); return; }
 
       appendUserChatBubble(text);
       inputEl.value = '';
-
       const btn = document.getElementById('btnAiProcess');
       btn.disabled = true;
       btn.innerHTML = '<span class="text-xs">⏳</span>';
 
       try {
         const result = await callGeminiApi(text, appData.apiKey);
-        if (result) {
-          pendingAiParsedData = result;
-          renderAiResultCard(result);
-        } else {
-          showAiNotice('Could not understand entry. Please try again.');
-        }
+        if (result) { pendingAiParsedData = result; renderAiResultCard(result); }
+        else showAiNotice('Could not understand entry. Please try again.');
       } catch (err) {
-        console.error(err);
         showAiNotice('AI processing failed. Verify your API key or network.');
       } finally {
         btn.disabled = false;
@@ -3312,116 +2924,47 @@
 
     async function callGeminiApi(promptText, apiKey) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
-      const systemInstruction = `You are a smart financial ledger parser. Extract JSON strictly in this schema:
-{
-  "desc": string,
-  "totalAmount": number,
-  "paymentMode": "BANK" | "CASH",
-  "myShare": number,
-  "splits": [ { "friendName": string, "amount": number, "type": "TO_RECEIVE" } ]
-}
-Rules:
-- Default paymentMode to "BANK" unless cash is mentioned.
-- If user paid for friends (e.g., "Paid 500, 150 Krish, 100 Raj"), put each friend in splits with type "TO_RECEIVE", and myShare = totalAmount - sum(splits).
-- If user paid equally with friends (e.g., "Paid 120 with Rahul and Amit"), divide equally among user + friends.
-- Return ONLY raw valid JSON without markdown fences.`;
-
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: `${systemInstruction}\nUser message: ${promptText}` }] }]
-        })
-      });
+      const systemInstruction = `Extract JSON strictly: { "desc": string, "totalAmount": number, "paymentMode": "BANK"|"CASH", "myShare": number, "splits": [ { "friendName": string, "amount": number, "type": "TO_RECEIVE" } ] }. Return ONLY raw JSON.`;
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: `${systemInstruction}\nUser: ${promptText}` }] }] }) });
       const data = await res.json();
       const raw = data.candidates[0].content.parts[0].text;
-      const cleanJson = raw.replace(/```json/g, '').replace(/```/g, '').trim();
-      return JSON.parse(cleanJson);
+      return JSON.parse(raw.replace(/```json/g, '').replace(/```/g, '').trim());
     }
 
     function renderAiResultCard(data) {
       const card = document.getElementById('aiResultCard');
       const box = document.getElementById('aiResultContent');
       card.classList.remove('hidden');
-
-      let splitsHtml = '';
-      if (data.splits && data.splits.length > 0) {
-        splitsHtml = data.splits.map(s => `
-          <div class="flex justify-between text-xs">
-            <span>• Receive from <strong>${s.friendName}</strong></span>
-            <span class="text-[#059669] font-extrabold">₹${s.amount}</span>
-          </div>
-        `).join('');
-      } else {
-        splitsHtml = `<div class="text-slate-500">• Personal expense only</div>`;
-      }
-
-      box.innerHTML = `
-        <div class="flex items-center justify-between font-extrabold text-sm text-[#141824]">
-          <span>${data.desc} (${data.paymentMode || 'BANK'})</span>
-          <span>₹${data.totalAmount}</span>
-        </div>
-        <div class="text-xs font-bold text-slate-600">My Share: <span class="text-[#141824]">₹${data.myShare}</span></div>
-        <div class="pt-2 border-t border-slate-200 space-y-1">${splitsHtml}</div>
-      `;
+      let splitsHtml = (data.splits && data.splits.length > 0)
+        ? data.splits.map(s => `<div class="flex justify-between text-xs"><span>• Receive from <strong>${s.friendName}</strong></span><span class="text-[#059669] font-extrabold">₹${s.amount}</span></div>`).join('')
+        : `<div class="text-slate-500">• Personal expense only</div>`;
+      box.innerHTML = `<div class="flex items-center justify-between font-extrabold text-sm text-[#141824]"><span>${data.desc} (${data.paymentMode || 'BANK'})</span><span>₹${data.totalAmount}</span></div><div class="text-xs font-bold text-slate-600">My Share: <span class="text-[#141824]">₹${data.myShare}</span></div><div class="pt-2 border-t border-slate-200 space-y-1">${splitsHtml}</div>`;
     }
 
-    function cancelAiEntry() {
-      pendingAiParsedData = null;
-      document.getElementById('aiResultCard').classList.add('hidden');
-    }
+    function cancelAiEntry() { pendingAiParsedData = null; document.getElementById('aiResultCard').classList.add('hidden'); }
 
     function confirmAiEntry() {
       if (!pendingAiParsedData) return;
       const d = pendingAiParsedData;
       const mode = d.paymentMode === 'CASH' ? 'CASH' : 'BANK';
-      const dateStr = new Date().toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
+      const dateStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
       if (mode === 'CASH') appData.cashBalance -= d.totalAmount;
       else appData.bankBalance -= d.totalAmount;
 
-      if (d.myShare > 0) {
-        appData.personalExpenses.unshift({
-          id: Date.now(),
-          desc: d.desc,
-          amount: d.myShare,
-          mode: mode,
-          isInvestment: false,
-          date: dateStr,
-          timestamp: Date.now()
-        });
-      }
-
+      if (d.myShare > 0) appData.personalExpenses.unshift({ id: Date.now(), desc: d.desc, amount: d.myShare, mode: mode, isInvestment: false, date: dateStr, timestamp: Date.now() });
       if (d.splits && d.splits.length > 0) {
         d.splits.forEach((sp, i) => {
           if (!appData.friendsKhata[sp.friendName]) appData.friendsKhata[sp.friendName] = [];
-          appData.friendsKhata[sp.friendName].unshift({
-            id: Date.now() + i + 1,
-            type: sp.type || 'TO_RECEIVE',
-            desc: d.desc,
-            amount: sp.amount,
-            date: dateStr,
-            timestamp: Date.now() + i + 1
-          });
+          appData.friendsKhata[sp.friendName].unshift({ id: Date.now() + i + 1, type: sp.type || 'TO_RECEIVE', desc: d.desc, amount: sp.amount, date: dateStr, timestamp: Date.now() + i + 1 });
         });
       }
 
       const feed = document.getElementById('aiChatFeed');
-      const confirmBubble = document.createElement('div');
-      confirmBubble.className = 'flex items-start gap-2.5';
-      confirmBubble.innerHTML = `
-        <div class="w-9 h-9 rounded-full bg-[#059669] text-white flex items-center justify-center shrink-0 text-sm">✓</div>
-        <div class="neu-card-sm p-4 space-y-2 max-w-[82%]">
-          <p class="text-sm font-extrabold text-[#141824]">Added ₹${d.totalAmount} Expense</p>
-          <p class="text-xs text-slate-600">${d.desc} • My Share: ₹${d.myShare}</p>
-        </div>
-      `;
-      feed.appendChild(confirmBubble);
+      const b = document.createElement('div');
+      b.className = 'flex items-start gap-2.5';
+      b.innerHTML = `<div class="w-9 h-9 rounded-full bg-[#059669] text-white flex items-center justify-center shrink-0 text-sm">✓</div><div class="neu-card-sm p-4 space-y-1 max-w-[82%]"><p class="text-sm font-extrabold text-[#141824]">Added ₹${d.totalAmount} Expense</p><p class="text-xs text-slate-600">${d.desc} • My Share: ₹${d.myShare}</p></div>`;
+      feed.appendChild(b);
       feed.scrollTop = feed.scrollHeight;
 
       pendingAiParsedData = null;
@@ -3429,7 +2972,7 @@ Rules:
       saveData();
     }
 
-    // --- TAB 5: PROFILE RENDER & ACTIONS ---
+    // --- TAB 5: PROFILE ---
     function renderProfileView() {
       const name = appData.userName || 'User';
       document.getElementById('profileDisplayName').innerText = name;
@@ -3439,58 +2982,24 @@ Rules:
 
       const key = appData.apiKey || '';
       const maskedEl = document.getElementById('maskedApiKeyDisplay');
-      if (key.length > 8) {
-        maskedEl.innerText = key.slice(0, 6) + '••••••••••' + key.slice(-3);
-      } else if (key.length > 0) {
-        maskedEl.innerText = '••••••••••••';
-      } else {
-        maskedEl.innerText = 'Not Set';
-      }
+      if (key.length > 8) maskedEl.innerText = key.slice(0, 6) + '••••••••••' + key.slice(-3);
+      else if (key.length > 0) maskedEl.innerText = '••••••••••••';
+      else maskedEl.innerText = 'Not Set';
     }
 
-    function openEditNameModal() {
-      document.getElementById('inputEditName').value = appData.userName || '';
-      openModal('modalEditName');
-    }
-    function saveEditedName() {
-      const val = document.getElementById('inputEditName').value.trim();
-      if (val) {
-        appData.userName = val;
-        saveData();
-        closeModal('modalEditName');
-      }
-    }
-
-    function openApiKeyModal() {
-      document.getElementById('inputNewApiKey').value = appData.apiKey || '';
-      openModal('modalApiKey');
-    }
-    function saveNewApiKey() {
-      appData.apiKey = document.getElementById('inputNewApiKey').value.trim();
-      saveData();
-      closeModal('modalApiKey');
-    }
-
-    function openBudgetEditModal() {
-      document.getElementById('inputBudgetLimit').value = appData.monthlyBudget || 5000;
-      openModal('modalBudgetEdit');
-    }
-    function saveBudgetLimit() {
-      const val = parseFloat(document.getElementById('inputBudgetLimit').value);
-      if (val && val > 0) {
-        appData.monthlyBudget = val;
-        saveData();
-        closeModal('modalBudgetEdit');
-      }
-    }
-
+    function openEditNameModal() { document.getElementById('inputEditName').value = appData.userName || ''; openModal('modalEditName'); }
+    function saveEditedName() { const val = document.getElementById('inputEditName').value.trim(); if (val) { appData.userName = val; saveData(); closeModal('modalEditName'); } }
+    function openApiKeyModal() { document.getElementById('inputNewApiKey').value = appData.apiKey || ''; openModal('modalApiKey'); }
+    function saveNewApiKey() { appData.apiKey = document.getElementById('inputNewApiKey').value.trim(); saveData(); closeModal('modalApiKey'); }
+    function openBudgetEditModal() { document.getElementById('inputBudgetLimit').value = appData.monthlyBudget || 5000; openModal('modalBudgetEdit'); }
+    function saveBudgetLimit() { const val = parseFloat(document.getElementById('inputBudgetLimit').value); if (val && val > 0) { appData.monthlyBudget = val; saveData(); closeModal('modalBudgetEdit'); } }
     function openBackupModal() { openModal('modalBackup'); }
 
     function exportJsonBackup() {
       const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(appData, null, 2));
       const a = document.createElement('a');
       a.setAttribute('href', dataStr);
-      a.setAttribute('download', `track_backup_${new Date().toISOString().slice(0, 10)}.json`);
+      a.setAttribute('download', `track_backup_${getLogicalTodayStr()}.json`);
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -3509,32 +3018,33 @@ Rules:
             closeModal('modalBackup');
             alert('Backup restored successfully!');
           }
-        } catch (err) {
-          alert('Invalid JSON backup file.');
-        }
+        } catch (err) { alert('Invalid JSON backup file.'); }
       };
       reader.readAsText(file);
     }
 
     function openSecurityRulesModal() {
-      alert(`Ledger & Net Worth Rules:\n• Starting Genesis Net Worth Locked: ${formatINR(appData.startingNetWorth)}\n• 5-Minute Edit/Delete Window on new entries.\n• Investments bought from balance do not count toward Monthly Budget Limit.\n• Live Stock, Mutual Fund, Crypto, Gold & Silver auto-cache every 30 minutes.`);
+      alert(`Ledger & Net Worth Rules:\n• Starting Genesis Net Worth Locked: ${formatINR(appData.startingNetWorth)}\n• Daily Habits & Daily Numeric Goals reset automatically at 1:00 AM.\n• Assets track Purchase Price + Manual Edit Value + Auto-Interest for FDs.\n• 100% Offline-First storage on your device.`);
     }
 
     function resetAllAppData() {
       if (confirm('Are you sure you want to delete your profile and wipe all local data?')) {
         localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem(MARKET_CACHE_KEY);
         location.reload();
       }
     }
 
     window.onload = () => {
       loadData();
-      recomputeAllAssetLiveValues();
+      runDailyResetIfNeeded();
       evaluateAllAlerts();
       renderAllViews();
-      refreshMarketPricesIfStale(false);
-      setInterval(() => evaluateAllAlerts(), 15000);
+      // Check daily reset at 1:00 AM & task/budget alerts every 15 seconds
+      setInterval(() => {
+        runDailyResetIfNeeded();
+        evaluateAllAlerts();
+        renderHomeView();
+      }, 15000);
     };
   </script>
 </body>
