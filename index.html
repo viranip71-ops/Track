@@ -3138,7 +3138,10 @@
       if (isResume) showAiNotice('Resuming pending AI calculation...');
 
       try {
-        const result = await callGeminiApi(text, appData.apiKey);
+        const systemInstruction = `Extract JSON strictly: { "desc": string, "totalAmount": number, "paymentMode": "BANK"|"CASH", "myShare": number, "splits": [ { "friendName": string, "amount": number, "type": "TO_RECEIVE" } ] }. Return ONLY raw JSON, no markdown, no extra text.`;
+const result = TrackKeyVault.hasBridge()
+  ? JSON.parse((await callGeminiViaBridge(text, systemInstruction)).replace(/```json/g, '').replace(/```/g, '').trim())
+  : (IS_DEV_BROWSER_FALLBACK ? await callGeminiApi(text, appData.apiKey) : (() => { throw new Error('Secure Android Bridge unavailable.'); })());
         localStorage.removeItem(AI_PENDING_PROMPT_KEY);
         if (result) {
           pendingAiParsedData = result;
