@@ -1149,6 +1149,52 @@
   <script>
     const STORAGE_KEY = 'track_hisab_app_clean_v5';
     const DAY_MS = 24 * 60 * 60 * 1000;
+      // ANDROID SECURE BRIDGE WRAPPER
+    const IS_DEV_BROWSER_FALLBACK = true; // Browser test માટે true; Release APK બને ત્યારે false કરવું
+
+    const TrackKeyVault = {
+      hasBridge() {
+        return typeof window.AndroidBridge !== 'undefined';
+      },
+      saveKey(key) {
+        const clean = (key || '').trim();
+        if (this.hasBridge()) {
+          window.AndroidBridge.saveApiKey(clean);
+          return true;
+        }
+        if (IS_DEV_BROWSER_FALLBACK) {
+          appData.apiKey = clean;
+          return true;
+        }
+        return false;
+      },
+      hasKey() {
+        if (this.hasBridge()) {
+          return Boolean(window.AndroidBridge.hasApiKey());
+        }
+        if (IS_DEV_BROWSER_FALLBACK) {
+          return Boolean(appData.apiKey);
+        }
+        return false;
+      },
+      clearKey() {
+        if (this.hasBridge()) {
+          window.AndroidBridge.clearApiKey();
+        }
+        appData.apiKey = '';
+      }
+    };
+
+    async function callGeminiViaBridge(promptText, systemInstruction) {
+      return await new Promise((resolve, reject) => {
+        const cbName = 'onGeminiResult_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        window[cbName] = (ok, payload) => {
+          delete window[cbName];
+          ok ? resolve(payload) : reject(new Error(payload || 'Bridge error'));
+        };
+        window.AndroidBridge.callGemini(promptText, systemInstruction, cbName);
+      });
+    }
 
     function generateUniqueGuestId() {
       const rand = Math.floor(1000 + Math.random() * 9000);
