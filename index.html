@@ -3031,14 +3031,143 @@
       }
     }
 
-    async function callGeminiApi(promptText, apiKey) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
-      const systemInstruction = `Extract JSON strictly: { "desc": string, "totalAmount": number, "paymentMode": "BANK"|"CASH", "myShare": number, "splits": [ { "friendName": string, "amount": number, "type": "TO_RECEIVE" } ] }. Return ONLY raw JSON.`;
-      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: `${systemInstruction}\nUser: ${promptText}` }] }] }) });
-      const data = await res.json();
-      const raw = data.candidates[0].content.parts[0].text;
+        async function callGeminiApi(promptText, apiKey) {
+      const key = apiKey.trim();
+      const systemInstruction = `Extract JSON strictly: { "desc": string, "totalAmount": number, "paymentMode": "BANK"|"CASH", "myShare": number, "splits": [ { "friendName": string, "amount": number, "type": "TO_RECEIVE" } ] }. Return ONLY raw JSON, no markdown, no extra text.`;
+      let raw = '';
+
+      if (key.startsWith('sk-ant-')) {
+        // Anthropic Claude
+        const models = ['claude-3-5-sonnet-20241022', 'claude-3-5-haiku-20241022'];
+        let lastErr = 'Claude API Error';
+        for (const model of models) {
+          try {
+            const res = await fetch('https://api.anthropic.com/v1/messages', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': key,
+                'anthropic-version': '2023-06-01',
+                'anthropic-dangerous-direct-browser-access': 'true'
+              },
+              body: JSON.stringify({
+                model,
+                max_tokens: 512,
+                system: systemInstruction,
+                messages: [{ role: 'user', content: promptText }]
+              })
+            });
+            const data = await res.json();
+            if (res.ok && data.content?.[0]?.text) {
+              raw = data.content[0].text;
+              break;
+            }
+            lastErr = data.error?.message || lastErr;
+          } catch (e) { lastErr = e.message || lastErr; }
+        }
+        if (!raw) throw new Error(lastErr);
+
+      } else if (key.startsWith('sk-or-')) {
+        // OpenRouter (Supports almost all AI models)
+        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model: 'google/gemini-2.0-flash-exp:free',
+            messages: [
+              { role: 'system', content: systemInstruction },
+              { role: 'user', content: promptText }
+            ],
+            temperature: 0
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'OpenRouter API Error');
+        raw = data.choices[0].message.content;
+
+      } else if (key.startsWith('gsk_')) {
+        // Groq (Llama / Mixtral)
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model: 'llama-3.3-70b-versatile',
+            messages: [
+              { role: 'system', content: systemInstruction },
+              { role: 'user', content: promptText }
+            ],
+            temperature: 0
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Groq API Error');
+        raw = data.choices[0].message.content;
+
+      } else if (key.startsWith('sk-')) {
+        // OpenAI (ChatGPT)
+        const models = ['gpt-4o-mini', 'gpt-4o'];
+        let lastErr = 'OpenAI API Error';
+        for (const model of models) {
+          try {
+            const res = await fetch('https://api.openai.com/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${key}`
+              },
+              body: JSON.stringify({
+                model,
+                messages: [
+                  { role: 'system', content: systemInstruction },
+                  { role: 'user', content: promptText }
+                ],
+                temperature: 0
+              })
+            });
+            const data = await res.json();
+            if (res.ok && data.choices?.[0]?.message?.content) {
+              raw = data.choices[0].message.content;
+              break;
+            }
+            lastErr = data.error?.message || lastErr;
+          } catch (e) { lastErr = e.message || lastErr; }
+        }
+        if (!raw) throw new Error(lastErr);
+
+      } else {
+        // Google Gemini (Auto-tries multiple models)
+        const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+        let lastErr = 'Gemini API Error';
+        for (const model of models) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: `${systemInstruction}\nUser: ${promptText}` }] }]
+              })
+            });
+            const data = await res.json();
+            if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+              raw = data.candidates[0].content.parts[0].text;
+              break;
+            }
+            lastErr = data.error?.message || lastErr;
+          } catch (e) { lastErr = e.message || lastErr; }
+        }
+        if (!raw) throw new Error(lastErr);
+      }
+
       return JSON.parse(raw.replace(/```json/g, '').replace(/```/g, '').trim());
     }
+
 
     function renderAiResultCard(data) {
       const card = document.getElementById('aiResultCard');
