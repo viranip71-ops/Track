@@ -24,8 +24,30 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          ls -la
-          gradle assembleRelease --no-daemon
+          cat << 'EOF' > /tmp/init.gradle
+          settingsEvaluated { settings ->
+            settings.pluginManagement {
+              repositories {
+                google()
+                mavenCentral()
+                gradlePluginPortal()
+              }
+            }
+          }
+          gradle.projectsLoaded { gradle ->
+            gradle.allprojects { project ->
+              project.buildscript.repositories {
+                google()
+                mavenCentral()
+              }
+              project.repositories {
+                google()
+                mavenCentral()
+              }
+            }
+          }
+          EOF
+          gradle --init-script /tmp/init.gradle assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: TrackHisab-release-apk
