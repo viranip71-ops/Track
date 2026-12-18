@@ -152,14 +152,13 @@
       <!-- ==================== TAB 1: HOME ==================== -->
       <section id="tab-home" class="space-y-6">
 
-        <!-- MATTE BLACK NET WORTH CARD (STRICTLY NON-CLICKABLE DISPLAY) -->
+        <!-- MATTE BLACK NET WORTH CARD (STRICTLY NON-CLICKABLE DISPLAY, NO LIVE BADGE) -->
         <div class="hero-matte p-7 text-white select-none">
           <div class="hero-ribbon-gold"></div>
           <div class="hero-ribbon-green"></div>
           <div class="relative z-10">
             <div class="flex items-center justify-between">
               <span class="text-sm font-medium text-gray-300 tracking-wide">Net Worth</span>
-              <span id="homeGenesisBadge" class="text-[11px] font-semibold text-emerald-400 bg-white/10 px-2.5 py-0.5 rounded-full">Live 🔒</span>
             </div>
             <div id="homeNetWorthDisplay" class="text-[42px] font-extrabold tracking-tight text-white mt-2 leading-tight">
               ₹0
@@ -207,7 +206,7 @@
           </div>
         </div>
 
-        <!-- MY ASSETS & LOANS SINGLE-ROW NEUMORPHIC CARD -->
+        <!-- MY ASSETS & LOANS SINGLE-ROW NEUMORPHIC CARD (NO SUBTEXT) -->
         <div onclick="openAssetsLoansModal()" class="neu-card neu-card-press px-5 py-4 flex items-center justify-between cursor-pointer transition-all">
           <div class="flex items-center gap-3.5 min-w-0">
             <div class="w-11 h-11 rounded-2xl bg-[#DDF3EA] text-[#059669] flex items-center justify-center shrink-0">
@@ -217,7 +216,6 @@
             </div>
             <div class="min-w-0">
               <h3 class="text-sm font-extrabold text-[#141824]">My Assets & Loans</h3>
-              <p id="financeAssetsSummarySub" class="text-[11px] font-semibold text-slate-500 truncate">Stocks, MF, Crypto, Gold, Silver & FD</p>
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0 ml-2">
@@ -342,7 +340,7 @@
             </button>
           </div>
 
-          <!-- FORM 1: MANUAL EXPENSE (EXACT MULTI-FRIEND SPLIT LOGIC) -->
+          <!-- FORM 1: MANUAL EXPENSE -->
           <div id="manualFormExpense" class="neu-card p-5 space-y-4 text-xs">
             <div>
               <label class="block text-sm font-bold text-[#141824] mb-1.5">Description</label>
@@ -477,10 +475,9 @@
             </button>
           </div>
 
-          <!-- FORM 3: 3-TYPE TASK FORM (DAILY HABIT | NUMERIC GOAL | PROJECT / ONGOING) -->
+          <!-- FORM 3: 3-TYPE TASK FORM -->
           <div id="manualFormTask" class="hidden neu-card p-5 space-y-4 text-xs">
             
-            <!-- 3-Type Selector -->
             <div>
               <label class="block text-sm font-bold text-[#141824] mb-2">Task Type</label>
               <div class="grid grid-cols-3 gap-2 text-[11px] font-extrabold">
@@ -496,7 +493,7 @@
               </div>
             </div>
 
-            <!-- SUB-FORM A: DAILY HABIT (Auto-resets at 1:00 AM) -->
+            <!-- SUB-FORM A: DAILY HABIT -->
             <div id="taskSubFormHabit" class="space-y-4">
               <div>
                 <label class="block text-sm font-bold text-[#141824] mb-1.5">Task Name</label>
@@ -525,7 +522,7 @@
               <p class="text-[11px] font-semibold text-[#059669]">🔄 Daily Habits auto-untick at 1:00 AM every night.</p>
             </div>
 
-            <!-- SUB-FORM B: NUMERIC GOAL (DAILY TARGET vs TOTAL TARGET) -->
+            <!-- SUB-FORM B: NUMERIC GOAL -->
             <div id="taskSubFormNumeric" class="hidden space-y-4">
               <div>
                 <label class="block text-sm font-bold text-[#141824] mb-1.5">Task Name</label>
@@ -569,7 +566,7 @@
               </div>
             </div>
 
-            <!-- SUB-FORM C: PROJECT / CHECKLIST (FIXED vs ONGOING SPACE) -->
+            <!-- SUB-FORM C: PROJECT / CHECKLIST -->
             <div id="taskSubFormProject" class="hidden space-y-4">
               <div>
                 <label class="block text-sm font-bold text-[#141824] mb-1.5">Project Name</label>
@@ -620,7 +617,7 @@
               <button onclick="openEditNameModal()" class="text-slate-500 hover:text-[#059669] p-1">✏️</button>
             </div>
             <span id="profileGuestId" class="inline-block mt-1 text-[11px] font-bold text-slate-600 bg-[#E6EBF2] px-3 py-0.5 rounded-full">
-              Guest ID: #TRK104
+              Guest ID: #TRK0000
             </span>
           </div>
         </div>
@@ -674,9 +671,8 @@
           </button>
         </div>
 
-        <!-- DELETE PROFILE BUTTON -->
-        <button onclick="resetAllAppData()" class="w-full py-4 rounded-full bg-[#FADBD8] hover:bg-[#F5B7B1] text-rose-600 font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-95 transition-all">
-          <span>🗑️</span>
+        <!-- DELETE PROFILE BUTTON (NO ICON, TEXT ONLY) -->
+        <button onclick="resetAllAppData()" class="w-full py-4 rounded-full bg-[#FADBD8] hover:bg-[#F5B7B1] text-rose-600 font-extrabold text-sm flex items-center justify-center shadow-sm active:scale-95 transition-all">
           <span>Delete Profile</span>
         </button>
 
@@ -747,7 +743,6 @@
           <button onclick="closeModal('modalTaskAnalysis')" class="w-9 h-9 rounded-full neu-pill text-slate-600 font-bold shrink-0">✕</button>
         </div>
 
-        <!-- Streak & Consistency Stats -->
         <div class="grid grid-cols-2 gap-3 shrink-0">
           <div class="neu-card-sm p-4 text-center">
             <p id="analysisStat1Label" class="text-[11px] font-bold text-slate-500">Daily Streak</p>
@@ -759,13 +754,11 @@
           </div>
         </div>
 
-        <!-- 7-Day Tracker Dots -->
         <div id="analysis7DayBox" class="neu-card-sm p-4 space-y-2.5 shrink-0">
           <p class="text-xs font-extrabold text-[#141824]">Last 7 Days Tracker</p>
           <div id="analysis7DayDots" class="grid grid-cols-7 gap-2 text-center"></div>
         </div>
 
-        <!-- Numeric Goal Progress Logger -->
         <div id="analysisNumericLoggerBox" class="hidden neu-card-sm p-4 space-y-3 shrink-0">
           <div class="flex items-center justify-between text-xs font-extrabold">
             <span id="analysisNumericLabel" class="text-[#141824]">Today's Progress</span>
@@ -779,15 +772,12 @@
           </div>
         </div>
 
-        <!-- Project Sub-Tasks Checklist -->
         <div id="analysisProjectStepsBox" class="hidden flex-1 overflow-y-auto custom-scroll space-y-2.5">
           <p class="text-xs font-extrabold text-[#141824]">Milestones / Steps</p>
           <div id="analysisProjectStepsList" class="space-y-2"></div>
         </div>
 
-        <!-- Delete Task Button -->
-        <button onclick="deleteAnalyzedTask()" class="w-full py-3.5 rounded-full bg-[#FADBD8] hover:bg-[#F5B7B1] text-rose-600 font-extrabold text-xs flex items-center justify-center gap-2 shrink-0 active:scale-95 transition-all">
-          <span>🗑️</span>
+        <button onclick="deleteAnalyzedTask()" class="w-full py-3.5 rounded-full bg-[#FADBD8] hover:bg-[#F5B7B1] text-rose-600 font-extrabold text-xs flex items-center justify-center shrink-0 active:scale-95 transition-all">
           <span>Delete Task</span>
         </button>
       </div>
@@ -825,15 +815,11 @@
       </div>
     </div>
 
-    <!-- 1. FIRST-TIME 6-FIELD 'GENESIS LOCK' ONBOARDING MODAL -->
+    <!-- 1. FIRST-TIME ONBOARDING MODAL (HEADER REPLACED WITH 'Welcome') -->
     <div id="modalGenesis" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
       <div class="neu-card w-full max-w-sm p-6 space-y-4 my-auto">
-        <div class="text-center space-y-1">
-          <div class="w-12 h-12 mx-auto rounded-full bg-[#DDF3EA] text-[#059669] flex items-center justify-center text-xl font-extrabold">
-            🔒
-          </div>
-          <h2 class="text-lg font-extrabold text-[#141824]">Genesis Net Worth Lock</h2>
-          <p class="text-[11px] text-slate-500">Set up your initial snapshot once to lock your starting Net Worth.</p>
+        <div class="text-center">
+          <h2 class="text-2xl font-extrabold text-[#141824]">Welcome</h2>
         </div>
 
         <div class="space-y-2.5 text-xs">
@@ -881,17 +867,16 @@
         </div>
 
         <button onclick="confirmGenesisLock()" class="w-full py-3.5 rounded-full bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-xs shadow-lg active:scale-95 transition-all">
-          🔒 Confirm & Permanently Lock
+          Confirm & Start
         </button>
       </div>
     </div>
 
-    <!-- 2. MY ASSETS & LOANS FULL MODAL (SIMPLE PURCHASE PRICE + EDIT VALUE + SELL + FD INTEREST) -->
+    <!-- 2. MY ASSETS & LOANS FULL MODAL -->
     <div id="modalAssetsLoans" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex flex-col justify-end">
       <div class="app-canvas rounded-t-[32px] w-full max-w-md mx-auto max-h-[92vh] flex flex-col p-6 space-y-4 shadow-2xl border-t border-white overflow-hidden">
         <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto -mt-1 shrink-0"></div>
 
-        <!-- Header -->
         <div class="flex items-center justify-between shrink-0">
           <div>
             <h3 class="text-xl font-extrabold text-[#141824]">My Assets & Loans</h3>
@@ -900,7 +885,6 @@
           <button onclick="closeModal('modalAssetsLoans')" class="w-9 h-9 rounded-full neu-pill text-slate-600 font-bold">✕</button>
         </div>
 
-        <!-- Summary Strip -->
         <div class="grid grid-cols-2 gap-3 shrink-0">
           <div class="neu-card-sm p-3.5">
             <p class="text-[11px] font-bold text-slate-500">Total Assets (+)</p>
@@ -912,7 +896,6 @@
           </div>
         </div>
 
-        <!-- Action Toggle Buttons -->
         <div class="grid grid-cols-2 gap-2.5 text-xs font-extrabold shrink-0">
           <button onclick="toggleAssetLoanForm('asset')" class="py-2.5 rounded-full bg-[#059669] text-white shadow-sm active:scale-95">
             + Add / Buy Asset
@@ -922,7 +905,6 @@
           </button>
         </div>
 
-        <!-- SIMPLE & RELIABLE 'NEW ASSET ENTRY' FORM -->
         <div id="addAssetFormBox" class="hidden neu-card-sm p-4 space-y-3 text-xs shrink-0 overflow-y-auto max-h-[55vh] custom-scroll">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-[#141824]">New Asset Entry</span>
@@ -974,7 +956,6 @@
           </button>
         </div>
 
-        <!-- ADD LOAN COLLAPSIBLE FORM -->
         <div id="addLoanFormBox" class="hidden neu-card-sm p-4 space-y-3 text-xs shrink-0">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-rose-600">Add Loan / Liability</span>
@@ -987,7 +968,6 @@
           </button>
         </div>
 
-        <!-- SCROLLABLE LIST OF ASSETS & LOANS -->
         <div id="assetsLoansListContainer" class="flex-1 overflow-y-auto space-y-2.5 custom-scroll text-xs pb-2"></div>
       </div>
     </div>
@@ -1148,9 +1128,14 @@
     const STORAGE_KEY = 'track_hisab_app_clean_v5';
     const DAY_MS = 24 * 60 * 60 * 1000;
 
+    function generateUniqueGuestId() {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `#TRK${rand}`;
+    }
+
     let appData = {
       userName: '',
-      guestId: '#TRK104',
+      guestId: '',
       apiKey: '',
       genesisLocked: false,
       startingNetWorth: 0,
@@ -1158,12 +1143,12 @@
       bankBalance: 0,
       cashBalance: 0,
       monthlyBudget: 5000,
-      assets: [], // { id, type, name, principal, annualRate, createdAt, totalValue }
+      assets: [],
       loans: [],
       personalExpenses: [],
       incomeList: [],
       friendsKhata: {},
-      tasks: [], // { id, taskType: 'HABIT'|'NUMERIC'|'PROJECT', isDaily, isOngoing, cycleCount, name, reminderTime, reminderOn, repeat, targetVal, currentVal, unit, targetDate, steps: [{id, text, done}], progress, streak, completedDates: [], createdAt }
+      tasks: [],
       notifications: [],
       triggeredAlertKeys: {}
     };
@@ -1184,10 +1169,9 @@
     let selectedHabitRepeat = 'Daily';
     let activeAnalyzedTaskId = null;
 
-    // 1. LOGICAL DATE HELPER (DAY ROLLS OVER AT 1:00 AM, NOT MIDNIGHT)
+    // 1. LOGICAL DATE HELPER (1:00 AM RESET)
     function getLogicalTodayStr() {
       const now = new Date();
-      // Subtract 1 hour so 12:00 AM - 12:59 AM still counts as yesterday
       const shifted = new Date(now.getTime() - (60 * 60 * 1000));
       const y = shifted.getFullYear();
       const m = String(shifted.getMonth() + 1).padStart(2, '0');
@@ -1199,7 +1183,6 @@
       const logicalToday = getLogicalTodayStr();
       if (appData.lastLogicalResetDate === logicalToday) return;
 
-      // Reset all Daily Habits & Daily Numeric Goals
       (appData.tasks || []).forEach(t => {
         if (t.taskType === 'HABIT' && (t.repeat === 'Daily' || !t.repeat)) {
           t.progress = 0;
@@ -1226,7 +1209,7 @@
           }
           appData = {
             userName: parsed.userName || 'User',
-            guestId: parsed.guestId || '#TRK104',
+            guestId: (parsed.guestId && parsed.guestId !== '#TRK104') ? parsed.guestId : generateUniqueGuestId(),
             apiKey: parsed.apiKey || '',
             genesisLocked: Boolean(parsed.genesisLocked),
             startingNetWorth: Number(parsed.startingNetWorth) || 0,
@@ -1251,6 +1234,7 @@
             notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
             triggeredAlertKeys: parsed.triggeredAlertKeys || {}
           };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
           if (!appData.genesisLocked) {
             openModal('modalGenesis');
           }
@@ -1258,6 +1242,7 @@
           console.error(e);
         }
       } else {
+        appData.guestId = generateUniqueGuestId();
         appData.lastLogicalResetDate = getLogicalTodayStr();
         openModal('modalGenesis');
       }
@@ -1292,7 +1277,7 @@
       renderAllViews();
     }
 
-    // 3. ASSET AUTO-INTEREST VALUE CALCULATION (100% OFFLINE)
+    // 3. ASSET AUTO-INTEREST VALUE CALCULATION
     function computeSingleAssetCurrentValue(a) {
       const principal = Number(a.principal !== undefined ? a.principal : a.totalValue) || 0;
       const rate = Number(a.annualRate) || 0;
@@ -1307,7 +1292,7 @@
     }
 
     // =========================================================================
-    // NOTIFICATION & ALERT ENGINE (TASKS, PROJECT DEADLINES, BUDGET 80%/100%)
+    // NOTIFICATION & ALERT ENGINE
     // =========================================================================
     function requestNotificationPermission() {
       if (!('Notification' in window)) {
@@ -1511,6 +1496,7 @@
       const loans = parseFloat(document.getElementById('genLoans').value) || 0;
 
       appData.userName = name;
+      if (!appData.guestId) appData.guestId = generateUniqueGuestId();
       appData.bankBalance = bank;
       appData.cashBalance = cash;
       appData.assets = [];
@@ -1712,7 +1698,6 @@
       const todayStr = getLogicalTodayStr();
       if (!Array.isArray(task.completedDates)) task.completedDates = [];
 
-      // Ongoing Project Cycle completion
       if (task.taskType === 'PROJECT' && task.isOngoing) {
         task.cycleCount = (task.cycleCount || 0) + 1;
         task.progress = 0;
@@ -1782,7 +1767,6 @@
         document.getElementById('analysisTaskSubtitle').innerText = `${task.repeat || 'Daily'} • Resets 1:00 AM • ⏰ ${task.reminderTime || 'Off'}`;
       }
 
-      // 7-Day Tracker Dots
       const dotsContainer = document.getElementById('analysis7DayDots');
       dotsContainer.innerHTML = '';
       const dayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -1801,7 +1785,6 @@
         dotsContainer.appendChild(col);
       }
 
-      // Numeric Logger
       const numBox = document.getElementById('analysisNumericLoggerBox');
       if (task.taskType === 'NUMERIC') {
         numBox.classList.remove('hidden');
@@ -1812,7 +1795,6 @@
         numBox.classList.add('hidden');
       }
 
-      // Project Checklist
       const projBox = document.getElementById('analysisProjectStepsBox');
       const projList = document.getElementById('analysisProjectStepsList');
       if (task.taskType === 'PROJECT') {
@@ -2052,11 +2034,8 @@
       document.getElementById('financeBankBal').innerText = formatINR(appData.bankBalance);
       document.getElementById('financeCashBal').innerText = formatINR(appData.cashBalance);
 
-      const { totalAssets, totalLoans } = getAssetsAndLoansTotals();
+      const { totalAssets } = getAssetsAndLoansTotals();
       document.getElementById('financeTotalAssetsVal').innerText = formatINR(totalAssets);
-      document.getElementById('financeAssetsSummarySub').innerText = totalLoans > 0
-        ? `${appData.assets.length} Assets • Loans: ${formatINR(totalLoans)}`
-        : `${appData.assets.length} Assets tracked`;
 
       const totalSpent = (appData.personalExpenses || [])
         .filter(e => !e.isInvestment)
@@ -2098,7 +2077,7 @@
             </div>
             <div class="flex items-center gap-2 shrink-0 ml-2">
               <span class="text-sm font-extrabold ${isInv ? 'text-indigo-600' : 'text-rose-500'}">-${formatINR(exp.amount)}</span>
-              ${lock.canDelete ? `<button onclick="deletePersonalExpense(${exp.id})" class="text-slate-400 hover:text-rose-500 text-xs p-1">🗑️</button>` : `<span class="text-[11px] text-slate-400">🔒</span>`}
+              ${lock.canDelete ? `<button onclick="deletePersonalExpense(${exp.id})" title="${lock.label}" class="text-slate-400 hover:text-rose-500 text-xs p-1">🕒</button>` : `<span class="text-[11px] text-slate-400">🔒</span>`}
             </div>
           `;
           list.appendChild(row);
@@ -2127,7 +2106,7 @@
             </div>
             <div class="flex items-center gap-2 shrink-0 ml-2">
               <span class="text-sm font-extrabold text-[#059669]">+${formatINR(inc.amount)}</span>
-              ${lock.canDelete ? `<button onclick="deleteIncomeEntry(${inc.id})" class="text-slate-400 hover:text-rose-500 text-xs p-1">🗑️</button>` : `<span class="text-[11px] text-slate-400">🔒</span>`}
+              ${lock.canDelete ? `<button onclick="deleteIncomeEntry(${inc.id})" title="${lock.label}" class="text-slate-400 hover:text-rose-500 text-xs p-1">🕒</button>` : `<span class="text-[11px] text-slate-400">🔒</span>`}
             </div>
           `;
           list.appendChild(row);
@@ -2258,7 +2237,7 @@
 
       asset.principal = newVal;
       asset.totalValue = newVal;
-      asset.createdAt = Date.now(); // Reset interest accrual start date
+      asset.createdAt = Date.now();
       editingAssetId = null;
 
       saveData();
@@ -2396,7 +2375,7 @@
             </div>
             <div class="flex items-center gap-2.5 shrink-0 ml-2">
               <span class="font-extrabold text-rose-500 text-sm">-${formatINR(l.amount)}</span>
-              <button onclick="deleteLoanItem(${l.id})" class="text-slate-400 hover:text-rose-500 text-xs p-1">🗑️</button>
+              <button onclick="deleteLoanItem(${l.id})" class="text-slate-400 hover:text-rose-500 text-xs p-1">🕒</button>
             </div>
           `;
           container.appendChild(row);
@@ -2570,7 +2549,7 @@
           </div>
           <div class="flex items-center gap-2">
             <span class="font-extrabold ${tx.type === 'TO_RECEIVE' ? 'text-[#059669]' : 'text-rose-500'} text-sm">${formatINR(tx.amount)}</span>
-            ${lock.canDelete ? `<button onclick="deleteFriendTx(${tx.id})" class="text-rose-500 text-xs p-1">🗑️</button>` : `<span class="text-slate-400 text-xs">🔒</span>`}
+            ${lock.canDelete ? `<button onclick="deleteFriendTx(${tx.id})" title="${lock.label}" class="text-slate-400 hover:text-rose-500 text-xs p-1">🕒</button>` : `<span class="text-slate-400 text-xs">🔒</span>`}
           </div>
         `;
         list.appendChild(item);
@@ -2977,7 +2956,7 @@
       const name = appData.userName || 'User';
       document.getElementById('profileDisplayName').innerText = name;
       document.getElementById('profileAvatarLetter').innerText = name.charAt(0).toUpperCase();
-      document.getElementById('profileGuestId').innerText = `Guest ID: ${appData.guestId || '#TRK104'}`;
+      document.getElementById('profileGuestId').innerText = `Guest ID: ${appData.guestId}`;
       document.getElementById('profileBudgetSubtext').innerText = formatINR(appData.monthlyBudget || 5000);
 
       const key = appData.apiKey || '';
@@ -3039,7 +3018,6 @@
       runDailyResetIfNeeded();
       evaluateAllAlerts();
       renderAllViews();
-      // Check daily reset at 1:00 AM & task/budget alerts every 15 seconds
       setInterval(() => {
         runDailyResetIfNeeded();
         evaluateAllAlerts();
