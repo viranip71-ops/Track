@@ -3419,7 +3419,9 @@
     function openBackupModal() { openModal('modalBackup'); }
 
     function exportJsonBackup() {
-      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(appData, null, 2));
+      const safeCopy = JSON.parse(JSON.stringify(appData || {}));
+delete safeCopy.apiKey;
+const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(safeCopy, null, 2));
       const a = document.createElement('a');
       a.setAttribute('href', dataStr);
       a.setAttribute('download', `track_backup_${getLogicalTodayStr()}.json`);
@@ -3436,7 +3438,8 @@
         try {
           const imported = JSON.parse(e.target.result);
           if (imported && typeof imported === 'object') {
-            appData = { ...appData, ...imported };
+            delete imported.apiKey;
+            appData = { ...appData, ...imported, guestId: imported.guestId || appData.guestId };
             saveData();
             closeModal('modalBackup');
             showAlert('Backup restored successfully!');
