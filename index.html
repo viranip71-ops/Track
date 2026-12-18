@@ -2077,7 +2077,7 @@
             </div>
             <div class="flex items-center gap-2 shrink-0 ml-2">
               <span class="text-sm font-extrabold ${isInv ? 'text-indigo-600' : 'text-rose-500'}">-${formatINR(exp.amount)}</span>
-              ${lock.canDelete ? `<button onclick="deletePersonalExpense(${exp.id})" title="${lock.label}" class="text-slate-400 hover:text-rose-500 text-xs p-1">🕒</button>` : `<span class="text-[11px] text-slate-400">🔒</span>`}
+              ${lock.canDelete ? `<button onclick="deletePersonalExpense(${exp.id})" title="${lock.label}" class="text-slate-400 hover:text-rose-500 text-xs p-1">🕒</button>` : ''}
             </div>
           `;
           list.appendChild(row);
@@ -2106,7 +2106,7 @@
             </div>
             <div class="flex items-center gap-2 shrink-0 ml-2">
               <span class="text-sm font-extrabold text-[#059669]">+${formatINR(inc.amount)}</span>
-              ${lock.canDelete ? `<button onclick="deleteIncomeEntry(${inc.id})" title="${lock.label}" class="text-slate-400 hover:text-rose-500 text-xs p-1">🕒</button>` : `<span class="text-[11px] text-slate-400">🔒</span>`}
+              ${lock.canDelete ? `<button onclick="deleteIncomeEntry(${inc.id})" title="${lock.label}" class="text-slate-400 hover:text-rose-500 text-xs p-1">🕒</button>` : ''}
             </div>
           `;
           list.appendChild(row);
@@ -2549,7 +2549,8 @@
           </div>
           <div class="flex items-center gap-2">
             <span class="font-extrabold ${tx.type === 'TO_RECEIVE' ? 'text-[#059669]' : 'text-rose-500'} text-sm">${formatINR(tx.amount)}</span>
-            ${lock.canDelete ? `<button onclick="deleteFriendTx(${tx.id})" title="${lock.label}" class="text-slate-400 hover:text-rose-500 text-xs p-1">🕒</button>` : `<span class="text-slate-400 text-xs">🔒</span>`}
+            ${lock.canDelete ? `<button onclick="deleteFriendTx(${tx.id})" title="${lock.label}" class="text-slate-400 hover:text-rose-500 text-xs p-1">🕒</button>` : ''}
+            
           </div>
         `;
         list.appendChild(item);
