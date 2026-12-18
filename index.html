@@ -3024,7 +3024,7 @@
         if (result) { pendingAiParsedData = result; renderAiResultCard(result); }
         else showAiNotice('Could not understand entry. Please try again.');
       } catch (err) {
-        showAiNotice('AI processing failed. Verify your API key or network.');
+        showAiNotice('Error: ' + (err.message || err));
       } finally {
         btn.disabled = false;
         btn.innerHTML = `<svg class="w-4 h-4 rotate-45 -ml-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>`;
