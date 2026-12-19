@@ -29,15 +29,21 @@ jobs:
 
       - name: Build release AAB
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          cd android
+          if [ -f android/gradlew ]; then
+            cd android
+            STORE_PATH="$(pwd)/app/release.jks"
+          else
+            mkdir -p app
+            cp android/app/release.jks app/release.jks 2>/dev/null || true
+            STORE_PATH="$(pwd)/app/release.jks"
+          fi
           chmod +x gradlew
           ./gradlew bundleRelease \
-            -Pandroid.injected.signing.store.file=/home/runner/work/Track/Track/android/app/release.jks \
+            -Pandroid.injected.signing.store.file="$STORE_PATH" \
             -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
@@ -46,4 +52,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ovaro-release-aab
-          path: android/app/build/outputs/bundle/release/*.aab
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+            app/build/outputs/bundle/release/*.aab
