@@ -27,13 +27,35 @@ jobs:
           mkdir -p android/app
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
 
-      - name: Create wrapper & build AAB
-        working-directory: android
+      - name: Generate missing launcher icons & build AAB
         env:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+
+          SRC_LOGO="logo.png"
+          if [ ! -f "$SRC_LOGO" ]; then
+            SRC_LOGO="android/app/src/main/res/drawable/logo.png"
+          fi
+
+          if [ -f "$SRC_LOGO" ]; then
+            for pair in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+              density="${pair%%:*}"
+              size="${pair##*:}"
+              out_dir="android/app/src/main/res/mipmap-${density}"
+              mkdir -p "$out_dir"
+              if [ ! -f "$out_dir/ic_launcher.png" ]; then
+                convert "$SRC_LOGO" -resize "${size}x${size}" "$out_dir/ic_launcher.png"
+              fi
+              if [ ! -f "$out_dir/ic_launcher_round.png" ]; then
+                convert "$SRC_LOGO" -resize "${size}x${size}" "$out_dir/ic_launcher_round.png"
+              fi
+            done
+          fi
+
+          cd android
           gradle wrapper --gradle-version 8.7 --distribution-type bin
           chmod +x gradlew
           ./gradlew bundleRelease --no-daemon
