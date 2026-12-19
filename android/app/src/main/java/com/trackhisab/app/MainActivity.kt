@@ -3,10 +3,12 @@ package com.trackhisab.app
 import android.annotation.SuppressLint
 import android.graphics.Color
 import android.os.Bundle
+import android.view.ViewGroup
 import android.view.Window
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.LinearLayout
 import androidx.activity.ComponentActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -19,28 +21,44 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         actionBar?.hide()
         window.statusBarColor = Color.WHITE
+        window.navigationBarColor = Color.WHITE
 
-        val webView = WebView(this)
-        webView.setBackgroundColor(Color.WHITE)
-        webView.settings.javaScriptEnabled = true
-        webView.settings.domStorageEnabled = true
-        webView.settings.databaseEnabled = true
-        webView.settings.cacheMode = WebSettings.LOAD_DEFAULT
-        webView.webViewClient = WebViewClient()
-
-        setContentView(webView)
-
-        val controller = WindowInsetsControllerCompat(window, webView)
-        controller.isAppearanceLightStatusBars = true
-
-        ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            val minTop = (36 * resources.displayMetrics.density).toInt()
-            val topPad = maxOf(bars.top, minTop)
-            webView.setPadding(0, topPad, 0, bars.bottom)
-            insets
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.WHITE)
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
         }
-        ViewCompat.requestApplyInsets(window.decorView)
+
+        val webView = WebView(this).apply {
+            setBackgroundColor(Color.WHITE)
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.databaseEnabled = true
+            settings.cacheMode = WebSettings.LOAD_DEFAULT
+            webViewClient = WebViewClient()
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+        }
+
+        root.addView(webView)
+        setContentView(root)
+
+        val controller = WindowInsetsControllerCompat(window, root)
+        controller.isAppearanceLightStatusBars = true
+        controller.isAppearanceLightNavigationBars = true
+
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(0, bars.top, 0, bars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+        ViewCompat.requestApplyInsets(root)
 
         webView.loadUrl("https://viranip71-ops.github.io/Track/")
     }
