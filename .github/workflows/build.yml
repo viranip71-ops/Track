@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir -p android/app
           printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/release.jks
-          keytool -list -keystore android/app/release.jks -storepass "$STORE_PASSWORD" | head -n 5
+          ls -lh android/app/release.jks
 
       - name: Generate missing launcher icons
         run: |
@@ -41,7 +41,7 @@ jobs:
             OUT_DIR="android/app/src/main/res/mipmap-${d}"
             mkdir -p "$OUT_DIR"
             [ -f "$OUT_DIR/ic_launcher.png" ] || cp "$SRC_ICON" "$OUT_DIR/ic_launcher.png"
-            [ -f "$OUT_DIR/ic_launcher_round.png" ] || cp "$OUT_DIR/ic_launcher.png" "$OUT_DIR/ic_launcher_round.png"
+            [ -f "$OUT_DIR/ic_launcher_round.png" ] || cp "$SRC_ICON" "$OUT_DIR/ic_launcher_round.png"
           done
 
       - name: Build release AAB
@@ -53,11 +53,10 @@ jobs:
           GRADLEW_PATH="$(find . -maxdepth 4 -name gradlew -type f | head -n 1)"
           test -n "$GRADLEW_PATH"
           GRADLE_DIR="$(dirname "$GRADLEW_PATH")"
-          cp android/app/release.jks "$GRADLE_DIR/app/release.jks" 2>/dev/null || true
           chmod +x "$GRADLEW_PATH"
           cd "$GRADLE_DIR"
           ./gradlew bundleRelease \
-            -Pandroid.injected.signing.store.file="$(pwd)/app/release.jks" \
+            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/android/app/release.jks" \
             -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
