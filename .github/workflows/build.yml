@@ -24,8 +24,25 @@ jobs:
         run: |
           mkdir -p android/app
           printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/release.jks
-          ls -lh android/app/release.jks
           keytool -list -keystore android/app/release.jks -storepass "$STORE_PASSWORD" | head -n 5
+
+      - name: Generate missing launcher icons
+        run: |
+          SRC_ICON=""
+          for f in logo.png android/app/src/main/res/drawable/logo.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png; do
+            if [ -f "$f" ]; then
+              SRC_ICON="$f"
+              break
+            fi
+          done
+          test -n "$SRC_ICON"
+
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            OUT_DIR="android/app/src/main/res/mipmap-${d}"
+            mkdir -p "$OUT_DIR"
+            [ -f "$OUT_DIR/ic_launcher.png" ] || cp "$SRC_ICON" "$OUT_DIR/ic_launcher.png"
+            [ -f "$OUT_DIR/ic_launcher_round.png" ] || cp "$OUT_DIR/ic_launcher.png" "$OUT_DIR/ic_launcher_round.png"
+          done
 
       - name: Build release AAB
         env:
@@ -33,25 +50,20 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          ls -la
-          ls -la android 2>/dev/null || true
-          GRADLEW_PATH="$(find . -maxdepth 3 -name gradlew -type f | head -n 1)"
-          echo "Found gradlew: $GRADLEW_PATH"
+          GRADLEW_PATH="$(find . -maxdepth 4 -name gradlew -type f | head -n 1)"
           test -n "$GRADLEW_PATH"
           GRADLE_DIR="$(dirname "$GRADLEW_PATH")"
-          mkdir -p "$GRADLE_DIR/app"
           cp android/app/release.jks "$GRADLE_DIR/app/release.jks" 2>/dev/null || true
           chmod +x "$GRADLEW_PATH"
-          (cd "$GRADLE_DIR" && ./gradlew bundleRelease \
+          cd "$GRADLE_DIR"
+          ./gradlew bundleRelease \
             -Pandroid.injected.signing.store.file="$(pwd)/app/release.jks" \
             -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD")
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
 
       - name: Upload release AAB
         uses: actions/upload-artifact@v4
         with:
           name: ovaro-release-aab
-          path: |
-            android/app/build/outputs/bundle/release/*.aab
-            app/build/outputs/bundle/release/*.aab
+          path: '**/outputs/bundle/release/*.aab'
