@@ -35,7 +35,9 @@ class MainActivity : ComponentActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(webView) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(0, bars.top, 0, bars.bottom)
+            val minTop = (28 * resources.displayMetrics.density).toInt()
+            val topPad = maxOf(bars.top, minTop)
+            v.setPadding(0, topPad, 0, bars.bottom)
             insets
         }
 
