@@ -66,8 +66,14 @@ jobs:
             ./gradlew packageReleaseBundle -x signReleaseBundle || ./gradlew bundleRelease -Pandroid.injected.signing.store.file=""
           fi
 
+          echo "--- Generated outputs ---"
+          find "$GITHUB_WORKSPACE" -path '*/outputs/*' \( -name '*.aab' -o -name '*.apk' \) -ls || true
+
       - name: Upload release AAB
         uses: actions/upload-artifact@v4
         with:
           name: ovaro-release-aab
-          path: '**/outputs/bundle/release/*.aab'
+          if-no-files-found: warn
+          path: |
+            **/outputs/bundle/**/*.aab
+            **/outputs/apk/**/*.apk
