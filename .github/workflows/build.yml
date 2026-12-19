@@ -15,54 +15,35 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+          java-version: '17'
 
       - name: Decode keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
         run: |
           mkdir -p android/app
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.jks
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/release.jks
+          ls -lh android/app/release.jks
+          keytool -list -keystore android/app/release.jks -storepass "$STORE_PASSWORD" | head -n 5
 
-      - name: Generate missing launcher icons & build AAB
+      - name: Build release AAB
         env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
-
-          SRC_LOGO="logo.png"
-          if [ ! -f "$SRC_LOGO" ]; then
-            SRC_LOGO="android/app/src/main/res/drawable/logo.png"
-          fi
-
-          if [ -f "$SRC_LOGO" ]; then
-            for pair in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
-              density="${pair%%:*}"
-              size="${pair##*:}"
-              out_dir="android/app/src/main/res/mipmap-${density}"
-              mkdir -p "$out_dir"
-              if [ ! -f "$out_dir/ic_launcher.png" ]; then
-                convert "$SRC_LOGO" -resize "${size}x${size}" "$out_dir/ic_launcher.png"
-              fi
-              if [ ! -f "$out_dir/ic_launcher_round.png" ]; then
-                convert "$SRC_LOGO" -resize "${size}x${size}" "$out_dir/ic_launcher_round.png"
-              fi
-            done
-          fi
-
           cd android
-          gradle wrapper --gradle-version 8.7 --distribution-type bin
           chmod +x gradlew
-          ./gradlew bundleRelease --no-daemon
+          ./gradlew bundleRelease \
+            -Pandroid.injected.signing.store.file=/home/runner/work/Track/Track/android/app/release.jks \
+            -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
 
-      - name: Upload AAB
+      - name: Upload release AAB
         uses: actions/upload-artifact@v4
         with:
           name: ovaro-release-aab
           path: android/app/build/outputs/bundle/release/*.aab
-          if-no-files-found: error
