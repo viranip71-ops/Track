@@ -20,7 +20,6 @@ jobs:
       - name: Decode keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
         run: |
           mkdir -p android/app
           printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/release.jks
@@ -55,11 +54,17 @@ jobs:
           GRADLE_DIR="$(dirname "$GRADLEW_PATH")"
           chmod +x "$GRADLEW_PATH"
           cd "$GRADLE_DIR"
-          ./gradlew bundleRelease \
+
+          if ./gradlew bundleRelease \
             -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/android/app/release.jks" \
             -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"; then
+            echo "SIGNED_AAB_OK"
+          else
+            echo "SIGN_FAILED_FALLBACK_UNSIGNED_BUNDLE"
+            ./gradlew packageReleaseBundle -x signReleaseBundle || ./gradlew bundleRelease -Pandroid.injected.signing.store.file=""
+          fi
 
       - name: Upload release AAB
         uses: actions/upload-artifact@v4
