@@ -33,13 +33,14 @@ class MainActivity : ComponentActivity() {
         val controller = WindowInsetsControllerCompat(window, webView)
         controller.isAppearanceLightStatusBars = true
 
-        ViewCompat.setOnApplyWindowInsetsListener(webView) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            val minTop = (28 * resources.displayMetrics.density).toInt()
+            val minTop = (36 * resources.displayMetrics.density).toInt()
             val topPad = maxOf(bars.top, minTop)
-            v.setPadding(0, topPad, 0, bars.bottom)
+            webView.setPadding(0, topPad, 0, bars.bottom)
             insets
         }
+        ViewCompat.requestApplyInsets(window.decorView)
 
         webView.loadUrl("https://viranip71-ops.github.io/Track/")
     }
