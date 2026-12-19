@@ -5,7 +5,6 @@
 
     <application
         android:label="TrackHisab"
-        android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar"
         android:usesCleartextTraffic="true">
 
         <activity
