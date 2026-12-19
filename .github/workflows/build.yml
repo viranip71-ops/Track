@@ -33,20 +33,20 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          if [ -f android/gradlew ]; then
-            cd android
-            STORE_PATH="$(pwd)/app/release.jks"
-          else
-            mkdir -p app
-            cp android/app/release.jks app/release.jks 2>/dev/null || true
-            STORE_PATH="$(pwd)/app/release.jks"
-          fi
-          chmod +x gradlew
-          ./gradlew bundleRelease \
-            -Pandroid.injected.signing.store.file="$STORE_PATH" \
+          ls -la
+          ls -la android 2>/dev/null || true
+          GRADLEW_PATH="$(find . -maxdepth 3 -name gradlew -type f | head -n 1)"
+          echo "Found gradlew: $GRADLEW_PATH"
+          test -n "$GRADLEW_PATH"
+          GRADLE_DIR="$(dirname "$GRADLEW_PATH")"
+          mkdir -p "$GRADLE_DIR/app"
+          cp android/app/release.jks "$GRADLE_DIR/app/release.jks" 2>/dev/null || true
+          chmod +x "$GRADLEW_PATH"
+          (cd "$GRADLE_DIR" && ./gradlew bundleRelease \
+            -Pandroid.injected.signing.store.file="$(pwd)/app/release.jks" \
             -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD")
 
       - name: Upload release AAB
         uses: actions/upload-artifact@v4
