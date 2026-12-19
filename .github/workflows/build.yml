@@ -36,26 +36,7 @@ jobs:
         run: |
           gradle wrapper --gradle-version 8.7 --distribution-type bin
           chmod +x gradlew
-
-          cat <<'EOF' > /tmp/init-repos.gradle
-          gradle.settingsEvaluated { settings ->
-            settings.pluginManagement {
-              repositories {
-                google()
-                mavenCentral()
-                gradlePluginPortal()
-              }
-            }
-          }
-          allprojects {
-            repositories {
-              google()
-              mavenCentral()
-            }
-          }
-          EOF
-
-          ./gradlew bundleRelease --init-script /tmp/init-repos.gradle --no-daemon
+          ./gradlew bundleRelease --no-daemon
 
       - name: Upload AAB
         uses: actions/upload-artifact@v4
