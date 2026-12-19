@@ -17,6 +17,9 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Decode keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -24,36 +27,20 @@ jobs:
           mkdir -p android/app
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
 
-      - name: Build signed release AAB
+      - name: Create wrapper & build AAB
+        working-directory: android
         env:
-          OVARO_KEYSTORE_PATH: app/release.keystore
-          OVARO_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          OVARO_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          OVARO_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -f "android/gradlew" ]; then
-            WORKDIR="android"
-            GRADLE_CMD="./gradlew"
-          elif [ -f "gradlew" ]; then
-            WORKDIR="."
-            GRADLE_CMD="./gradlew"
-          else
-            echo "gradlew missing, checking android structure..."
-            ls -la android || true
-            exit 1
-          fi
-
-          cd "$WORKDIR"
+          gradle wrapper --gradle-version 8.7 --distribution-type bin
           chmod +x gradlew
-          $GRADLE_CMD bundleRelease \
-            -Pandroid.injected.signing.store.file="$OVARO_KEYSTORE_PATH" \
-            -Pandroid.injected.signing.store.password="$OVARO_STORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$OVARO_KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$OVARO_KEY_PASSWORD"
+          ./gradlew bundleRelease --no-daemon
 
-      - name: Upload signed AAB artifact
+      - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
           name: ovaro-release-aab
-          path: "**/build/outputs/bundle/release/*.aab"
+          path: android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
