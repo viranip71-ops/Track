@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
-        android:label="TrackHisab"
+        android:label="OVARO"
         android:usesCleartextTraffic="true">
 
         <activity
