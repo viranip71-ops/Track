@@ -15,91 +15,61 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-
-      - name: Decode keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: |
-          mkdir -p android/app
-          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/release.jks
+          java-version: "17"
 
       - name: Generate missing launcher icons
         run: |
           SRC_ICON=""
-          for f in logo.png android/app/src/main/res/drawable/logo.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png; do
+          for f in logo.png android/app/src/main/res/drawable/logo.png app/src/main/res/drawable/logo.png; do
             if [ -f "$f" ]; then
               SRC_ICON="$f"
               break
             fi
           done
-          test -n "$SRC_ICON"
+          if [ -n "$SRC_ICON" ]; then
+            for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+              for base in android/app/src/main/res app/src/main/res; do
+                if [ -d "$base" ]; then
+                  mkdir -p "$base/mipmap-${d}"
+                  [ -f "$base/mipmap-${d}/ic_launcher.png" ] || cp "$SRC_ICON" "$base/mipmap-${d}/ic_launcher.png"
+                  [ -f "$base/mipmap-${d}/ic_launcher_round.png" ] || cp "$SRC_ICON" "$base/mipmap-${d}/ic_launcher_round.png"
+                fi
+              done
+            done
+          fi
 
-          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-            OUT_DIR="android/app/src/main/res/mipmap-${d}"
-            mkdir -p "$OUT_DIR"
-            [ -f "$OUT_DIR/ic_launcher.png" ] || cp "$SRC_ICON" "$OUT_DIR/ic_launcher.png"
-            [ -f "$OUT_DIR/ic_launcher_round.png" ] || cp "$SRC_ICON" "$OUT_DIR/ic_launcher_round.png"
-          done
-
-      - name: Build release AAB
+      - name: Decode and verify keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           set -e
-          GRADLEW_PATH="$(find . -maxdepth 4 -name gradlew -type f | head -n 1)"
-          GRADLE_DIR="$(dirname "$GRADLEW_PATH")"
-          chmod +x "$GRADLEW_PATH"
+          TARGET_DIR="android/app"
+          if [ ! -d "android" ] && [ -d "app" ]; then
+            TARGET_DIR="app"
+          fi
+          mkdir -p "$TARGET_DIR"
+          printf "%s" "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > "$TARGET_DIR/release.jks"
+          keytool -list -v -keystore "$TARGET_DIR/release.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS"
 
-          # Restore any broken build.gradle.kts edits from checkout before patching safely
-          git -C "$GITHUB_WORKSPACE" checkout -- . 2>/dev/null || true
+      - name: Build signed release AAB
+        env:
+          STORE_FILE: android/app/release.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -e
+          GRADLE_ROOT="."
+          if [ -f "android/gradlew" ]; then
+            GRADLE_ROOT="android"
+          fi
+          chmod +x "$GRADLE_ROOT/gradlew"
+          (cd "$GRADLE_ROOT" && ./gradlew bundleRelease --no-daemon)
 
-          # Re-apply launcher icons cleanly after checkout restore
-          SRC_ICON=""
-          for f in logo.png android/app/src/main/res/drawable/logo.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png; do
-            if [ -f "$f" ]; then
-              SRC_ICON="$f"
-              break
-            fi
-          done
-          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-            OUT_DIR="android/app/src/main/res/mipmap-${d}"
-            mkdir -p "$OUT_DIR"
-            [ -f "$OUT_DIR/ic_launcher.png" ] || cp "$SRC_ICON" "$OUT_DIR/ic_launcher.png"
-            [ -f "$OUT_DIR/ic_launcher_round.png" ] || cp "$SRC_ICON" "$OUT_DIR/ic_launcher_round.png"
-          done
-
-          # Remove only single-line signingConfig assignments in build.gradle(.kts) safely
-          python3 - <<'PY'
-          import pathlib, re
-          for p in pathlib.Path(r"${GITHUB_WORKSPACE}").rglob("build.gradle*"):
-              txt = p.read_text(encoding="utf-8")
-              new_txt = re.sub(r'(?m)^[ \t]*signingConfig\b[^\n{;]*\r?\n', '', txt)
-              if new_txt != txt:
-                  p.write_text(new_txt, encoding="utf-8")
-          PY
-
-          # Init script to clear release signingConfig at evaluation time without breaking syntax
-          cat <<'EOF' > /tmp/no_release_signing.gradle
-          gradle.beforeProject { project ->
-              project.plugins.withId("com.android.application") {
-                  project.android.buildTypes.configureEach { bt ->
-                      if (bt.name == "release") {
-                          bt.signingConfig = null
-                      }
-                  }
-              }
-          }
-          EOF
-
-          cd "$GRADLE_DIR"
-          ./gradlew bundleRelease --init-script /tmp/no_release_signing.gradle --no-daemon
-
-          mkdir -p "$GITHUB_WORKSPACE/dist"
-          find "$GITHUB_WORKSPACE" -name '*.aab' -exec cp -v {} "$GITHUB_WORKSPACE/dist/" \;
-          ls -lh "$GITHUB_WORKSPACE/dist/"
-          test -n "$(ls -A "$GITHUB_WORKSPACE/dist/")"
-
-      - name: Upload release AAB
+      - name: Upload signed release AAB
         uses: actions/upload-artifact@v4
         with:
-          name: ovaro-release-aab
-          path: dist/*.aab
+          name: trackhisab-release-aab
+          path: "**/outputs/bundle/release/*.aab"
