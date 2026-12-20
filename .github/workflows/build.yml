@@ -16,6 +16,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          cache: gradle
 
       - name: Generate missing launcher icons
         run: |
@@ -60,13 +61,20 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          set -e
           GRADLE_ROOT="."
           if [ -f "android/gradlew" ]; then
             GRADLE_ROOT="android"
           fi
           chmod +x "$GRADLE_ROOT/gradlew"
-          (cd "$GRADLE_ROOT" && ./gradlew bundleRelease --no-daemon)
+          cd "$GRADLE_ROOT"
+          for i in 1 2 3 4; do
+            if ./gradlew bundleRelease --no-daemon; then
+              exit 0
+            fi
+            echo "Attempt $i failed. Waiting 90 seconds..."
+            sleep 90
+          done
+          exit 1
 
       - name: Upload signed release AAB
         uses: actions/upload-artifact@v4
