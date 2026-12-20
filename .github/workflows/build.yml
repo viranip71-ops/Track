@@ -18,26 +18,20 @@ jobs:
           java-version: "17"
           cache: gradle
 
-      - name: Generate missing launcher icons
+      - name: Generate launcher icons
         run: |
-          SRC_ICON=""
-          for f in logo.png android/app/src/main/res/drawable/logo.png app/src/main/res/drawable/logo.png; do
-            if [ -f "$f" ]; then
-              SRC_ICON="$f"
-              break
-            fi
-          done
-          if [ -n "$SRC_ICON" ]; then
-            for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-              for base in android/app/src/main/res app/src/main/res; do
-                if [ -d "$base" ]; then
-                  mkdir -p "$base/mipmap-${d}"
-                  [ -f "$base/mipmap-${d}/ic_launcher.png" ] || cp "$SRC_ICON" "$base/mipmap-${d}/ic_launcher.png"
-                  [ -f "$base/mipmap-${d}/ic_launcher_round.png" ] || cp "$SRC_ICON" "$base/mipmap-${d}/ic_launcher_round.png"
-                fi
-              done
-            done
+          RES="android/app/src/main/res"
+          mkdir -p "$RES"
+          if [ ! -f logo.png ]; then
+            echo "logo.png not found in repo root"
+            exit 1
           fi
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "$RES/mipmap-${d}"
+            [ -f "$RES/mipmap-${d}/ic_launcher.png" ] || cp logo.png "$RES/mipmap-${d}/ic_launcher.png"
+            [ -f "$RES/mipmap-${d}/ic_launcher_round.png" ] || cp logo.png "$RES/mipmap-${d}/ic_launcher_round.png"
+          done
+          ls -R "$RES" | head -30
 
       - name: Decode and verify keystore
         env:
@@ -47,9 +41,6 @@ jobs:
         run: |
           set -e
           TARGET_DIR="android/app"
-          if [ ! -d "android" ] && [ -d "app" ]; then
-            TARGET_DIR="app"
-          fi
           mkdir -p "$TARGET_DIR"
           printf "%s" "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > "$TARGET_DIR/release.jks"
           keytool -list -v -keystore "$TARGET_DIR/release.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS"
@@ -61,18 +52,14 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          GRADLE_ROOT="."
-          if [ -f "android/gradlew" ]; then
-            GRADLE_ROOT="android"
-          fi
-          chmod +x "$GRADLE_ROOT/gradlew"
-          cd "$GRADLE_ROOT"
-          for i in 1 2 3 4; do
+          chmod +x android/gradlew
+          cd android
+          for i in 1 2 3; do
             if ./gradlew bundleRelease --no-daemon; then
               exit 0
             fi
-            echo "Attempt $i failed. Waiting 90 seconds..."
-            sleep 90
+            echo "Attempt $i failed. Waiting 60 seconds..."
+            sleep 60
           done
           exit 1
 
