@@ -4,6 +4,208 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Track - Modern Finance & Ledger</title>
+  <!-- OVARO FIX: restore, welcome-screen restore, keyboard -->
+<style>
+  body.kb-open #dockWrap { display: none; }
+  body.kb-open #appShell { padding-bottom: 60vh; }
+  body.kb-open #modalGenesis { padding-bottom: 55vh; }
+  body.kb-open .fixed.inset-0.items-center { align-items: flex-start; padding-top: 8vh; }
+  #backupTextArea, #restorePasteArea { user-select: text; -webkit-user-select: text; }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var shell = document.querySelector('body > div.app-canvas');
+  if (shell) shell.id = 'appShell';
+  var dock = document.querySelector('.fixed.bottom-3');
+  if (dock) dock.id = 'dockWrap';
+
+  function fail(msg) { showAlert(msg, 'Restore failed'); }
+
+  function buildBackupText() {
+    var copy = JSON.parse(JSON.stringify(appData));
+    delete copy.apiKey;
+    return JSON.stringify(copy, null, 2);
+  }
+
+  function normalizeBackup(p) {
+    return {
+      userName: p.userName || 'User',
+      guestId: p.guestId || generateUniqueGuestId(),
+      apiKey: appData.apiKey || '',
+      genesisLocked: Boolean(p.genesisLocked),
+      startingNetWorth: Number(p.startingNetWorth) || 0,
+      lastLogicalResetDate: p.lastLogicalResetDate || getLogicalTodayStr(),
+      bankBalance: Number(p.bankBalance) || 0,
+      cashBalance: Number(p.cashBalance) || 0,
+      monthlyBudget: Number(p.monthlyBudget) || 5000,
+      assets: Array.isArray(p.assets) ? p.assets.map(function (a) {
+        var principal = Number(a.principal !== undefined ? a.principal : a.totalValue) || 0;
+        return {
+          id: a.id || Date.now(), type: a.type || 'STOCK', name: a.name || 'Asset',
+          principal: principal, annualRate: Number(a.annualRate) || 0,
+          createdAt: a.createdAt || Date.now(), totalValue: Number(a.totalValue) || principal
+        };
+      }) : [],
+      loans: Array.isArray(p.loans) ? p.loans : [],
+      personalExpenses: Array.isArray(p.personalExpenses) ? p.personalExpenses : [],
+      incomeList: Array.isArray(p.incomeList) ? p.incomeList : [],
+      friendsKhata: (p.friendsKhata && typeof p.friendsKhata === 'object') ? p.friendsKhata : {},
+      tasks: Array.isArray(p.tasks) ? p.tasks.map(migrateLegacyTask) : [],
+      notifications: [],
+      triggeredAlertKeys: {}
+    };
+  }
+
+  function applyRestoreText(text) {
+    var obj;
+    try {
+      obj = JSON.parse(String(text || '').replace(/^\uFEFF/, '').trim());
+    } catch (e) {
+      fail('This is not a valid backup file (' + e.message + '). Choose the backup made by OVARO, or use "Paste backup text".');
+      return false;
+    }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj) ||
+        !('bankBalance' in obj || 'tasks' in obj || 'friendsKhata' in obj || 'genesisLocked' in obj)) {
+      fail('This file does not look like an OVARO backup.');
+      return false;
+    }
+    try {
+      appData = normalizeBackup(obj);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    } catch (e) {
+      fail('Could not restore: ' + e.message);
+      return false;
+    }
+    try { evaluateAllAlerts(); renderAllViews(); } catch (e) { console.error(e); }
+    closeModal('modalBackup');
+    if (appData.genesisLocked) closeModal('modalGenesis'); else openModal('modalGenesis');
+    showAlert('Backup restored successfully.\n\nYour AI API key is never saved in backups. Add it again in Profile if you use the AI Assistant.', 'Restored');
+    return true;
+  }
+
+  window.importJsonBackup = function (event) {
+    var input = event.target;
+    var file = input.files && input.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () { applyRestoreText(reader.result); input.value = ''; };
+    reader.onerror = function () {
+      fail('Could not read the file. Use "Paste backup text" below instead.');
+      input.value = '';
+    };
+    reader.readAsText(file);
+  };
+
+  window.restoreFromPastedText = function () {
+    var area = document.getElementById('restorePasteArea');
+    var text = area ? area.value.trim() : '';
+    if (!text) { fail('Paste your backup text first.'); return; }
+    if (applyRestoreText(text) && area) area.value = '';
+  };
+
+  function fillBackupArea() {
+    var area = document.getElementById('backupTextArea');
+    if (area) { area.value = buildBackupText(); area.style.display = 'block'; }
+    return area;
+  }
+
+  window.exportJsonBackup = function () {
+    var text = buildBackupText();
+    fillBackupArea();
+    try {
+      var blob = new Blob([text], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'ovaro_backup_' + getLogicalTodayStr() + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    } catch (e) {}
+    showAlert('Your backup is ready in the box below. Tap "Copy backup text" and keep it safe (for example in Notes, or WhatsApp "Message yourself").', 'Backup');
+  };
+
+  window.copyBackupText = function () {
+    var area = fillBackupArea();
+    if (!area) return;
+    area.focus(); area.select();
+    try { area.setSelectionRange(0, area.value.length); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    if (!ok && navigator.clipboard) {
+      navigator.clipboard.writeText(area.value).then(
+        function () { showAlert('Backup text copied.', 'Backup'); },
+        function () { showAlert('Press and hold the text box, then choose Copy.', 'Backup'); }
+      );
+      return;
+    }
+    showAlert(ok ? 'Backup text copied.' : 'Press and hold the text box, then choose Copy.', 'Backup');
+  };
+
+  // Backup modal: extra copy + paste options
+  var bk = document.querySelector('#modalBackup > div');
+  if (bk) {
+    bk.style.maxHeight = '90vh';
+    bk.style.overflowY = 'auto';
+    var fileInput = document.getElementById('importJsonFile');
+    if (fileInput) fileInput.removeAttribute('accept');
+    var extra = document.createElement('div');
+    extra.className = 'space-y-2';
+    extra.innerHTML =
+      '<textarea id="backupTextArea" readonly rows="4" style="display:none" class="w-full neu-inset px-3 py-2 text-[11px] text-[#141824] focus:outline-none"></textarea>' +
+      '<button type="button" onclick="copyBackupText()" class="w-full py-2.5 rounded-full neu-pill font-bold text-[#141824]">Copy backup text</button>' +
+      '<div class="pt-2 border-t border-slate-200 space-y-2">' +
+      '<label class="block font-bold text-[#141824]">No file option? Paste backup text:</label>' +
+      '<textarea id="restorePasteArea" rows="4" placeholder="Paste your backup text here" class="w-full neu-inset px-3 py-2 text-[11px] text-[#141824] focus:outline-none"></textarea>' +
+      '<button type="button" onclick="restoreFromPastedText()" class="w-full py-2.5 rounded-full bg-[#059669] text-white font-extrabold shadow">Restore from pasted text</button>' +
+      '</div>';
+    bk.insertBefore(extra, bk.lastElementChild);
+  }
+  var mb = document.getElementById('modalBackup');
+  if (mb) mb.style.zIndex = '65';
+
+  // Welcome screen: restore option
+  var gen = document.querySelector('#modalGenesis > div');
+  if (gen) {
+    var box = document.createElement('div');
+    box.className = 'pt-3 border-t border-slate-200 text-center space-y-2';
+    box.innerHTML =
+      '<p class="text-xs font-bold text-slate-600">Used OVARO before?</p>' +
+      '<button type="button" onclick="openModal(\'modalBackup\')" class="w-full py-3 rounded-full neu-pill font-extrabold text-xs text-[#059669] active:scale-95 transition-all">Restore from backup</button>';
+    gen.appendChild(box);
+  }
+
+  // Keyboard: keep the focused input visible
+  function isField(el) {
+    if (!el || !el.tagName) return false;
+    var t = el.tagName.toUpperCase();
+    if (t === 'TEXTAREA') return !el.readOnly;
+    if (t !== 'INPUT') return false;
+    var type = (el.type || '').toLowerCase();
+    return ['checkbox', 'radio', 'file', 'button', 'submit', 'hidden'].indexOf(type) === -1 && !el.readOnly;
+  }
+  function reveal(el) {
+    try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(); }
+  }
+  document.addEventListener('focusin', function (e) {
+    var el = e.target;
+    if (!isField(el)) return;
+    document.body.classList.add('kb-open');
+    setTimeout(function () { reveal(el); }, 300);
+    setTimeout(function () { reveal(el); }, 700);
+  });
+  document.addEventListener('focusout', function () {
+    setTimeout(function () {
+      if (!isField(document.activeElement)) document.body.classList.remove('kb-open');
+    }, 150);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', function () {
+      var a = document.activeElement;
+      if (isField(a)) setTimeout(function () { reveal(a); }, 100);
+    });
+  }
+});
+</script>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="manifest" href="manifest.json">
